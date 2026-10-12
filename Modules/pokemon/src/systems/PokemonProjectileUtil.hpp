@@ -36,8 +36,8 @@ namespace PokemonProjectileUtil
             info.emissiveFactor   = {0.12f, 0.4f, 0.05f};
             info.roughnessFactor  = 0.85f;
             info.metalnessFactor  = 0.0f;
-            info.unlit            = true;
-            info.receiveShadows   = false;
+            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
+            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
             id                    = primitives.CreateMaterial(info);
         }
         return id;
@@ -53,8 +53,8 @@ namespace PokemonProjectileUtil
             info.emissiveFactor   = {0.2f, 0.35f, 0.05f};
             info.roughnessFactor  = 0.7f;
             info.metalnessFactor  = 0.0f;
-            info.unlit            = true;
-            info.receiveShadows   = false;
+            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
+            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
             id                    = primitives.CreateMaterial(info);
         }
         return id;

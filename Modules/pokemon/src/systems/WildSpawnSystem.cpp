@@ -64,7 +64,7 @@ namespace
             info.albedoFactor    = {0.28f, 0.72f, 0.32f, 1.0f};
             info.emissiveFactor  = {0.05f, 0.15f, 0.04f};
             info.roughnessFactor = 0.8f;
-            info.unlit           = false;
+            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, false);
             id                   = primitives.CreateMaterial(info);
         }
         return id;

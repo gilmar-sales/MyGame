@@ -37,8 +37,8 @@ namespace
             info.emissiveFactor  = {0.25f, 0.45f, 0.06f};
             info.roughnessFactor = 0.6f;
             info.metalnessFactor = 0.0f;
-            info.unlit           = true;
-            info.receiveShadows  = false;
+            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
+            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
             id                   = primitives.CreateMaterial(info);
         }
         return id;
@@ -54,8 +54,8 @@ namespace
             info.emissiveFactor  = {0.3f, 0.8f, 0.15f};
             info.roughnessFactor = 0.4f;
             info.metalnessFactor = 0.0f;
-            info.unlit           = true;
-            info.receiveShadows  = false;
+            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
+            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
             id                   = primitives.CreateMaterial(info);
         }
         return id;
