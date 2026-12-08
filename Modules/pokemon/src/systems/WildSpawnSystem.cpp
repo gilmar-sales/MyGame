@@ -25,7 +25,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <fstream>
 #include <random>
 #include <string>
 #include <vector>
@@ -95,34 +94,6 @@ WildSpawnSystem::WildSpawnSystem(const skr::Arc<fr::Registry> &registry,
 {
 }
 
-const std::string *WildSpawnSystem::CachedBulbasaurPrefabJson()
-{
-    if(mPrefabJsonMissing)
-    {
-        return nullptr;
-    }
-    if(mPrefabJsonLoaded)
-    {
-        return &mPrefabJson;
-    }
-
-    const auto prefabPath = fg::AssetRegistry::ToAbsoluteResourcePath(kBulbasaurPrefab);
-    std::ifstream file(prefabPath, std::ios::binary);
-    if(!file)
-    {
-        mPrefabJsonMissing = true;
-        return nullptr;
-    }
-    mPrefabJson.assign((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
-    mPrefabJsonLoaded = true;
-    if(mPrefabJson.empty())
-    {
-        mPrefabJsonMissing = true;
-        return nullptr;
-    }
-    return &mPrefabJson;
-}
-
 bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const glm::vec3 &center)
 {
     const SpeciesDef *species = FindSpecies(area.speciesId);
@@ -184,34 +155,31 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     mRegistry->ExecuteTasks();
 
     bool spawnedVisual = false;
-    if(mScene)
+    if(mAssets && mScene)
     {
-        if(const auto *json = CachedBulbasaurPrefabJson())
+        fr::Entity visualRoot = fr::NullEntity;
+        if(fg::Prefab::Load(*mAssets, *mScene, kBulbasaurPrefab, root, visualRoot) &&
+           visualRoot != fr::NullEntity)
         {
-            fr::Entity visualRoot = fr::NullEntity;
-            if(fg::Prefab::Instantiate(*mScene, *json, root, visualRoot) &&
-               visualRoot != fr::NullEntity)
+            ResetLocalTransform(*mRegistry, visualRoot);
+            if(mRegistry->HasComponent<fg::NameComponent>(visualRoot))
             {
-                ResetLocalTransform(*mRegistry, visualRoot);
-                if(mRegistry->HasComponent<fg::NameComponent>(visualRoot))
-                {
-                    mRegistry->TryGetComponents<fg::NameComponent>(
-                        visualRoot, [&](fg::NameComponent &n) { n.name = "WildBulbasaurMesh"; });
-                }
-                if(mRegistry->HasComponent<fg::AnimatorComponent>(visualRoot))
-                {
-                    mRegistry->TryGetComponents<fg::AnimatorComponent>(
-                        visualRoot, [&](fg::AnimatorComponent &anim) {
-                            anim.playing = true;
-                            anim.loop    = true;
-                            if(anim.clipName.empty())
-                            {
-                                anim.clipName = "model_skeleton|001aidle";
-                            }
-                        });
-                }
-                spawnedVisual = true;
+                mRegistry->TryGetComponents<fg::NameComponent>(
+                    visualRoot, [&](fg::NameComponent &n) { n.name = "WildBulbasaurMesh"; });
             }
+            if(mRegistry->HasComponent<fg::AnimatorComponent>(visualRoot))
+            {
+                mRegistry->TryGetComponents<fg::AnimatorComponent>(
+                    visualRoot, [&](fg::AnimatorComponent &anim) {
+                        anim.playing = true;
+                        anim.loop    = true;
+                        if(anim.clipName.empty())
+                        {
+                            anim.clipName = "model_skeleton|001aidle";
+                        }
+                    });
+            }
+            spawnedVisual = true;
         }
     }
 

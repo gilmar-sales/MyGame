@@ -3,7 +3,7 @@
 #include <Frigga/Animation/AnimationController.hpp>
 #include <Frigga/Physics/Physics.hpp>
 
-#include <Freyr/Containers/UnboundedMPMCQueue.hpp>
+#include <Freyr/Concurrency/UnboundedMPMCQueue.hpp>
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
