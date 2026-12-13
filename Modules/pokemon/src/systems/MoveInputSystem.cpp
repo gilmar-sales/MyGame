@@ -29,7 +29,7 @@ void MoveInputSystem::Update(float deltaTime)
     });
 
     const bool pressed[4] = {
-        mInput->WasPressed("Move1"),
+        mInput->WasPressed("Move1") && !mInput->IsDown("ReleaseModifier"),
         mInput->WasPressed("Move2"),
         mInput->WasPressed("Move3"),
         mInput->WasPressed("Move4"),

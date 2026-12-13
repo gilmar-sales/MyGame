@@ -31,7 +31,7 @@ namespace PokemonProjectileUtil
         static std::uint32_t id = 0;
         if(id == 0)
         {
-            fra::MaterialCreateInfo info {};
+            fg::MaterialCreateInfo info {};
             info.albedoFactor     = {0.35f, 0.9f, 0.22f, 1.0f};
             info.emissiveFactor   = {0.12f, 0.4f, 0.05f};
             info.roughnessFactor  = 0.85f;
@@ -48,7 +48,7 @@ namespace PokemonProjectileUtil
         static std::uint32_t id = 0;
         if(id == 0)
         {
-            fra::MaterialCreateInfo info {};
+            fg::MaterialCreateInfo info {};
             info.albedoFactor     = {0.55f, 0.82f, 0.18f, 1.0f};
             info.emissiveFactor   = {0.2f, 0.35f, 0.05f};
             info.roughnessFactor  = 0.7f;

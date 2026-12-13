@@ -1,6 +1,26 @@
 {
   "version": 1,
   "actions": {
+    "ToggleCursorLock": {
+    "keys": ["M"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "ReleaseModifier": {
+    "keys": ["LCtrl", "RCtrl"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "ReleasePokemon": {
+    "keys": ["Num1"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "Move2": {
+    "keys": ["Num2"],
+    "mouseButtons": [],
+    "gamepadButtons": ["North"]
+    },
     "Jump": {
     "keys": ["Space"],
     "mouseButtons": [],
@@ -10,6 +30,16 @@
     "keys": ["Num4"],
     "mouseButtons": [],
     "gamepadButtons": []
+    },
+    "UseStaminaBerry": {
+    "keys": ["F"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "Crouch": {
+    "keys": ["LCtrl"],
+    "mouseButtons": [],
+    "gamepadButtons": ["LeftShoulder"]
     },
     "Sprint": {
     "keys": ["LShift"],
@@ -31,11 +61,6 @@
     "mouseButtons": [],
     "gamepadButtons": []
     },
-    "Move2": {
-    "keys": ["Num2"],
-    "mouseButtons": [],
-    "gamepadButtons": ["North"]
-    },
     "Move3": {
     "keys": ["Num3"],
     "mouseButtons": [],
@@ -45,48 +70,17 @@
     "keys": ["Q"],
     "mouseButtons": [],
     "gamepadButtons": []
-    },
-    "UseStaminaBerry": {
-    "keys": ["F"],
-    "mouseButtons": [],
-    "gamepadButtons": []
-    },
-    "ToggleCursorLock": {
-    "keys": ["M"],
-    "mouseButtons": [],
-    "gamepadButtons": []
     }
   },
   "axes": {
-    "Horizontal": {
-    "negativeKeys": ["A", "Left"],
-    "positiveKeys": ["D", "Right"],
-    "gamepadAxis": "LeftX",
+    "Zoom": {
+    "negativeKeys": [],
+    "positiveKeys": [],
+    "mouseAxis": "Scroll",
     "deadzone": 0.15,
     "scale": 1,
     "mouseScale": 1,
     "invertGamepad": false,
-    "invertMouse": false
-    },
-    "LookY": {
-    "negativeKeys": [],
-    "positiveKeys": [],
-    "gamepadAxis": "RightY",
-    "mouseAxis": "DeltaY",
-    "deadzone": 0.15,
-    "scale": 180,
-    "mouseScale": 0.15,
-    "invertGamepad": true,
-    "invertMouse": true
-    },
-    "Vertical": {
-    "negativeKeys": ["S", "Down"],
-    "positiveKeys": ["W", "Up"],
-    "gamepadAxis": "LeftY",
-    "deadzone": 0.15,
-    "scale": 1,
-    "mouseScale": 1,
-    "invertGamepad": true,
     "invertMouse": false
     },
     "LookX": {
@@ -100,10 +94,31 @@
     "invertGamepad": false,
     "invertMouse": false
     },
-    "Zoom": {
+    "Vertical": {
+    "negativeKeys": ["S", "Down"],
+    "positiveKeys": ["W", "Up"],
+    "gamepadAxis": "LeftY",
+    "deadzone": 0.15,
+    "scale": 1,
+    "mouseScale": 1,
+    "invertGamepad": true,
+    "invertMouse": false
+    },
+    "LookY": {
     "negativeKeys": [],
     "positiveKeys": [],
-    "mouseAxis": "Scroll",
+    "gamepadAxis": "RightY",
+    "mouseAxis": "DeltaY",
+    "deadzone": 0.15,
+    "scale": 180,
+    "mouseScale": 0.15,
+    "invertGamepad": true,
+    "invertMouse": true
+    },
+    "Horizontal": {
+    "negativeKeys": ["A", "Left"],
+    "positiveKeys": ["D", "Right"],
+    "gamepadAxis": "LeftX",
     "deadzone": 0.15,
     "scale": 1,
     "mouseScale": 1,

@@ -1,11 +1,11 @@
 {
   "version": 5,
-  "name": "MyGame",
+  "name": "Pokemon",
   "template": "3d",
   "scene": "Scenes/main.json",
   "publish": {
-    "displayName": "MyGame",
-    "executableName": "MyGame",
+    "displayName": "Pokemon",
+    "executableName": "Pokemon",
     "publisher": "Frigga",
     "copyright": "Copyright © Frigga",
     "version": "1.0.0",

@@ -3,3 +3,4 @@ build-release/
 .frigga/
 CMakeUserPresets.json
 .idea/
+.openidea/

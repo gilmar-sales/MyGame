@@ -11,8 +11,8 @@
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+#include <algorithm>
 #include <cmath>
-#include <string>
 #include <string_view>
 #include <vector>
 
@@ -20,22 +20,67 @@ namespace
 {
     constexpr float kMoveSpeed     = 4.0f;
     constexpr float kRunSpeed      = 7.0f;
+    constexpr float kCrouchSpeed   = 2.0f;
     constexpr float kJumpSpeed     = 5.0f;
     constexpr float kIdleThreshold = 0.15f;
     constexpr float kRunThreshold  = 5.0f;
 
-    constexpr std::string_view kClipIdle  = "001aidle";
-    constexpr std::string_view kClipWalk  = "001walk";
-    constexpr std::string_view kClipRun   = "001run";
-    constexpr std::string_view kClipJumpS = "001jump_s";
-    constexpr std::string_view kClipJumpL = "001jump_l";
+    /// Vertical speed (m/s) inside which the jump reads as Apex.
+    constexpr float kApexBand = 1.0f;
+    /// Time the character stays "airborne" after pressing Jump, before physics lifts it.
+    constexpr float kTakeoffGrace = 0.2f;
+    /// Seconds standing idle before Idle_Breaker is rolled.
+    constexpr float kIdleBreakerMin = 6.0f;
+    constexpr float kIdleBreakerMax = 12.0f;
+    /// Tolerance when deciding a one-shot clip has reached its last frame.
+    constexpr float kFinishEpsilon = 0.02f;
+
+    constexpr float kLocoFade = 0.15f;
+    constexpr float kJumpFade = 0.05f;
+
+    struct StateClip
+    {
+        std::string_view name;
+        bool             loop;
+    };
+
+    /// Clip name in CharacterRed.glb and playback mode for each state.
+    /// One-shots (loop = false) hold their last frame until the state machine leaves them.
+    constexpr StateClip ClipFor(LocoState state)
+    {
+        switch(state)
+        {
+        case LocoState::Idle: return {"Idle", true};
+        case LocoState::IdleBreaker: return {"Idle_Breaker", false};
+        case LocoState::Walk: return {"Walk", true};
+        case LocoState::Run: return {"Run", true};
+        case LocoState::CrouchIdle: return {"Crouch_Idle", true};
+        case LocoState::CrouchWalk: return {"Crouch_Walk", true};
+        case LocoState::JumpStart: return {"Jump_Start", false};
+        case LocoState::JumpRise: return {"Jump_Rise", false};
+        case LocoState::JumpApex: return {"Jump_Apex", false};
+        case LocoState::JumpFall: return {"Jump_Fall", true};
+        case LocoState::JumpLand: return {"Jump_Land", false};
+        }
+        return {"Idle", true};
+    }
+
+    [[nodiscard]] constexpr bool IsAirState(LocoState state)
+    {
+        return state == LocoState::JumpStart || state == LocoState::JumpRise ||
+               state == LocoState::JumpApex || state == LocoState::JumpFall;
+    }
 } // namespace
 
 CharacterMovementSystem::CharacterMovementSystem(
     const skr::Arc<fr::Registry> &registry, const skr::Arc<fg::Input> &input,
-    const skr::Arc<fg::Physics> &physics, const skr::Arc<fg::AnimationController> &animation)
-    : fr::System(registry), mInput(input), mPhysics(physics), mAnimation(animation)
+    const skr::Arc<fg::Physics> &physics, const skr::Arc<fg::AnimationController> &animation,
+    const skr::Arc<fg::AssetRegistry> &assets)
+    : fr::System(registry), mInput(input), mPhysics(physics), mAnimation(animation),
+      mAssets(assets), mRng(std::random_device {}())
 {
+    // Seed the breaker timer so a fresh spawn does not play Idle_Breaker on frame one.
+    mIdleTimer = RollIdleBreakerDelay();
 }
 
 fr::Entity CharacterMovementSystem::FindAnimator(fr::Entity player) const
@@ -64,44 +109,164 @@ fr::Entity CharacterMovementSystem::FindAnimator(fr::Entity player) const
     return fr::NullEntity;
 }
 
-void CharacterMovementSystem::PlayLocomotion(fr::Entity animator, std::string_view clip,
-                                             float crossFadeSeconds)
+float CharacterMovementSystem::ClipDuration(const std::string &modelSource,
+                                            const std::string &clipName) const
 {
-    if(animator == fr::NullEntity || !mAnimation || clip.empty())
+    if(!mAssets)
     {
-        return;
+        return 0.0f;
+    }
+    const fg::ModelAsset *model = mAssets->FindModel(modelSource);
+    if(model == nullptr)
+    {
+        return 0.0f;
+    }
+    for(const auto &clip : model->clips)
+    {
+        if(clip.name == clipName)
+        {
+            return clip.duration;
+        }
+    }
+    return 0.0f;
+}
+
+float CharacterMovementSystem::RollIdleBreakerDelay()
+{
+    std::uniform_real_distribution<float> dist(kIdleBreakerMin, kIdleBreakerMax);
+    return dist(mRng);
+}
+
+LocoState CharacterMovementSystem::PickGroundedState(const Frame &frame) const
+{
+    if(frame.crouch)
+    {
+        return frame.moving ? LocoState::CrouchWalk : LocoState::CrouchIdle;
+    }
+    if(frame.moving)
+    {
+        return frame.planarSpeed >= kRunThreshold ? LocoState::Run : LocoState::Walk;
+    }
+    if(mState == LocoState::Idle && mIdleTimer <= 0.0f)
+    {
+        return LocoState::IdleBreaker;
+    }
+    return LocoState::Idle;
+}
+
+void CharacterMovementSystem::EnterState(fr::Entity animator, LocoState next)
+{
+    const StateClip clip = ClipFor(next);
+    const float     fade = (next == LocoState::JumpStart || next == LocoState::JumpLand)
+                               ? kJumpFade
+                               : kLocoFade;
+
+    mState = next;
+    if(next == LocoState::Idle)
+    {
+        mIdleTimer = RollIdleBreakerDelay();
     }
 
-    // Combat (and other systems) can change the clip without updating mCurrentClip.
-    // Re-drive when the Animator no longer matches the requested loco clip.
-    bool animatorMatches = false;
-    bool oneShotPlaying  = false;
-    if(mRegistry->HasComponent<fg::AnimatorComponent>(animator))
-    {
-        mRegistry->TryGetComponents<fg::AnimatorComponent>(
-            animator, [&](fg::AnimatorComponent &anim) {
-                animatorMatches = anim.clipName == clip ||
-                                  anim.clipName.find(clip) != std::string::npos;
-                // One-shot clips (KO/faint, played with loop=false) own the
-                // animator until another system hands it back with loop=true.
-                // Never let walk/run/idle stomp them.
-                oneShotPlaying = !anim.loop;
-            });
-    }
-    if(oneShotPlaying)
+    if(!mAnimation->CrossFade(animator, clip.name, fade))
     {
         mCurrentClip.clear();
         return;
     }
-    if(mCurrentClip == clip && animatorMatches)
+    mAnimation->SetLoop(animator, clip.loop);
+    mCurrentClip = std::string(clip.name);
+}
+
+void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &frame,
+                                              float deltaTime)
+{
+    bool clipMismatch   = false;
+    bool externalOneShot = false;
+    bool finished       = false;
+
+    mRegistry->TryGetComponents<fg::AnimatorComponent>(animator, [&](fg::AnimatorComponent &anim) {
+        clipMismatch    = anim.clipName != mCurrentClip;
+        // A one-shot we did not start (KO/faint from another system) owns the animator
+        // until it hands it back. Our own one-shots match mCurrentClip and are not external.
+        externalOneShot = !anim.loop && clipMismatch;
+        if(!anim.loop)
+        {
+            const float duration = ClipDuration(anim.modelSource, anim.clipName);
+            finished = duration <= 0.0f || anim.timeSec >= duration - kFinishEpsilon;
+        }
+    });
+
+    if(externalOneShot)
     {
+        mCurrentClip.clear();
         return;
     }
 
-    if(mAnimation->CrossFade(animator, clip, crossFadeSeconds))
+    if(mState == LocoState::Idle)
     {
-        mCurrentClip = std::string(clip);
+        mIdleTimer -= deltaTime;
     }
+
+    LocoState next = mState;
+    if(frame.airborne)
+    {
+        const bool tookOff = !IsAirState(mState) && mJumpStartTimer > 0.0f;
+        if(tookOff)
+        {
+            next = LocoState::JumpStart;
+        }
+        else if(mState == LocoState::JumpStart && !finished &&
+                frame.verticalSpeed >= -kApexBand)
+        {
+            // Let the takeoff clip finish before showing rise/apex.
+            next = LocoState::JumpStart;
+        }
+        else if(frame.verticalSpeed > kApexBand)
+        {
+            next = LocoState::JumpRise;
+        }
+        else if(frame.verticalSpeed < -kApexBand)
+        {
+            next = LocoState::JumpFall;
+        }
+        else
+        {
+            next = LocoState::JumpApex;
+        }
+    }
+    else if(IsAirState(mState))
+    {
+        next = LocoState::JumpLand; // touchdown
+    }
+    else if(mState == LocoState::JumpLand)
+    {
+        next = finished ? PickGroundedState(frame) : LocoState::JumpLand;
+    }
+    else if(mState == LocoState::IdleBreaker)
+    {
+        // Any movement or crouch cancels the breaker; otherwise let it finish.
+        const bool interrupted = frame.moving || frame.crouch;
+        next = (interrupted || finished) ? PickGroundedState(frame) : LocoState::IdleBreaker;
+    }
+    else
+    {
+        next = PickGroundedState(frame);
+    }
+
+    // Re-drive when the Animator was changed underneath us (e.g. combat swapped the clip).
+    if(next != mState || clipMismatch)
+    {
+        EnterState(animator, next);
+    }
+
+    float speed = 1.0f;
+    switch(mState)
+    {
+    case LocoState::Walk: speed = frame.planarSpeed / kMoveSpeed; break;
+    case LocoState::Run: speed = frame.planarSpeed / kRunSpeed; break;
+    case LocoState::CrouchWalk: speed = frame.planarSpeed / kCrouchSpeed; break;
+    default: break;
+    }
+    mAnimation->SetSpeed(animator, speed);
 }
 
 void CharacterMovementSystem::Update(float deltaTime)
@@ -120,7 +285,8 @@ void CharacterMovementSystem::Update(float deltaTime)
     const float vertical   = mInput->GetAxis("Vertical");
     const bool  jump       = mInput->WasPressed("Jump");
     const bool  sprint     = mInput->IsDown("Sprint");
-    const float speed      = sprint ? kRunSpeed : kMoveSpeed;
+    const bool  crouch     = mInput->IsDown("Crouch");
+    const float speed      = crouch ? kCrouchSpeed : (sprint ? kRunSpeed : kMoveSpeed);
 
     glm::quat cameraRotation {1.0f, 0.0f, 0.0f, 0.0f};
     bool      hasCamera = false;
@@ -146,6 +312,8 @@ void CharacterMovementSystem::Update(float deltaTime)
             {
                 // Combat / stun / KO own velocity — do not zero here or physics knockback dies.
                 mCurrentClip.clear();
+                mState         = LocoState::Idle;
+                mJumpStartTimer = 0.0f;
                 return;
             }
 
@@ -186,13 +354,15 @@ void CharacterMovementSystem::Update(float deltaTime)
             const bool  grounded    = ground.grounded;
             const float planarSpeed =
                 std::sqrt(desired.x * desired.x + desired.z * desired.z);
+            const float verticalSpeed = mPhysics->GetCharacterVelocity(entity).y;
 
             // Only touch Y on jump — leave gravity / fall velocity to the Dynamic body.
-            desired.y = mPhysics->GetCharacterVelocity(entity).y;
-            if(jump && grounded)
+            desired.y = verticalSpeed;
+            const bool takeoff = jump && grounded && !IsAirState(mState);
+            if(takeoff)
             {
                 desired.y       = kJumpSpeed;
-                mJumpStartTimer = 0.2f;
+                mJumpStartTimer = kTakeoffGrace;
             }
             else if(grounded)
             {
@@ -216,35 +386,13 @@ void CharacterMovementSystem::Update(float deltaTime)
                 return;
             }
 
-            const bool airborne = !grounded || mJumpStartTimer > 0.0f;
-            if(airborne)
-            {
-                if(mJumpStartTimer > 0.05f)
-                {
-                    PlayLocomotion(animator, kClipJumpS, 0.05f);
-                }
-                else
-                {
-                    PlayLocomotion(animator, kClipJumpL, 0.1f);
-                }
-                mAnimation->SetSpeed(animator, 1.0f);
-                return;
-            }
+            Frame frame;
+            frame.airborne      = !grounded || mJumpStartTimer > 0.0f;
+            frame.crouch        = crouch;
+            frame.moving        = planarSpeed >= kIdleThreshold;
+            frame.planarSpeed   = planarSpeed;
+            frame.verticalSpeed = verticalSpeed;
 
-            if(planarSpeed < kIdleThreshold)
-            {
-                PlayLocomotion(animator, kClipIdle);
-                mAnimation->SetSpeed(animator, 1.0f);
-            }
-            else if(planarSpeed >= kRunThreshold)
-            {
-                PlayLocomotion(animator, kClipRun);
-                mAnimation->SetSpeed(animator, planarSpeed / kRunSpeed);
-            }
-            else
-            {
-                PlayLocomotion(animator, kClipWalk);
-                mAnimation->SetSpeed(animator, planarSpeed / kMoveSpeed);
-            }
+            UpdateAnimation(animator, frame, deltaTime);
         });
 }

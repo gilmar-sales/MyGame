@@ -1,0 +1,72 @@
+#include "systems/ReleasePokemonSystem.hpp"
+#include "components/PokemonComponents.hpp"
+#include "data/PokemonPrefabs.hpp"
+#include "systems/WildPhysicsUtil.hpp"
+#include "ThirdPersonCameraComponent.hpp"
+#include <Frigga/ECS/Components/AnimatorComponent.hpp>
+#include <Frigga/ECS/Components/NameComponent.hpp>
+#include <Frigga/ECS/Components/MeshComponent.hpp>
+#include <Frigga/ECS/Components/MaterialComponent.hpp>
+#include <Frigga/ECS/Components/TransformComponent.hpp>
+#include <Frigga/ECS/TransformUtil.hpp>
+#include <Frigga/Scene/Prefab.hpp>
+
+ReleasePokemonSystem::ReleasePokemonSystem(const skr::Arc<fr::Registry>& registry,
+    const skr::Arc<fg::Input>& input, const skr::Arc<fg::AssetRegistry>& assets,
+    const skr::Arc<fg::Scene>& scene, const skr::Arc<fg::Physics>& physics)
+    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics) {}
+
+void ReleasePokemonSystem::Update(float)
+{
+    if(!mRedMaterialsReady && mAssets)
+    {
+        const auto model = mAssets->LoadModel("Models/CharacterRed.glb");
+        if(model)
+        {
+            mRegistry->CreateMutation()->Each([&](fr::Entity, fg::NameComponent& name,
+                fg::MeshComponent& mesh, fg::MaterialComponent& material) {
+                if(name.name != "Red Body" && name.name != "Red Clothes") return;
+                for(const auto& part : model->submeshes)
+                    if(part.meshId == mesh.meshId && part.materialId != 0) material.materialId = part.materialId;
+            });
+            mRedMaterialsReady = true;
+        }
+    }
+    if(mReleased || !mInput || !mAssets || !mScene || !mPhysics ||
+       !mInput->IsDown("ReleaseModifier") || !mInput->IsDown("ReleasePokemon")) return;
+
+    fr::Entity trainer = fr::NullEntity;
+    mRegistry->CreateMutation()->Each([&](fr::Entity e, fg::NameComponent& name,
+                                          CharacterControllerComponent&, fg::TransformComponent&) {
+        if(name.name == "Player") trainer = e;
+    });
+    if(trainer == fr::NullEntity) return;
+    const auto pose = fg::TransformUtil::GetWorldPose(*mRegistry, trainer);
+    const glm::vec3 pos = pose.position + pose.rotation * glm::vec3(0.0f, 0.0f, 2.0f);
+    const auto pokemon = mRegistry->CreateEntity(fg::NameComponent {.name = "BulbasaurPending"},
+        fg::TransformComponent {.position = pos, .rotation = pose.rotation}, PokemonIdentity {},
+        PokemonIVs {}, PokemonStats {}, PokemonTypes {}, PokemonVitals {}, PokemonMoveset {},
+        PokemonInventory {}, PokemonCombatState {}, PokemonStatus {}, PokemonTeam {}, PlayerTag {});
+    mRegistry->ExecuteTasks();
+    fr::Entity visual = fr::NullEntity;
+    if(!fg::Prefab::Load(*mAssets, *mScene, PokemonPrefabs::Get(*mAssets, "bulbasaur"), pokemon, visual) || visual == fr::NullEntity)
+    {
+        mRegistry->DestroyEntity(pokemon);
+        return;
+    }
+    mRegistry->TryGetComponents<fg::TransformComponent>(visual, [&](fg::TransformComponent& t) {
+        t.position = {}; t.rotation = glm::quat(1, 0, 0, 0); t.scale = {1, 1, 1};
+    });
+    fg::TransformUtil::MarkDirty(*mRegistry, visual);
+    mRegistry->TryGetComponents<fg::AnimatorComponent>(visual, [&](fg::AnimatorComponent& a) {
+        a.playing = true; a.loop = true; a.clipName = "model_skeleton|001aidle";
+    });
+    if(!WildPhysics::AttachCharacter(*mRegistry, mPhysics, pokemon)) return;
+    mPhysics->MoveCharacter(trainer, glm::vec3(0.0f));
+    mRegistry->TryGetComponents<fg::NameComponent>(trainer, [](fg::NameComponent& n) { n.name = "Red"; });
+    mRegistry->TryGetComponents<fg::NameComponent>(pokemon, [](fg::NameComponent& n) { n.name = "Player"; });
+    mRegistry->CreateMutation()->Each([&](fr::Entity, ThirdPersonCameraComponent& camera) {
+        if(camera.target.id == trainer) camera.target.id = pokemon;
+    });
+    mReleased = true;
+}

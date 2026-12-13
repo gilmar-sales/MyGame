@@ -2,6 +2,7 @@ frigga_add_module(pokemon
   src/PokemonModule.cpp
   src/data/TypeChart.cpp
   src/data/PokemonCatalog.cpp
+  src/data/PokemonPrefabs.cpp
   src/moves/MoveScript.cpp
   src/moves/MoveScripts.cpp
   src/systems/PokemonStatsSystem.cpp
@@ -11,6 +12,7 @@ frigga_add_module(pokemon
   src/systems/LeechSeedRenderSystem.cpp
   src/systems/WildSpawnSystem.cpp
   src/systems/WildAISystem.cpp
+  src/systems/ReleasePokemonSystem.cpp
   src/systems/MoveInputSystem.cpp
   src/systems/MoveCombatSystem.cpp
   src/systems/ProjectileSystem.cpp
@@ -20,4 +22,5 @@ frigga_add_module(pokemon
 )
 target_include_directories(pokemon PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/../charactermovement/src/components"
+  "${CMAKE_CURRENT_SOURCE_DIR}/../thirdpersoncamera/src/components"
 )

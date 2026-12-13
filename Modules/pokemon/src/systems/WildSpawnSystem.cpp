@@ -3,6 +3,7 @@
 #include "components/PokemonComponents.hpp"
 #include "data/ElementType.hpp"
 #include "data/PokemonCatalog.hpp"
+#include "data/PokemonPrefabs.hpp"
 #include "data/WildTypes.hpp"
 
 #include "systems/WildPhysicsUtil.hpp"
@@ -31,7 +32,6 @@
 
 namespace
 {
-    constexpr std::string_view kBulbasaurPrefab = "Prefabs/Bulbasaur.prefab";
     /// Global budget: Prefab::Instantiate deserializes + scans named entities (O(scene)).
     /// Per-area caps used to explode to dozens of loads in one Simulation tick.
     constexpr int kMaxSpawnPerFrame = 32;
@@ -59,7 +59,7 @@ namespace
         static std::uint32_t id = 0;
         if(id == 0)
         {
-            fra::MaterialCreateInfo info {};
+            fg::MaterialCreateInfo info {};
             info.albedoFactor    = {0.28f, 0.72f, 0.32f, 1.0f};
             info.emissiveFactor  = {0.05f, 0.15f, 0.04f};
             info.roughnessFactor = 0.8f;
@@ -158,7 +158,7 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     if(mAssets && mScene)
     {
         fr::Entity visualRoot = fr::NullEntity;
-        if(fg::Prefab::Load(*mAssets, *mScene, kBulbasaurPrefab, root, visualRoot) &&
+        if(fg::Prefab::Load(*mAssets, *mScene, PokemonPrefabs::Get(*mAssets, "bulbasaur"), root, visualRoot) &&
            visualRoot != fr::NullEntity)
         {
             ResetLocalTransform(*mRegistry, visualRoot);

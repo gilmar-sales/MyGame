@@ -1,13 +1,13 @@
 {
-  "version": 8,
+  "version": 9,
   "entities": [
     {
-      "name": "Bulbasaur",
+      "name": "004_Charmander",
       "transform": {
         "position": [
           0.0,
           0.0,
-          -1.8804811239242554
+          0.0
         ],
         "scale": [
           1.0,
@@ -27,14 +27,14 @@
       "light": null,
       "rigidBody": null,
       "animator": {
-        "modelSource": "Models/bulbasaur.glb",
-        "clipName": "model_skeleton|001aidle",
-        "timeSec": 0.0,
+        "modelSource": "Models/Gen1/004_Charmander.glb",
+        "clipName": "",
+        "timeSec": 1.124933123588562,
         "speed": 1.0,
-        "playing": false,
-        "loop": false,
-        "useGpu": true,
-        "previewInEdit": false,
+        "playing": true,
+        "loop": true,
+        "useGpu": false,
+        "previewInEdit": true,
         "useAnimGraph": false,
         "footstepEventPath": "",
         "routeClipEvents": true,
@@ -57,7 +57,7 @@
       "childOf": null
     },
     {
-      "name": "Eyes",
+      "name": "Eye",
       "transform": {
         "position": [
           0.0,
@@ -78,33 +78,33 @@
       },
       "mesh": {
         "primitive": null,
-        "source": "Models/bulbasaur.glb",
+        "source": "Models/Gen1/004_Charmander.glb",
         "index": 0,
         "castShadows": true
       },
       "material": {
         "default": false,
-        "albedo": "Textures/eye.png",
+        "albedo": "Textures/004_Charmander/texture_000.png",
         "normal": null,
         "roughness": null,
         "emissive": null,
         "metalness": null,
         "occlusion": null,
         "albedoFactor": [
-          1.0,
+          0.9865642786026001,
+          0.9865642786026001,
+          0.9865642786026001,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
           1.0,
           1.0,
           1.0
         ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
-        "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
-        ],
         "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
+        "alphaCutoff": 0.0,
         "alphaMode": "opaque",
         "clearcoat": 0.0,
         "clearcoatRoughness": 0.029999999329447746,
@@ -114,82 +114,9 @@
         "doubleSided": false,
         "receiveShadows": true,
         "packedMetallicRoughness": false,
-        "techniqueId": 0
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 0
-    },
-    {
-      "name": "Bulb",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": {
-        "primitive": null,
-        "source": "Models/bulbasaur.glb",
-        "index": 1,
-        "castShadows": true
-      },
-      "material": {
-        "default": false,
-        "albedo": "Textures/bodyB.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
-        "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Gen1/004_Charmander.glb#0"
       },
       "camera": null,
       "light": null,
@@ -228,13 +155,13 @@
       },
       "mesh": {
         "primitive": null,
-        "source": "Models/bulbasaur.glb",
-        "index": 2,
+        "source": "Models/Gen1/004_Charmander.glb",
+        "index": 1,
         "castShadows": true
       },
       "material": {
         "default": false,
-        "albedo": "Textures/bodyA.png",
+        "albedo": "Textures/004_Charmander/texture_001.png",
         "normal": null,
         "roughness": null,
         "emissive": null,
@@ -247,14 +174,14 @@
           1.0
         ],
         "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
+        "metalnessFactor": 1.0,
         "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
+          1.0,
+          1.0,
+          1.0
         ],
         "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
+        "alphaCutoff": 0.0,
         "alphaMode": "opaque",
         "clearcoat": 0.0,
         "clearcoatRoughness": 0.029999999329447746,
@@ -264,7 +191,86 @@
         "doubleSided": false,
         "receiveShadows": true,
         "packedMetallicRoughness": false,
-        "techniqueId": 0
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Gen1/004_Charmander.glb#1"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 0
+    },
+    {
+      "name": "Fire",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/004_Charmander.glb",
+        "index": 3,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/004_Charmander/texture_002.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Gen1/004_Charmander.glb#3"
       },
       "camera": null,
       "light": null,

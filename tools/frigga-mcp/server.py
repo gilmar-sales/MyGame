@@ -246,7 +246,13 @@ class EditorRpc:
 
     def call(self, method: str, params: dict[str, Any]) -> dict[str, Any]:
         last_error: Exception | None = None
-        for attempt in range(2):
+        # A timeout after sending a mutation leaves its outcome unknown. Retrying
+        # with a new request id can execute it twice (for example scene.create).
+        retry_safe = method.endswith(".inspect") or method in {
+            "assets.list", "assets.validate", "modules.list", "logs.recent",
+            "runtime.status",
+        }
+        for attempt in range(2 if retry_safe else 1):
             try:
                 if self.sock is None:
                     self.connect()

@@ -1,11 +1,11 @@
 {
-  "version": 8,
+  "version": 9,
   "editorCamera": {
     "transform": {
       "position": [
-        4.096369743347168,
-        3.806731939315796,
-        10.315092086791992
+        0.25350797176361084,
+        2.195607900619507,
+        3.1238744258880615
       ],
       "scale": [
         1.0,
@@ -13,13 +13,13 @@
         1.0
       ],
       "rotation": [
-        0.9860420823097229,
-        -0.16287244856357574,
-        -0.034087348729372025,
-        -0.005630479659885168
+        0.9325302839279175,
+        -0.331130713224411,
+        0.13571098446846008,
+        0.04818940535187721
       ]
     },
-    "fovDegrees": 57.050662994384766,
+    "fovDegrees": 95.33052062988281,
     "nearPlane": 0.10000000149011612,
     "farPlane": 1000.0
   },
@@ -73,7 +73,9 @@
         "doubleSided": null,
         "receiveShadows": null,
         "packedMetallicRoughness": null,
-        "techniqueId": null
+        "techniqueId": null,
+        "runtimeMaterialId": null,
+        "guid": null
       },
       "camera": null,
       "light": null,
@@ -142,7 +144,7 @@
           1.0
         ],
         "radius": 40.0,
-        "intensity": 4.300000190734863,
+        "intensity": 3.700000047683716,
         "innerAngleDegrees": 25.0,
         "outerAngleDegrees": 35.0,
         "halfWidth": 1.0,
@@ -955,8 +957,206 @@
       "childOf": 2
     },
     {
-      "name": "Post Process",
-      "transform": null,
+      "name": "Main Camera",
+      "transform": {
+        "position": [
+          0.0,
+          3.6363277435302734,
+          7.706339359283447
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.987688422203064,
+          -0.15643444657325745,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": {
+        "fovDegrees": 50.0,
+        "nearPlane": 0.10000000149011612,
+        "farPlane": 1000.0,
+        "primary": true,
+        "locked": true
+      },
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": {
+        "active": true
+      },
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "ThirdPersonCameraComponent",
+          "properties": [
+            {
+              "name": "target",
+              "kind": "Entity",
+              "boolValue": null,
+              "intValue": 11,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pivotOffset",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.0,
+                1.399999976158142,
+                0.0
+              ]
+            },
+            {
+              "name": "distance",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 6.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "minDistance",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.5,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxDistance",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 14.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "yaw",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pitch",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 18.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "minPitch",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": -35.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxPitch",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 70.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "collisionRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.25,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "collideWithWorld",
+              "kind": "Bool",
+              "boolValue": true,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "lookXAxis",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "LookX",
+              "vec": null
+            },
+            {
+              "name": "lookYAxis",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "LookY",
+              "vec": null
+            },
+            {
+              "name": "zoomAxis",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "Zoom",
+              "vec": null
+            }
+          ]
+        }
+      ],
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Spawn",
+      "transform": {
+        "position": [
+          8.709839820861816,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
       "mesh": null,
       "material": null,
       "camera": null,
@@ -969,33 +1169,122 @@
       "particles": null,
       "healthBar": null,
       "billboardText": null,
-      "postProcess": {
-        "kind": 2,
-        "name": "Cell",
-        "fragment": "Post/color_grade.frag.spv",
-        "enabled": true,
-        "materialMaskIds": [],
-        "bands": 4.0,
-        "edgeDepthScale": 80.0,
-        "edgeNormalScale": 2.0,
-        "strength": 1.0,
-        "edgeColor": [
-          0.019999999552965164,
-          0.019999999552965164,
-          0.03999999910593033,
-          1.0
-        ],
-        "shadowLift": 0.2199999988079071,
-        "edgeWidth": 1.0,
-        "contrast": 1.0499999523162842,
-        "saturation": 1.149999976158142,
-        "exposure": 0.0,
-        "vignette": 0.2800000011920929,
-        "glowIntensity": 2.200000047683716,
-        "glowRadius": 8.0,
-        "muGlowLevel": 13.0
-      },
-      "userComponents": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "WildSpawnArea",
+          "properties": [
+            {
+              "name": "speciesId",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "bulbasaur",
+              "vec": null
+            },
+            {
+              "name": "personality",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 1,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "spawnRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 8.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 4,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "faintRespawnDelay",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 30.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "alertRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 5.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMin",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 8,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMax",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 12,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "escapeArea",
+              "kind": "Entity",
+              "boolValue": null,
+              "intValue": -1,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pendingSpawns",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "lastLiveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "liveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            }
+          ]
+        }
+      ],
       "prefabSource": null,
       "childOf": null
     },
@@ -1048,7 +1337,9 @@
         "doubleSided": null,
         "receiveShadows": null,
         "packedMetallicRoughness": null,
-        "techniqueId": null
+        "techniqueId": null,
+        "runtimeMaterialId": null,
+        "guid": null
       },
       "camera": null,
       "light": null,
@@ -1728,338 +2019,6 @@
       "childOf": null
     },
     {
-      "name": "Spawn",
-      "transform": {
-        "position": [
-          8.709839820861816,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": [
-        {
-          "typeId": "WildSpawnArea",
-          "properties": [
-            {
-              "name": "speciesId",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "bulbasaur",
-              "vec": null
-            },
-            {
-              "name": "personality",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spawnRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 8.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 4,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "faintRespawnDelay",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "alertRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 5.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMin",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 8,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMax",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 12,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "escapeArea",
-              "kind": "Entity",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pendingSpawns",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "lastLiveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "liveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        }
-      ],
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Main Camera",
-      "transform": {
-        "position": [
-          0.0,
-          3.6363277435302734,
-          7.706339359283447
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          0.987688422203064,
-          -0.15643444657325745,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": {
-        "fovDegrees": 50.0,
-        "nearPlane": 0.10000000149011612,
-        "farPlane": 1000.0,
-        "primary": true,
-        "locked": true
-      },
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": {
-        "active": true
-      },
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": [
-        {
-          "typeId": "ThirdPersonCameraComponent",
-          "properties": [
-            {
-              "name": "target",
-              "kind": "Entity",
-              "boolValue": null,
-              "intValue": 12,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pivotOffset",
-              "kind": "Vec3",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": [
-                0.0,
-                1.399999976158142,
-                0.0
-              ]
-            },
-            {
-              "name": "distance",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 6.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "minDistance",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 1.5,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxDistance",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 14.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "yaw",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pitch",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 18.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "minPitch",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": -35.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxPitch",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 70.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "collisionRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.25,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "collideWithWorld",
-              "kind": "Bool",
-              "boolValue": true,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "lookXAxis",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "LookX",
-              "vec": null
-            },
-            {
-              "name": "lookYAxis",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "LookY",
-              "vec": null
-            },
-            {
-              "name": "zoomAxis",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "Zoom",
-              "vec": null
-            }
-          ]
-        }
-      ],
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
       "name": "Player",
       "transform": {
         "position": [
@@ -2106,8 +2065,8 @@
         ]
       },
       "animator": {
-        "modelSource": "Models/bulbasaur.glb",
-        "clipName": "model_skeleton|001jump_l",
+        "modelSource": "Models/CharacterRed.glb",
+        "clipName": "Battle_Idle",
         "timeSec": 0.0,
         "speed": 1.0,
         "playing": true,
@@ -2163,607 +2122,13 @@
               "vec": null
             }
           ]
-        },
-        {
-          "typeId": "PokemonIdentity",
-          "properties": [
-            {
-              "name": "speciesId",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "",
-              "vec": null
-            },
-            {
-              "name": "nickname",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "",
-              "vec": null
-            },
-            {
-              "name": "level",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 10,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonIVs",
-          "properties": [
-            {
-              "name": "hp",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 22,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "attack",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 18,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "defense",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 17,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spAttack",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 19,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spDefense",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 18,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "speed",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 18,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonStats",
-          "properties": [
-            {
-              "name": "hp",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "attack",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "defense",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spAttack",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spDefense",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "speed",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "dirty",
-              "kind": "Bool",
-              "boolValue": true,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonTypes",
-          "properties": [
-            {
-              "name": "primary",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 3,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "secondary",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 7,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonVitals",
-          "properties": [
-            {
-              "name": "hp",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 800.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxHp",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 800.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "stamina",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 100.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxStamina",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 100.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "staminaRegenPerSec",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 10.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "initialized",
-              "kind": "Bool",
-              "boolValue": false,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "knockedOut",
-              "kind": "Bool",
-              "boolValue": false,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonMoveset",
-          "properties": [
-            {
-              "name": "move0",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "tackle",
-              "vec": null
-            },
-            {
-              "name": "move1",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "headbutt",
-              "vec": null
-            },
-            {
-              "name": "move2",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "razor_leaf",
-              "vec": null
-            },
-            {
-              "name": "move3",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "leech_seed",
-              "vec": null
-            },
-            {
-              "name": "cd0",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "cd1",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "cd2",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "cd3",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonInventory",
-          "properties": [
-            {
-              "name": "potions",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 3,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "oranBerries",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 2,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "staminaBerries",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 3,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonCombatState",
-          "properties": [
-            {
-              "name": "phase",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "activeMove",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "",
-              "vec": null
-            },
-            {
-              "name": "phaseTimer",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "busyTimer",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pendingSlot",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "forwardX",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "forwardZ",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 1.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "originX",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "originY",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "originZ",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "motionT",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "hitTarget",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "damageApplied",
-              "kind": "Bool",
-              "boolValue": false,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "savedMaxStrength",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": -1.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "koRespawnTimer",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        },
-        {
-          "typeId": "PokemonStatus",
-          "properties": [
-            {
-              "name": "leechSeeded",
-              "kind": "Bool",
-              "boolValue": false,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeedTimer",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeedTick",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeedDps",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeedHeal",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 1.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeedSource",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeeding",
-              "kind": "Bool",
-              "boolValue": false,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeedingTimer",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "leechSeedTarget",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "stunTimer",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 0.0,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
         }
       ],
       "prefabSource": null,
       "childOf": null
     },
     {
-      "name": "Bulbasaur",
+      "name": "Red Body",
       "transform": {
         "position": [
           0.0,
@@ -2771,46 +2136,9 @@
           0.0
         ],
         "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": "Prefabs/Bulbasaur.prefab",
-      "childOf": 12
-    },
-    {
-      "name": "Eyes",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
+          2.0861222743988037,
+          2.0861222743988037,
+          2.0861222743988037
         ],
         "rotation": [
           1.0,
@@ -2821,88 +2149,13 @@
       },
       "mesh": {
         "primitive": null,
-        "source": "Models/bulbasaur.glb",
-        "index": 0,
-        "castShadows": true
-      },
-      "material": {
-        "default": false,
-        "albedo": "Textures/eye.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
-        "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 13
-    },
-    {
-      "name": "Bulb",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": {
-        "primitive": null,
-        "source": "Models/bulbasaur.glb",
+        "source": "Models/CharacterRed.glb",
         "index": 1,
         "castShadows": true
       },
       "material": {
         "default": false,
-        "albedo": "Textures/bodyB.png",
+        "albedo": null,
         "normal": null,
         "roughness": null,
         "emissive": null,
@@ -2915,14 +2168,14 @@
           1.0
         ],
         "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
+        "metalnessFactor": 1.0,
         "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
+          1.0,
+          1.0,
+          1.0
         ],
         "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
+        "alphaCutoff": 0.0,
         "alphaMode": "opaque",
         "clearcoat": 0.0,
         "clearcoatRoughness": 0.029999999329447746,
@@ -2932,7 +2185,9 @@
         "doubleSided": false,
         "receiveShadows": true,
         "packedMetallicRoughness": false,
-        "techniqueId": 0
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/CharacterRed.glb#1"
       },
       "camera": null,
       "light": null,
@@ -2947,103 +2202,11 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 13
+      "childOf": 11
     },
     {
-      "name": "Body",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": {
-        "primitive": null,
-        "source": "Models/bulbasaur.glb",
-        "index": 2,
-        "castShadows": true
-      },
-      "material": {
-        "default": false,
-        "albedo": "Textures/bodyA.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
-        "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 13
-    },
-    {
-      "name": "Name",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
+      "name": "PostEffects",
+      "transform": null,
       "mesh": null,
       "material": null,
       "camera": null,
@@ -3055,94 +2218,36 @@
       "billboard": null,
       "particles": null,
       "healthBar": null,
-      "billboardText": {
-        "text": "Player",
-        "fontId": "asset-8b9e83a650e9f446",
-        "heightMeters": 0.20000000298023224,
-        "color": [
-          0.949999988079071,
-          0.9800000190734863,
-          0.9200000166893005,
-          1.0
-        ],
-        "borderWidth": 1.100000023841858,
-        "borderColor": [
-          0.0,
-          0.0,
-          0.0,
-          1.0
-        ],
-        "offset": [
-          0.0,
-          1.25,
-          0.0
-        ],
-        "align": "Screen",
-        "layer": "Ui"
-      },
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 12
-    },
-    {
-      "name": "Health",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": {
-        "fill": 1.0,
-        "width": 0.8500000238418579,
-        "height": 0.10000000149011612,
-        "offset": [
-          0.0,
-          1.100000023841858,
-          0.0
-        ],
-        "background": [
-          0.07999999821186066,
-          0.07999999821186066,
-          0.07999999821186066,
-          0.8500000238418579
-        ],
-        "foreground": [
-          0.25,
-          0.8500000238418579,
-          0.3499999940395355,
-          1.0
-        ],
-        "align": "Screen"
-      },
       "billboardText": null,
-      "postProcess": null,
+      "postProcess": {
+        "kind": 0,
+        "name": "Cell",
+        "fragment": "Cell/cell.frag.spv",
+        "enabled": true,
+        "materialMaskIds": [],
+        "bands": 4.0,
+        "edgeDepthScale": 80.0,
+        "edgeNormalScale": 2.0,
+        "strength": 1.0,
+        "edgeColor": [
+          0.019999999552965164,
+          0.019999999552965164,
+          0.03999999910593033,
+          1.0
+        ],
+        "shadowLift": 0.2199999988079071,
+        "edgeWidth": 1.0,
+        "contrast": 1.0499999523162842,
+        "saturation": 1.149999976158142,
+        "exposure": 0.0,
+        "vignette": 0.3499999940395355,
+        "glowIntensity": 2.200000047683716,
+        "glowRadius": 8.0,
+        "muGlowLevel": 13.0
+      },
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 12
+      "childOf": null
     }
   ]
 }

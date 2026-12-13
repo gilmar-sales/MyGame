@@ -58,3 +58,7 @@ Use **Project → Publish Game...** in the Editor and choose an empty destinatio
 2. Open this folder in VS Code with the Frigga extension.
 3. Run **Frigga: Attach Debugger to Editor** (requires C/C++ extension / GDB).
 4. Set breakpoints in your gameplay sources and hit Play in the Editor.
+
+## Controles
+
+O jogo começa com Red. Use WASD para andar, Shift para correr e espaço para pular. Pressione Ctrl+1 para liberar Bulbasaur e passar a controlá-lo; os golpes usam as teclas 1 a 4.

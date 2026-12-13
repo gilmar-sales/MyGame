@@ -1,0 +1,7 @@
+{
+  "prefabs": {
+    "bulbasaur": "Prefabs/Gen1/001_Bulbasaur.prefab",
+    "charmander": "Prefabs/Gen1/004_Charmander.prefab",
+    "squirtle": "Prefabs/Gen1/007_Squirtle.prefab"
+  }
+}
