@@ -14,6 +14,8 @@
       "baseStamina": 100,
       "defaultPersonality": 1,
       "prefab": "Prefabs/Gen1/001_Bulbasaur.prefab",
+      "portrait": "Textures/UI/Pokemon/001.png",
+      "model": "Models/Gen1/001_Bulbasaur.glb",
       "clips": {}
     },
     {
@@ -30,6 +32,8 @@
       "baseStamina": 100,
       "defaultPersonality": 2,
       "prefab": "Prefabs/Gen1/004_Charmander.prefab",
+      "portrait": "Textures/UI/Pokemon/004.png",
+      "model": "Models/Gen1/004_Charmander.glb",
       "clips": {}
     },
     {
@@ -46,6 +50,8 @@
       "baseStamina": 100,
       "defaultPersonality": 1,
       "prefab": "Prefabs/Gen1/007_Squirtle.prefab",
+      "portrait": "Textures/UI/Pokemon/007.png",
+      "model": "Models/Gen1/007_Squirtle.glb",
       "clips": {}
     }
   ]

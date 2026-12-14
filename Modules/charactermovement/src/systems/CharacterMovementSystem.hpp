@@ -70,6 +70,8 @@ class CharacterMovementSystem: public fr::System
     skr::Arc<fg::AnimationController> mAnimation;
     skr::Arc<fg::AssetRegistry>       mAssets;
 
+    /// Set when a Ctrl + party-number combo fired; blocks crouch until Crouch is released.
+    bool        mCrouchBlockedByCombo = false;
     LocoState   mState           = LocoState::Idle;
     std::string mCurrentClip;
     float       mJumpStartTimer  = 0.0f;

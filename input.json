@@ -11,8 +11,33 @@
     "mouseButtons": [],
     "gamepadButtons": []
     },
-    "ReleasePokemon": {
+    "PartySlot1": {
     "keys": ["Num1"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "PartySlot2": {
+    "keys": ["Num2"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "PartySlot3": {
+    "keys": ["Num3"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "PartySlot4": {
+    "keys": ["Num4"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "PartySlot5": {
+    "keys": ["Num5"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "PartySlot6": {
+    "keys": ["Num6"],
     "mouseButtons": [],
     "gamepadButtons": []
     },

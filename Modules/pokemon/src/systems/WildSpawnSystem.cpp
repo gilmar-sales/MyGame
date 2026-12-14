@@ -1,6 +1,7 @@
 #include "systems/WildSpawnSystem.hpp"
 
 #include "components/PokemonComponents.hpp"
+#include "components/StatusEffectComponents.hpp"
 #include "data/ElementType.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/WildTypes.hpp"
@@ -175,7 +176,8 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
         fg::BillboardTextComponent {.text = speciesName, .heightMeters = 0.2f, .borderWidth = 1.1f, .offset = {0.0f, 1.25f, 0.0f}},
          identity,
         PokemonIVs {}, PokemonStats {.dirty = true}, types, PokemonVitals {}, PokemonMoveset {},
-        PokemonCombatState {}, PokemonStatus {}, PokemonTeam {.team = PokemonTeamId::kWild}, ai);
+        PokemonCombatState {}, PokemonStatus {}, PokemonEffects {},
+        PokemonTeam {.team = PokemonTeamId::kWild}, ai);
     // One flush for the combat root before parenting the visual under it.
     mRegistry->ExecuteTasks();
 

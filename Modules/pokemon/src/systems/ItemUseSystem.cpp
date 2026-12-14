@@ -1,6 +1,7 @@
 #include "systems/ItemUseSystem.hpp"
 
 #include "components/PokemonComponents.hpp"
+#include "components/TrainerComponents.hpp"
 
 #include <Frigga/ECS/Components/NameComponent.hpp>
 
@@ -34,15 +35,31 @@ void ItemUseSystem::Update(float)
         return;
     }
 
+    // Items belong to the trainer, so they carry across party swaps.
+    const auto trainer = mRegistry->CreateQuery()->First<TrainerTag>();
+    if(!trainer.has_value())
+    {
+        return;
+    }
+    PokemonInventory inventory;
+    bool             hasInventory = false;
+    mRegistry->TryGetComponents<PokemonInventory>(trainer.value(), [&](PokemonInventory &inv) {
+        inventory    = inv;
+        hasInventory = true;
+    });
+    if(!hasInventory)
+    {
+        return;
+    }
+
     mRegistry->CreateMutation()->Each(
-        [&](fr::Entity, fg::NameComponent &name, PokemonVitals &vitals,
-            PokemonInventory &inventory) {
+        [&](fr::Entity, fg::NameComponent &name, PokemonVitals &vitals) {
             if(name.name != "Player" || vitals.knockedOut)
             {
                 return;
             }
 
-    if(usePotion && inventory.potions > 0)
+            if(usePotion && inventory.potions > 0)
             {
                 inventory.potions -= 1;
                 vitals.hp = std::min(vitals.maxHp, vitals.hp + kPotionHeal);
@@ -58,4 +75,7 @@ void ItemUseSystem::Update(float)
                 vitals.stamina = std::min(vitals.maxStamina, vitals.stamina + kStaminaBerryRest);
             }
         });
+
+    mRegistry->TryGetComponents<PokemonInventory>(trainer.value(),
+                                                  [&](PokemonInventory &inv) { inv = inventory; });
 }

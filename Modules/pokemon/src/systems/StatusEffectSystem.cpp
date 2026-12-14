@@ -1,6 +1,7 @@
 #include "systems/StatusEffectSystem.hpp"
 
 #include "components/PokemonComponents.hpp"
+#include "components/StatusEffectComponents.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 
 #include <algorithm>
@@ -34,6 +35,44 @@ void StatusEffectSystem::Update(float deltaTime)
     {
         return;
     }
+
+    // Generic effects (Burn, Poison, Stun). Only field Pokémon are ticked: stored party members
+    // have no entity, so their timers freeze while they wait.
+    mRegistry->CreateMutation()->Each([&](fr::Entity, PokemonVitals &vitals, PokemonEffects &effects) {
+        if(vitals.knockedOut)
+        {
+            effects.active.clear();
+            return;
+        }
+
+        for(StatusEffectInstance &effect : effects.active)
+        {
+            effect.remaining -= deltaTime;
+            const bool periodic = effect.kind == StatusEffectKind::Burn ||
+                                  effect.kind == StatusEffectKind::Poison;
+            if(!periodic || effect.interval <= 0.0f)
+            {
+                continue;
+            }
+
+            effect.tick += deltaTime;
+            while(effect.tick >= effect.interval && !vitals.knockedOut)
+            {
+                effect.tick -= effect.interval;
+                const float dmg = effect.intensity * static_cast<float>(effect.stacks);
+                vitals.hp       = std::max(0.0f, vitals.hp - dmg);
+                if(vitals.hp <= 0.0f)
+                {
+                    vitals.knockedOut = true;
+                }
+            }
+        }
+
+        effects.active.erase(
+            std::remove_if(effects.active.begin(), effects.active.end(),
+                           [](const StatusEffectInstance &e) { return e.remaining <= 0.0f; }),
+            effects.active.end());
+    });
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, PokemonVitals &vitals, PokemonStatus &status) {

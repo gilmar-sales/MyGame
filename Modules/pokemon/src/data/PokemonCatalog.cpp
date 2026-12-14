@@ -192,13 +192,15 @@ namespace
                ReadInt(entry, "defaultPersonality", def.defaultPersonality, error) &&
                ReadString(entry, "displayName", def.displayName, error) &&
                ReadString(entry, "prefab", def.prefab, error) &&
+               ReadString(entry, "portrait", def.portrait, error) &&
+               ReadString(entry, "model", def.model, error) &&
                ReadClips(entry, def.clips, error);
     }
 } // namespace
 
 namespace
 {
-    constexpr std::array<MoveDef, 5> kMoves {{
+    constexpr std::array<MoveDef, 7> kMoves {{
         MoveDef {.id          = "tackle",
                  .name        = "Tackle",
                  .description = "Lunge forward and ram the foe. Quick melee blow with a short recoil.",
@@ -283,6 +285,45 @@ namespace
                  .range       = 12.0f,
                  .radius      = 0.45f,
                  .chargeSec   = 0.8f,
+                 },
+        MoveDef {.id          = "ember",
+                 .name        = "Ember",
+                 .description = "Hurl embers at the foe. May leave it burning.",
+                 .element     = ElementType::Fire,
+                 .category    = MoveCategory::Special,
+                 .delivery    = MoveDelivery::Projectile,
+                 .power       = 30.0f,
+                 .stamina     = 14.0f,
+                 .cooldown    = 1.1f,
+                 .range       = 8.0f,
+                 .radius      = 0.4f,
+                 .projectileCount  = 1,
+                 .projectileSpeed  = 12.0f,
+                 .projectileLife   = 1.0f,
+                 .projectileRadius = 0.2f,
+                 .projectileScale  = 0.16f,
+                 .inflict          = StatusEffectKind::Burn,
+                 .inflictDuration  = 4.0f,
+                 .inflictIntensity = 2.0f,
+                 .inflictInterval  = 1.0f,
+                 },
+        MoveDef {.id          = "poison_sting",
+                 .name        = "Poison Sting",
+                 .description = "Jab a barbed stinger into the foe. May poison it.",
+                 .element     = ElementType::Poison,
+                 .category    = MoveCategory::Physical,
+                 .delivery    = MoveDelivery::Melee,
+                 .power       = 15.0f,
+                 .stamina     = 12.0f,
+                 .cooldown    = 0.9f,
+                 .range       = 1.7f,
+                 .radius      = 0.6f,
+                 .lungeDistance  = 0.8f,
+                 .lungeDuration  = 0.12f,
+                 .inflict          = StatusEffectKind::Poison,
+                 .inflictDuration  = 6.0f,
+                 .inflictIntensity = 1.5f,
+                 .inflictInterval  = 1.0f,
                  },
     }};
 

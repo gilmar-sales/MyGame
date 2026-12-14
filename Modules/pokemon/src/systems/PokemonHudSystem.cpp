@@ -1,8 +1,13 @@
 #include "systems/PokemonHudSystem.hpp"
 
 #include "components/PokemonComponents.hpp"
+#include "components/PokemonParty.hpp"
+#include "components/StatusEffectComponents.hpp"
+#include "components/TrainerComponents.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "systems/PokemonCombatUtil.hpp"
+#include "systems/PokemonPartyOps.hpp"
+#include "ui/HudTheme.hpp"
 
 #include <Frigga/ECS/Components/HealthBarComponent.hpp>
 #include <Frigga/ECS/Components/NameComponent.hpp>
@@ -12,6 +17,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <string>
@@ -20,154 +26,434 @@
 
 namespace
 {
-    fra::TextureHandle MakeSolidTexture(fra::TexturePool &pool, std::uint8_t r, std::uint8_t g,
-                                        std::uint8_t b, std::uint32_t size = 64)
-    {
-        std::vector<std::uint8_t> pixels(size * size * 4);
-        for(std::uint32_t i = 0; i < size * size; ++i)
-        {
-            pixels[i * 4 + 0] = r;
-            pixels[i * 4 + 1] = g;
-            pixels[i * 4 + 2] = b;
-            pixels[i * 4 + 3] = 255;
-        }
-        return pool.CreateTextureFromMemory(pixels.data(), size, size, 4, 1);
-    }
-
-    void ElementRgb(ElementType type, std::uint8_t &r, std::uint8_t &g, std::uint8_t &b)
+    /// Solid colour per element, used as the ability icon until move art exists.
+    glm::vec4 ElementColor(ElementType type)
     {
         switch(type)
         {
         case ElementType::Fire:
-            r = 220;
-            g = 70;
-            b = 30;
-            break;
+            return {0.86f, 0.27f, 0.12f, 1.0f};
         case ElementType::Water:
-            r = 60;
-            g = 120;
-            b = 220;
-            break;
+            return {0.24f, 0.47f, 0.86f, 1.0f};
         case ElementType::Grass:
-            r = 70;
-            g = 180;
-            b = 80;
-            break;
+            return {0.27f, 0.71f, 0.31f, 1.0f};
         case ElementType::Electric:
-            r = 230;
-            g = 200;
-            b = 40;
-            break;
+            return {0.90f, 0.78f, 0.16f, 1.0f};
         case ElementType::Ice:
-            r = 120;
-            g = 200;
-            b = 230;
-            break;
+            return {0.47f, 0.78f, 0.90f, 1.0f};
         case ElementType::Poison:
-            r = 160;
-            g = 80;
-            b = 200;
-            break;
+            return {0.63f, 0.31f, 0.78f, 1.0f};
         case ElementType::Fighting:
-            r = 180;
-            g = 70;
-            b = 50;
-            break;
+            return {0.71f, 0.27f, 0.20f, 1.0f};
         case ElementType::Psychic:
-            r = 220;
-            g = 90;
-            b = 160;
-            break;
+            return {0.86f, 0.35f, 0.63f, 1.0f};
         case ElementType::Ground:
-            r = 180;
-            g = 140;
-            b = 70;
-            break;
+            return {0.71f, 0.55f, 0.27f, 1.0f};
         case ElementType::Flying:
-            r = 140;
-            g = 170;
-            b = 220;
-            break;
+            return {0.55f, 0.67f, 0.86f, 1.0f};
         case ElementType::Bug:
-            r = 140;
-            g = 180;
-            b = 40;
-            break;
+            return {0.55f, 0.71f, 0.16f, 1.0f};
         case ElementType::Rock:
-            r = 160;
-            g = 140;
-            b = 90;
-            break;
+            return {0.63f, 0.55f, 0.35f, 1.0f};
         case ElementType::Ghost:
-            r = 100;
-            g = 80;
-            b = 140;
-            break;
+            return {0.39f, 0.31f, 0.55f, 1.0f};
         case ElementType::Dragon:
-            r = 90;
-            g = 60;
-            b = 200;
-            break;
+            return {0.35f, 0.24f, 0.78f, 1.0f};
         case ElementType::Normal:
         default:
-            r = 180;
-            g = 170;
-            b = 150;
-            break;
+            return {0.70f, 0.67f, 0.59f, 1.0f};
         }
     }
 
-    [[nodiscard]] const char *HotkeyForSlot(int slot)
+    constexpr float kTrainerPanelW  = 300.0f;
+    constexpr float kTrainerPanelH  = 84.0f;
+    constexpr float kSlotPanelW     = 300.0f;
+    constexpr float kSlotPanelH     = 62.0f;
+    constexpr float kSlotEmptyH     = 30.0f;
+    constexpr float kFieldPanelW    = 300.0f;
+    constexpr float kFieldPanelH    = 128.0f;
+    constexpr float kNoticeFadeSec  = 0.6f;
+
+    /// What the trainer panel needs, copied out of the trainer entity each frame.
+    struct TrainerView
     {
-        switch(slot)
-        {
-        case 1:
-            return "2";
-        case 2:
-            return "3";
-        case 3:
-            return "4";
-        default:
-            return "1";
-        }
+        bool         present = false;
+        std::string  name;
+        std::string  portrait;
+        fra::TextureHandle image {};
+        std::int64_t level = 1;
+        float        hp    = 0.0f;
+        float        maxHp = 0.0f;
+    };
+
+    /// What the field panel and ability bar need from the Pokémon on the field.
+    struct FieldView
+    {
+        bool                              present = false;
+        fr::Entity                        entity  = fr::NullEntity;
+        std::string                       title;
+        std::string                       speciesId;
+        glm::vec4                         color   {0.7f, 0.7f, 0.7f, 1.0f};
+        std::int64_t                      level   = 1;
+        float                             hp      = 0.0f;
+        float                             maxHp   = 0.0f;
+        float                             stamina = 0.0f;
+        float                             maxStamina = 0.0f;
+        bool                              fainted = false;
+        std::vector<StatusEffectInstance> effects;
+        PokemonMoveset                    moves;
+    };
+
+    /// One row of the party list, filled from the stored member or from the live field entity.
+    struct SlotView
+    {
+        PartySlotState                    state   = PartySlotState::Empty;
+        std::string                       title;
+        std::string                       speciesId;
+        glm::vec4                         color   {0.7f, 0.7f, 0.7f, 1.0f};
+        fra::TextureHandle                image {};
+        std::int64_t                      level   = 0;
+        float                             hp      = 0.0f;
+        float                             maxHp   = 0.0f;
+        bool                              fainted = false;
+        std::vector<StatusEffectInstance> effects;
+    };
+
+    /// Placeholder portrait colour: the species' primary element. Real portraits will replace it
+    /// once image loading (or UiModelPreview snapshots) is available to this module.
+    glm::vec4 SpeciesColor(std::string_view speciesId)
+    {
+        const SpeciesDef *species = FindSpecies(speciesId);
+        return species ? ElementColor(species->primary) : glm::vec4 {0.7f, 0.7f, 0.7f, 1.0f};
     }
 
-    [[nodiscard]] std::string PrettyMoveName(std::string_view id)
+    TrainerView ReadTrainer(fr::Registry &registry, fr::Entity trainer)
     {
-        std::string out;
-        out.reserve(id.size());
-        bool cap = true;
-        for(const char ch : id)
+        TrainerView view;
+        if(trainer == fr::NullEntity)
         {
-            if(ch == '_')
+            return view;
+        }
+        view.present = true;
+        registry.TryGetComponents<TrainerIdentity>(trainer, [&](TrainerIdentity &identity) {
+            view.name     = identity.name;
+            view.portrait = identity.portrait;
+            view.level    = identity.level;
+        });
+        registry.TryGetComponents<TrainerVitals>(trainer, [&](TrainerVitals &vitals) {
+            view.hp    = vitals.hp;
+            view.maxHp = vitals.maxHp;
+        });
+        return view;
+    }
+
+    FieldView ReadField(fr::Registry &registry, fr::Entity entity)
+    {
+        FieldView view;
+        if(entity == fr::NullEntity)
+        {
+            return view;
+        }
+        view.present = true;
+        view.entity  = entity;
+        registry.TryGetComponents<PokemonIdentity>(entity, [&](PokemonIdentity &identity) {
+            view.level    = identity.level;
+            view.color     = SpeciesColor(identity.speciesId);
+            view.speciesId = identity.speciesId;
+            if(!identity.nickname.empty())
             {
-                out.push_back(' ');
-                cap = true;
-                continue;
+                view.title = identity.nickname;
             }
-            if(cap && ch >= 'a' && ch <= 'z')
+            else if(const SpeciesDef *species = FindSpecies(identity.speciesId))
             {
-                out.push_back(static_cast<char>(ch - 'a' + 'A'));
-                cap = false;
+                view.title = species->displayName.empty() ? identity.speciesId
+                                                          : species->displayName;
             }
             else
             {
-                out.push_back(ch);
-                cap = false;
+                view.title = identity.speciesId;
+            }
+        });
+        registry.TryGetComponents<PokemonVitals>(entity, [&](PokemonVitals &vitals) {
+            view.hp         = vitals.hp;
+            view.maxHp      = vitals.maxHp;
+            view.stamina    = vitals.stamina;
+            view.maxStamina = vitals.maxStamina;
+            view.fainted    = vitals.knockedOut;
+        });
+        registry.TryGetComponents<PokemonMoveset>(entity,
+                                                  [&](PokemonMoveset &moves) { view.moves = moves; });
+        registry.TryGetComponents<PokemonEffects>(entity, [&](PokemonEffects &effects) {
+            view.effects = effects.active;
+        });
+        // Leech Seed lives in PokemonStatus; show it as one more chip with its remaining time.
+        registry.TryGetComponents<PokemonStatus>(entity, [&](PokemonStatus &status) {
+            if(!status.leechSeeded)
+            {
+                return;
+            }
+            StatusEffectInstance leech;
+            leech.kind      = StatusEffectKind::LeechSeed;
+            leech.remaining = status.leechSeedTimer;
+            const MoveDef *move = FindMove("leech_seed");
+            leech.duration  = move ? move->statusDuration : status.leechSeedTimer;
+            leech.interval  = 0.0f;
+            view.effects.push_back(leech);
+        });
+        return view;
+    }
+
+    SlotView SlotFromMember(const PartyMember &member)
+    {
+        SlotView slot;
+        slot.state   = member.state;
+        slot.title   = PartyOps::DisplayName(member);
+        slot.color     = SpeciesColor(member.identity.speciesId);
+        slot.speciesId = member.identity.speciesId;
+        slot.level   = member.identity.level;
+        slot.hp      = member.vitals.hp;
+        slot.maxHp   = member.vitals.maxHp;
+        slot.fainted = member.state == PartySlotState::KnockedOut;
+        slot.effects = member.effects.active;
+        return slot;
+    }
+
+    std::string Seconds(float seconds)
+    {
+        return std::to_string(static_cast<int>(std::ceil(std::max(0.0f, seconds)))) + "s";
+    }
+
+    void PushHealthBar(fra::UiContext &ui, float fill01, glm::vec2 size)
+    {
+        ui.PushStyleColor(fra::UiCol::ProgressFill, HudTheme::HealthColor(fill01));
+        ui.ProgressBar(fill01, size);
+        ui.PopStyleColor(1);
+    }
+
+    /// One status chip. AbilitySlot draws the radial mask (full while the effect is fresh) and
+    /// the countdown badge. The chip is not clickable, so its result is ignored.
+    void DrawEffectChip(fra::UiContext &ui, HudTextureCache &cache, const StatusEffectInstance &effect,
+                        const std::string &id)
+    {
+        const StatusEffectInfo &info = StatusEffectInfoFor(effect.kind);
+        const float total = effect.duration > 0.0f ? effect.duration : 1.0f;
+        const float rem01 = std::clamp(effect.remaining / total, 0.0f, 1.0f);
+        const std::string countdown = Seconds(effect.remaining);
+        ui.BeginVStack(id, 2.0f);
+        fra::UiImageOpts opts;
+        ui.Image(cache.File(std::string(info.iconPath)).value_or(cache.Solid(info.color)),
+                 glm::vec2 {30.0f, 30.0f}, opts);
+        const fra::UiRect rect = ui.LastItemRect();
+        if(auto *draw = ui.GetDraw())
+        {
+            // Radial mask empties as the effect runs out.
+            draw->CooldownRadial(rect, rem01, {0.0f, 0.0f, 0.0f, 0.6f});
+            if(effect.remaining <= 2.0f)
+            {
+                // Last two seconds: red outline.
+                draw->Rect(rect, {0.0f, 0.0f, 0.0f, 0.0f}, 0.0f, 2.0f, HudTheme::kRed);
             }
         }
+        ui.LabelColored(countdown, info.color, ui.Style().Var(fra::UiVar::FontSizeSmall));
+        ui.EndVStack();
+    }
+
+    /// Effect chips laid out in a row. Empty lists draw nothing.
+    void DrawEffectRow(fra::UiContext &ui, HudTextureCache &cache,
+                       const std::vector<StatusEffectInstance> &effects, const std::string &id)
+    {
+        if(effects.empty())
+        {
+            return;
+        }
+        const std::vector<float> weights(effects.size(), 1.0f);
+        ui.BeginRow(id, weights, 6.0f, 0.0f);
+        for(std::size_t i = 0; i < effects.size(); ++i)
+        {
+            if(i > 0)
+            {
+                ui.NextCell();
+            }
+            DrawEffectChip(ui, cache, effects[i], id + "_" + std::to_string(i));
+        }
+        ui.EndRow();
+    }
+
+    /// Compact text summary for the party list: "BRN 5s  PSN 8s".
+    std::string EffectSummary(const std::vector<StatusEffectInstance> &effects)
+    {
+        std::string out;
+        for(const StatusEffectInstance &effect : effects)
+        {
+            if(!out.empty())
+            {
+                out += "  ";
+            }
+            out += std::string(StatusEffectInfoFor(effect.kind).abbrev) + " " + Seconds(effect.remaining);
+        }
         return out;
+    }
+
+    void DrawTrainerPanel(fra::UiContext &ui, HudTextureCache &cache, const TrainerView &trainer)
+    {
+        if(!trainer.present)
+        {
+            return;
+        }
+
+        ui.BeginAnchor(fra::UiAnchor::TopLeft, {24.0f, 24.0f});
+        if(ui.BeginPanel("trainer_panel", {kTrainerPanelW, kTrainerPanelH}))
+        {
+            const std::vector<float> weights {0.24f, 0.76f};
+            ui.BeginRow("trainer_row", weights, 8.0f, 0.0f);
+            fra::UiImageOpts portraitOpts;
+            ui.Image(trainer.image, glm::vec2 {48.0f, 48.0f}, portraitOpts);
+            ui.NextCell();
+            ui.BeginVStack("trainer_col", 2.0f);
+            ui.Label(trainer.name + "  Lv." + std::to_string(trainer.level),
+                     ui.Style().Var(fra::UiVar::FontSize));
+            PushHealthBar(ui, HudTheme::Fraction(trainer.hp, trainer.maxHp), {180.0f, 14.0f});
+            ui.Label("HP " + std::to_string(static_cast<int>(trainer.hp)) + " / " +
+                         std::to_string(static_cast<int>(trainer.maxHp)),
+                     ui.Style().Var(fra::UiVar::FontSizeSmall));
+            ui.EndVStack();
+            ui.EndRow();
+            ui.EndPanel();
+        }
+        ui.EndAnchor();
+    }
+
+    void DrawSlot(fra::UiContext &ui, HudTextureCache &cache, const SlotView &slot, int index,
+                  bool isActive, bool ctrlHeld)
+    {
+        const std::string id  = "party_slot_" + std::to_string(index);
+        const std::string key = "[" + std::to_string(index + 1) + "]";
+        const glm::vec4   keyColor = ctrlHeld ? HudTheme::kGold : HudTheme::kMuted;
+
+        if(slot.state == PartySlotState::Empty)
+        {
+            if(ui.BeginPanel(id, {kSlotPanelW, kSlotEmptyH}))
+            {
+                ui.LabelColored(key + "  + Vazio", keyColor, ui.Style().Var(fra::UiVar::FontSizeSmall));
+                ui.EndPanel();
+            }
+            return;
+        }
+
+        ui.PushStyleColor(fra::UiCol::PanelBg, isActive ? HudTheme::kPanelOn : HudTheme::kPanel);
+        if(isActive)
+        {
+            ui.PushStyleColor(fra::UiCol::Border, HudTheme::kGold);
+        }
+
+        if(ui.BeginPanel(id, {kSlotPanelW, kSlotPanelH}))
+        {
+            const std::vector<float> weights {0.22f, 0.78f};
+            ui.BeginRow(id + "_row", weights, 6.0f, 0.0f);
+            fra::UiImageOpts opts;
+            opts.tint = slot.fainted ? HudTheme::kFaintedTint : HudTheme::kWhite;
+            ui.Image(slot.image, glm::vec2 {40.0f, 40.0f}, opts);
+            ui.NextCell();
+            ui.BeginVStack(id + "_col", 1.0f);
+
+            const glm::vec4 titleColor = isActive ? HudTheme::kGold : HudTheme::kWhite;
+            ui.LabelColored(key + "  " + slot.title + "  Lv." + std::to_string(slot.level), titleColor,
+                            ui.Style().Var(fra::UiVar::FontSizeSmall));
+            if(slot.fainted)
+            {
+                ui.LabelColored("K.O.", HudTheme::kRed, ui.Style().Var(fra::UiVar::FontSizeSmall));
+            }
+            else
+            {
+                PushHealthBar(ui, HudTheme::Fraction(slot.hp, slot.maxHp), {200.0f, 10.0f});
+                const std::string summary = EffectSummary(slot.effects);
+                if(!summary.empty())
+                {
+                    ui.LabelColored(summary, HudTheme::kMuted, ui.Style().Var(fra::UiVar::FontSizeSmall));
+                }
+            }
+
+            ui.EndVStack();
+            ui.EndRow();
+            ui.EndPanel();
+        }
+
+        ui.PopStyleColor(isActive ? 2 : 1);
+    }
+
+    void DrawPartyList(fra::UiContext &ui, HudTextureCache &cache, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
+                       const PokemonParty &party, bool ctrlHeld)
+    {
+        ui.BeginAnchor(fra::UiAnchor::TopLeft, {24.0f, 24.0f + kTrainerPanelH + 12.0f});
+        ui.BeginVStack("party_list", 6.0f);
+        for(std::size_t i = 0; i < slots.size(); ++i)
+        {
+            DrawSlot(ui, cache, slots[i], static_cast<int>(i),
+                     party.activeSlot == static_cast<std::int64_t>(i), ctrlHeld);
+        }
+        ui.EndVStack();
+        ui.EndAnchor();
+
+        // Short feedback line for the last party command, fading out at the end.
+        if(!party.notice.empty())
+        {
+            const float alpha = std::clamp(party.noticeTimer / kNoticeFadeSec, 0.0f, 1.0f);
+            const glm::vec4 color {HudTheme::kGold.r, HudTheme::kGold.g, HudTheme::kGold.b, alpha};
+            ui.BeginAnchor(fra::UiAnchor::BottomLeft, {24.0f, -24.0f});
+            ui.LabelColored(party.notice, color, ui.Style().Var(fra::UiVar::FontSize));
+            ui.EndAnchor();
+        }
+    }
+
+    void DrawFieldInfo(fra::UiContext &ui, HudTextureCache &cache, const FieldView &field)
+    {
+        ui.BeginAnchor(fra::UiAnchor::BottomLeft, {24.0f, -24.0f - 110.0f});
+        if(ui.BeginPanel("field_info", {kFieldPanelW, kFieldPanelH}))
+        {
+            ui.LabelColored(field.title + "  Lv." + std::to_string(field.level), HudTheme::kWhite,
+                            ui.Style().Var(fra::UiVar::FontSize));
+            PushHealthBar(ui, HudTheme::Fraction(field.hp, field.maxHp), {260.0f, 14.0f});
+            ui.Label("HP " + std::to_string(static_cast<int>(field.hp)) + " / " +
+                         std::to_string(static_cast<int>(field.maxHp)),
+                     ui.Style().Var(fra::UiVar::FontSizeSmall));
+            ui.PushStyleColor(fra::UiCol::ProgressFill, HudTheme::kBlue);
+            ui.ProgressBar(HudTheme::Fraction(field.stamina, field.maxStamina), {260.0f, 8.0f});
+            ui.PopStyleColor(1);
+            DrawEffectRow(ui, cache, field.effects, "field_effects");
+            ui.EndPanel();
+        }
+        ui.EndAnchor();
     }
 } // namespace
 
 PokemonHudSystem::PokemonHudSystem(const skr::Arc<fr::Registry> &registry,
                                    const skr::Arc<fg::Scene> &scene,
                                    const skr::Arc<fra::TexturePool> &textures,
+                                   const skr::Arc<fra::MeshPool> &meshes,
                                    const skr::Arc<fg::AssetRegistry> &assets,
-                                   const skr::Arc<fg::SceneSimulationState> &simulation)
-    : fr::System(registry), mScene(scene), mTextures(textures), mAssets(assets),
-      mSimulation(simulation)
+                                   const skr::Arc<fg::SceneSimulationState> &simulation,
+                                   const skr::Arc<fg::Input> &input,
+                                   const skr::Arc<skr::ServiceProvider> &services)
+    : fr::System(registry), mScene(scene), mTextures(textures), mMeshes(meshes), mAssets(assets),
+      mSimulation(simulation), mInput(input), mServices(services)
 {
+}
+
+fra::TextureHandle PokemonHudSystem::speciesImage(const std::string &speciesId, const glm::vec4 &color)
+{
+    // Priority: a portrait file from the catalog, then a generated snapshot, then a colour chip.
+    if(const SpeciesDef *species = FindSpecies(speciesId))
+    {
+        if(auto file = mPortraits.File(species->portrait))
+        {
+            return *file;
+        }
+    }
+    if(auto rendered = mPortraitRenderer.Get(speciesId))
+    {
+        return *rendered;
+    }
+    return mPortraits.Solid(color);
 }
 
 void PokemonHudSystem::ensureIcons()
@@ -179,11 +465,7 @@ void PokemonHudSystem::ensureIcons()
 
     for(std::size_t i = 0; i < mElementIcons.size(); ++i)
     {
-        std::uint8_t r = 180;
-        std::uint8_t g = 170;
-        std::uint8_t b = 150;
-        ElementRgb(static_cast<ElementType>(i), r, g, b);
-        mElementIcons[i] = MakeSolidTexture(*mTextures, r, g, b);
+        mElementIcons[i] = mPortraits.Solid(ElementColor(static_cast<ElementType>(i)));
     }
     mIconsReady = true;
 }
@@ -216,7 +498,7 @@ void PokemonHudSystem::syncWorldHealthBars()
     });
 }
 
-void PokemonHudSystem::drawPlayerHud(float deltaTime)
+void PokemonHudSystem::drawHud(float deltaTime)
 {
     if(!mScene)
     {
@@ -228,31 +510,56 @@ void PokemonHudSystem::drawPlayerHud(float deltaTime)
         return;
     }
 
+    if(!mPortraitsBound && mTextures && mAssets)
+    {
+        mPortraits.Bind(mTextures, mAssets->ResourcesRoot());
+        mPortraitsBound = true;
+    }
     ensureIcons();
 
-    fr::Entity playerEntity = fr::NullEntity;
-    PokemonVitals *playerVitals = nullptr;
-    PokemonMoveset *playerMoves = nullptr;
-    PokemonCombatState *playerCombat = nullptr;
-    PokemonIdentity *playerIdentity = nullptr;
-
-    mRegistry->CreateMutation()->Each(
-        [&](fr::Entity entity, fg::NameComponent &name, PokemonVitals &vitals,
-            PokemonMoveset &moves, PokemonCombatState &combat, PokemonIdentity &identity) {
-            if(name.name != "Player" || playerEntity != fr::NullEntity)
-            {
-                return;
-            }
-            playerEntity   = entity;
-            playerVitals   = &vitals;
-            playerMoves    = &moves;
-            playerCombat   = &combat;
-            playerIdentity = &identity;
-        });
-
-    if(playerEntity == fr::NullEntity || playerVitals == nullptr || playerMoves == nullptr)
+    const fr::Entity trainer = PartyOps::FindTrainer(*mRegistry);
+    if(trainer == fr::NullEntity)
     {
         return;
+    }
+    PokemonParty party;
+    if(!PartyOps::LoadParty(*mRegistry, trainer, party))
+    {
+        return;
+    }
+
+    if(!mPortraitRendererBound && mTextures && mMeshes && mAssets && mScene &&
+       mScene->GetRenderer() && mScene->GetWindowServices())
+    {
+        // UiModelPreview records on the window's frame command pool: it needs the main-window
+        // scope, not this system's fresh Freyr scope (which would crash the editor).
+        mPortraitRenderer.Bind(mScene->GetWindowServices(), mTextures, mAssets,
+                               mScene->GetRenderer(), mMeshes);
+        mPortraitRendererBound = true;
+    }
+
+    TrainerView trainerView = ReadTrainer(*mRegistry, trainer);
+    trainerView.image       = mPortraits.File(trainerView.portrait).value_or(mPortraits.Solid(HudTheme::kGrey));
+    FieldView         field       = ReadField(*mRegistry, PartyOps::FindActive(*mRegistry));
+
+    std::array<SlotView, PokemonParty::kSlotCount> slots;
+    for(std::size_t i = 0; i < slots.size(); ++i)
+    {
+        slots[i]        = SlotFromMember(party.slots[i]);
+        slots[i].image  = speciesImage(slots[i].speciesId, slots[i].color);
+        if(field.present && party.activeSlot == static_cast<std::int64_t>(i))
+        {
+            // The field entity is the live copy: show it, not the stale stored data.
+            slots[i].state   = PartySlotState::Active;
+            slots[i].title   = field.title;
+            slots[i].color     = field.color;
+            slots[i].speciesId = field.speciesId;
+            slots[i].level   = field.level;
+            slots[i].hp      = field.hp;
+            slots[i].maxHp   = field.maxHp;
+            slots[i].fainted = field.fainted;
+            slots[i].effects = field.effects;
+        }
     }
 
     const auto viewport = fra::Advanced(*renderer).GetViewportImage();
@@ -284,93 +591,76 @@ void PokemonHudSystem::drawPlayerHud(float deltaTime)
 
     ui.Begin(deltaTime, {fbW, fbH});
 
-    const float hp01 =
-        playerVitals->maxHp > 0.0f
-            ? std::clamp(playerVitals->hp / playerVitals->maxHp, 0.0f, 1.0f)
-            : 0.0f;
-    const float stamina01 =
-        playerVitals->maxStamina > 0.0f
-            ? std::clamp(playerVitals->stamina / playerVitals->maxStamina, 0.0f, 1.0f)
-            : 0.0f;
+    const bool ctrlHeld = mInput && mInput->IsDown("ReleaseModifier");
+    DrawTrainerPanel(ui, mPortraits, trainerView);
+    DrawPartyList(ui, mPortraits, slots, party, ctrlHeld);
 
-    ui.BeginAnchor(fra::UiAnchor::TopLeft, {24.f, 24.f});
+    if(field.present)
     {
-        const std::string title =
-            playerIdentity && !playerIdentity->nickname.empty()
-                ? playerIdentity->nickname
-                : (playerIdentity ? std::string(playerIdentity->speciesId) : "Player");
-        ui.Label(title, ui.Style().Var(fra::UiVar::FontSize));
-        ui.Label("HP", ui.Style().Var(fra::UiVar::FontSizeSmall));
-        ui.ProgressBar(hp01, {220.f, 18.f});
-        ui.Label("Stamina", ui.Style().Var(fra::UiVar::FontSizeSmall));
-        ui.ProgressBar(stamina01, {220.f, 14.f});
-    }
-    ui.EndAnchor();
+        DrawFieldInfo(ui, mPortraits, field);
 
-    constexpr float kCell  = 68.f;
-    constexpr float kGap   = 8.f;
-    constexpr int   kCount = 4;
-    const float     barW   = kCount * kCell + (kCount - 1) * kGap + 24.f;
-    ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -110.f});
-    if(ui.BeginPanel("player_moves", {barW, kCell + 28.f}))
-    {
-        ui.BeginGrid("player_moves_grid", kCount, {kCell, kCell}, kGap);
-        for(int slot = 0; slot < kCount; ++slot)
+        // Ability bar: four slots, bottom centre. Ctrl held blocks ability use (party keys).
+        constexpr float kCell  = 68.f;
+        constexpr float kGap   = 8.f;
+        constexpr int   kCount = 4;
+        const float     barW   = kCount * kCell + (kCount - 1) * kGap + 24.f;
+        ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -110.f});
+        if(ui.BeginPanel("player_moves", {barW, kCell + 28.f}))
         {
-            const std::string &moveId = PokemonCombat::MoveIdAt(*playerMoves, slot);
-            const MoveDef *def        = FindMove(moveId);
-            const float cooldownMax   = def ? def->cooldown : 1.0f;
-            const float remaining     = PokemonCombat::CooldownAt(*playerMoves, slot);
-            const float rem01 =
-                cooldownMax > 0.0f ? std::clamp(remaining / cooldownMax, 0.0f, 1.0f) : 0.0f;
-            const auto icon =
-                def ? iconForElement(static_cast<std::int64_t>(def->element)) : mElementIcons[0];
-            const auto id = std::string("move_") + std::to_string(slot);
-
-            if(ui.AbilitySlot(id, icon, HotkeyForSlot(slot), rem01, {kCell, kCell}))
+            ui.BeginGrid("player_moves_grid", kCount, {kCell, kCell}, kGap);
+            for(int slot = 0; slot < kCount; ++slot)
             {
-                if(playerCombat && !playerVitals->knockedOut)
+                const std::string &moveId = PokemonCombat::MoveIdAt(field.moves, slot);
+                const MoveDef     *def    = FindMove(moveId);
+                const float        cooldownMax = def ? def->cooldown : 1.0f;
+                const float        remaining   = PokemonCombat::CooldownAt(field.moves, slot);
+                const float        rem01 =
+                    cooldownMax > 0.0f ? std::clamp(remaining / cooldownMax, 0.0f, 1.0f) : 0.0f;
+                const auto icon =
+                    def ? iconForElement(static_cast<std::int64_t>(def->element)) : mElementIcons[0];
+                const auto id = std::string("move_") + std::to_string(slot);
+
+                const char *hotkey = slot == 0 ? "1" : slot == 1 ? "2" : slot == 2 ? "3" : "4";
+                if(ui.AbilitySlot(id, icon, hotkey, rem01, {kCell, kCell}) && !field.fainted &&
+                   !ctrlHeld)
                 {
-                    PokemonCombat::TryStartMove(*mRegistry, playerEntity, *playerVitals,
-                                                *playerMoves, *playerCombat, slot);
+                    mRegistry->TryGetComponents<PokemonVitals, PokemonMoveset, PokemonCombatState>(
+                        field.entity, [&](PokemonVitals &vitals, PokemonMoveset &moves,
+                                          PokemonCombatState &combat) {
+                            PokemonCombat::TryStartMove(*mRegistry, field.entity, vitals, moves,
+                                                        combat, slot);
+                        });
                 }
-            }
 
-            if(ui.IsItemHovered() && ui.BeginTooltip("move_tip", 0.2f))
-            {
-                if(def)
+                if(ui.IsItemHovered() && ui.BeginTooltip("move_tip", 0.2f))
                 {
-                    if(!def->name.empty())
+                    if(def)
                     {
-                        ui.Label(def->name, ui.Style().Var(fra::UiVar::FontSizeTitle));
+                        ui.Label(def->name.empty() ? std::string(moveId) : std::string(def->name),
+                                 ui.Style().Var(fra::UiVar::FontSizeTitle));
+                        if(!def->description.empty())
+                        {
+                            ui.TextWrapped(def->description, 240.f);
+                        }
+                        char meta[96];
+                        std::snprintf(meta, sizeof(meta), "%s  ·  CD %.1fs  ·  STA %.0f",
+                                      ElementTypeName(def->element).data(), def->cooldown,
+                                      def->stamina);
+                        ui.Label(meta, ui.Style().Var(fra::UiVar::FontSizeSmall));
                     }
                     else
                     {
-                        ui.Label(PrettyMoveName(moveId),
-                                 ui.Style().Var(fra::UiVar::FontSizeTitle));
+                        ui.Label(moveId.empty() ? "(empty)" : moveId,
+                                 ui.Style().Var(fra::UiVar::FontSize));
                     }
-                    if(!def->description.empty())
-                    {
-                        ui.TextWrapped(def->description, 240.f);
-                    }
-                    char meta[96];
-                    std::snprintf(meta, sizeof(meta), "%s  ·  CD %.1fs  ·  STA %.0f",
-                                  ElementTypeName(def->element).data(), def->cooldown,
-                                  def->stamina);
-                    ui.Label(meta, ui.Style().Var(fra::UiVar::FontSizeSmall));
+                    ui.EndTooltip();
                 }
-                else
-                {
-                    ui.Label(moveId.empty() ? "(empty)" : PrettyMoveName(moveId),
-                             ui.Style().Var(fra::UiVar::FontSize));
-                }
-                ui.EndTooltip();
             }
+            ui.EndGrid();
+            ui.EndPanel();
         }
-        ui.EndGrid();
-        ui.EndPanel();
+        ui.EndAnchor();
     }
-    ui.EndAnchor();
 
     ui.End();
 }
@@ -384,5 +674,6 @@ void PokemonHudSystem::Update(float deltaTime)
         return;
     }
 
-    drawPlayerHud(deltaTime);
+    mPortraitRenderer.Tick();
+    drawHud(deltaTime);
 }

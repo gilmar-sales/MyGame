@@ -6,6 +6,8 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
+/// Turns Ctrl + 1..6 into party commands (summon, switch or recall). The commands live in
+/// PartyOps; this system only maps the key presses to party positions.
 class ReleasePokemonSystem : public fr::System
 {
 public:
@@ -18,6 +20,5 @@ private:
     skr::Arc<fg::AssetRegistry> mAssets;
     skr::Arc<fg::Scene> mScene;
     skr::Arc<fg::Physics> mPhysics;
-    bool mReleased = false;
     bool mRedMaterialsReady = false;
 };

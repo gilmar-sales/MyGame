@@ -1,0 +1,161 @@
+#include "systems/PokemonPartySystem.hpp"
+
+#include "components/PokemonComponents.hpp"
+#include "components/PokemonParty.hpp"
+#include "components/TrainerComponents.hpp"
+#include "data/PokemonCatalog.hpp"
+#include "systems/PokemonPartyOps.hpp"
+
+#include "CharacterControllerComponent.hpp"
+
+#include <Frigga/ECS/Components/NameComponent.hpp>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstdint>
+#include <string>
+
+namespace
+{
+    constexpr float kNoticeSeconds = 2.5f;
+
+    void Notify(PokemonParty &party, std::string text)
+    {
+        party.notice      = std::move(text);
+        party.noticeTimer = kNoticeSeconds;
+    }
+
+    /// Stored members that fainted come back at full health once their timer runs out.
+    void TickRecovery(PokemonParty &party, float dt)
+    {
+        for(PartyMember &member : party.slots)
+        {
+            if(member.state != PartySlotState::KnockedOut)
+            {
+                continue;
+            }
+            member.recoverTimer -= dt;
+            if(member.recoverTimer > 0.0f)
+            {
+                continue;
+            }
+
+            member.recoverTimer       = 0.0f;
+            member.state              = PartySlotState::Available;
+            member.vitals.knockedOut  = false;
+            member.vitals.hp          = member.vitals.maxHp;
+            member.vitals.stamina     = member.vitals.maxStamina;
+            Notify(party, PartyOps::DisplayName(member) + " se recuperou.");
+        }
+    }
+} // namespace
+
+PokemonPartySystem::PokemonPartySystem(const skr::Arc<fr::Registry>& registry,
+                                       const skr::Arc<fg::AssetRegistry>& assets,
+                                       const skr::Arc<fg::Scene>& scene,
+                                       const skr::Arc<fg::Physics>& physics)
+    : fr::System(registry), mAssets(assets), mScene(scene), mPhysics(physics)
+{
+    if(assets)
+    {
+        std::string error;
+        if(!LoadSpeciesCatalog(assets->ResourcesRoot(), &error))
+        {
+            std::fprintf(stderr, "[pokemon] species catalog: %s\n", error.c_str());
+        }
+    }
+}
+
+void PokemonPartySystem::attachTrainer()
+{
+    // The trainer is the character that starts in control, before any Pokémon exists.
+    fr::Entity trainer = fr::NullEntity;
+    mRegistry->CreateMutation()->Each([&](fr::Entity entity, fg::NameComponent &name,
+                                          CharacterControllerComponent &) {
+        if(trainer == fr::NullEntity && (name.name == "Player" || name.name == "Red") &&
+           !mRegistry->HasComponent<PokemonVitals>(entity))
+        {
+            trainer = entity;
+        }
+    });
+    if(trainer == fr::NullEntity)
+    {
+        return;
+    }
+
+    PokemonParty party;
+    PartyOps::SeedStarterTeam(party);
+    mRegistry->AddComponents(trainer, TrainerTag {}, TrainerIdentity {}, TrainerVitals {},
+                             PokemonInventory {}, party);
+    mRegistry->ExecuteTasks();
+}
+
+void PokemonPartySystem::Update(float deltaTime)
+{
+    if(deltaTime <= 0.0f || !mPhysics)
+    {
+        return;
+    }
+
+    if(PartyOps::FindTrainer(*mRegistry) == fr::NullEntity)
+    {
+        attachTrainer();
+        return;
+    }
+
+    const fr::Entity trainer = PartyOps::FindTrainer(*mRegistry);
+    PokemonParty     party;
+    if(!PartyOps::LoadParty(*mRegistry, trainer, party))
+    {
+        return;
+    }
+
+    const PartyServices services {*mRegistry, mPhysics, mAssets, mScene};
+
+    party.switchTimer = std::max(0.0f, party.switchTimer - deltaTime);
+    if(party.noticeTimer > 0.0f)
+    {
+        party.noticeTimer = std::max(0.0f, party.noticeTimer - deltaTime);
+        if(party.noticeTimer <= 0.0f)
+        {
+            party.notice.clear();
+        }
+    }
+    TickRecovery(party, deltaTime);
+
+    // If the field entity vanished, return control to the trainer instead of leaving it stuck.
+    PartyOps::RepairControl(services, party, trainer);
+
+    if(party.activeSlot >= 0)
+    {
+        const fr::Entity active = PartyOps::FindActive(*mRegistry);
+        bool              fainted = false;
+        mRegistry->TryGetComponents<PokemonVitals>(
+            active, [&](PokemonVitals &vitals) { fainted = vitals.knockedOut; });
+
+        if(fainted)
+        {
+            // Hold the fallen Pokémon on the ground while the countdown runs, then recall it.
+            if(party.koTimer <= 0.0f)
+            {
+                party.koTimer = party.koRecallDelay;
+            }
+            PartyOps::HoldFallen(services, active);
+            party.koTimer -= deltaTime;
+            if(party.koTimer <= 0.0f)
+            {
+                party.koTimer  = 0.0f;
+                const auto &member = party.slots[static_cast<std::size_t>(party.activeSlot)];
+                const std::string name = PartyOps::DisplayName(member);
+                PartyOps::RecallActive(services, party, trainer);
+                Notify(party, name + " desmaiou e voltou à equipe.");
+            }
+        }
+        else
+        {
+            party.koTimer = 0.0f;
+        }
+    }
+
+    PartyOps::StoreParty(*mRegistry, trainer, party);
+}

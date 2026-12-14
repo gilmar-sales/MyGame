@@ -1,7 +1,9 @@
 #pragma once
 
 #include "components/PokemonComponents.hpp"
+#include "components/StatusEffectComponents.hpp"
 #include "data/ElementType.hpp"
+#include "systems/StatusEffectUtil.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/StatFormulas.hpp"
 #include "data/TypeChart.hpp"
@@ -357,6 +359,12 @@ namespace PokemonCombat
         registry.TryGetComponents<PokemonStatus>(entity, [&](PokemonStatus &status) {
             status.stunTimer = std::max(status.stunTimer, duration);
         });
+        // The lock above is what gameplay uses; the effect entry only feeds the HUD and expiry.
+        StatusEffectInstance stun;
+        stun.kind      = StatusEffectKind::Stun;
+        stun.duration  = duration;
+        stun.interval  = 0.0f;
+        StatusEffects::Apply(registry, entity, stun);
         SetLocomotionLocked(registry, entity, true);
 
         // Interrupt any in-progress move so AI/player control does not resume mid-knockback.
@@ -592,9 +600,15 @@ namespace PokemonCombat
                             return;
                         }
 
-                        const int offense = move.category == MoveCategory::Special
-                                                ? static_cast<int>(atkStats.spAttack)
-                                                : static_cast<int>(atkStats.attack);
+                        int offense = move.category == MoveCategory::Special
+                                          ? static_cast<int>(atkStats.spAttack)
+                                          : static_cast<int>(atkStats.attack);
+                        // Burn halves physical attack.
+                        if(move.category == MoveCategory::Physical &&
+                           StatusEffects::Has(registry, attacker, StatusEffectKind::Burn))
+                        {
+                            offense = std::max(1, offense / 2);
+                        }
                         const int defense = move.category == MoveCategory::Special
                                                 ? static_cast<int>(defStats.spDefense)
                                                 : static_cast<int>(defStats.defense);
@@ -644,6 +658,18 @@ namespace PokemonCombat
                                     std::max(defStatus.stunTimer, kKnockbackLockDur);
                                 SetLocomotionLocked(registry, defender, true);
                             }
+                        }
+                        // Damaging moves may inflict a status on a defender that is still standing.
+                        if(move.inflict != StatusEffectKind::Count && move.inflictDuration > 0.0f &&
+                           !defVitals.knockedOut && dmg > 0)
+                        {
+                            StatusEffectInstance inflicted;
+                            inflicted.kind      = move.inflict;
+                            inflicted.duration  = move.inflictDuration;
+                            inflicted.interval  = move.inflictInterval;
+                            inflicted.intensity = move.inflictIntensity;
+                            inflicted.source    = static_cast<std::int64_t>(attacker);
+                            StatusEffects::Apply(registry, defender, inflicted);
                         }
                         NoteAttacker(registry, attacker, defender);
                         dealt = dmg > 0 || typeMult > 0.0f;

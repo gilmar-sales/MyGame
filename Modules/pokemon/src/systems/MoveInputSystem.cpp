@@ -28,11 +28,14 @@ void MoveInputSystem::Update(float deltaTime)
         moves.cd3 = std::max(0.0f, moves.cd3 - deltaTime);
     });
 
+    // Ctrl + number belongs to the party. While Ctrl is held no ability fires, so a party
+    // command never also attacks.
+    const bool ctrlHeld = mInput->IsDown("ReleaseModifier");
     const bool pressed[4] = {
-        mInput->WasPressed("Move1") && !mInput->IsDown("ReleaseModifier"),
-        mInput->WasPressed("Move2"),
-        mInput->WasPressed("Move3"),
-        mInput->WasPressed("Move4"),
+        mInput->WasPressed("Move1") && !ctrlHeld,
+        mInput->WasPressed("Move2") && !ctrlHeld,
+        mInput->WasPressed("Move3") && !ctrlHeld,
+        mInput->WasPressed("Move4") && !ctrlHeld,
     };
 
     bool any = false;

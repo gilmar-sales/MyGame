@@ -11,10 +11,13 @@
 #include "systems/ProjectileSystem.hpp"
 #include "systems/ItemUseSystem.hpp"
 #include "systems/PokemonHudSystem.hpp"
-#include "systems/PlayerRespawnSystem.hpp"
+#include "systems/PokemonPartySystem.hpp"
 
 #include "components/MoveFxComponents.hpp"
 #include "components/PokemonComponents.hpp"
+#include "components/PokemonParty.hpp"
+#include "components/StatusEffectComponents.hpp"
+#include "components/TrainerComponents.hpp"
 #include "moves/MoveScript.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/WildTypes.hpp"
@@ -238,6 +241,11 @@ FRI_MODULE(module)
           .Component<PokemonInventory>("PokemonInventory", "Pokemon Inventory", DrawInventory)
           .Component<PokemonCombatState>("PokemonCombatState", "Pokemon Combat State")
           .Component<PokemonStatus>("PokemonStatus", "Pokemon Status")
+          .Component<PokemonEffects>("PokemonEffects", "Pokemon Effects")
+          .Component<PokemonParty>("PokemonParty", "Pokemon Party")
+          .Component<TrainerTag>("TrainerTag", "Trainer Tag")
+          .Component<TrainerIdentity>("TrainerIdentity", "Trainer Identity")
+          .Component<TrainerVitals>("TrainerVitals", "Trainer Vitals")
           .Component<PokemonProjectile>("PokemonProjectile", "Pokemon Projectile")
           .Component<LeechSeedAnchor>("LeechSeedAnchor", "Leech Seed Anchor")
           .Component<LeechDrainOrb>("Leech Drain Orb", "Leech Drain Orb")
@@ -252,12 +260,12 @@ FRI_MODULE(module)
           .System<LeechSeedFxSystem>()
           .System<WildSpawnSystem>()
           .System<WildAISystem>()
+          .System<PokemonPartySystem>()
           .System<ReleasePokemonSystem>()
           .System<MoveInputSystem>()
           .System<MoveCombatSystem>()
           .System<ProjectileSystem>()
           .System<ItemUseSystem>()
           .System<PokemonHudSystem>("Render")
-          .System<LeechSeedRenderSystem>("Render")
-          .System<PlayerRespawnSystem>();
+          .System<LeechSeedRenderSystem>("Render");
 }

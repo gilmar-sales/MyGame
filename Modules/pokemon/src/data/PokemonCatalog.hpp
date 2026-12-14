@@ -1,6 +1,7 @@
 #pragma once
 
 #include "data/ElementType.hpp"
+#include "data/StatusEffectKind.hpp"
 
 #include <cstddef>
 #include <cstdint>
@@ -45,6 +46,12 @@ struct MoveDef
     float            projectileRadius = 0.15f;
     float            projectileSpread = 0.0f; // radians cone half-angle
     float            projectileScale  = 0.12f;
+    /// Status applied to the target on a damaging hit. Count = the move inflicts nothing.
+    StatusEffectKind inflict          = StatusEffectKind::Count;
+    float            inflictDuration  = 0.0f;
+    /// Damage per periodic application (per second for interval = 1).
+    float            inflictIntensity = 0.0f;
+    float            inflictInterval  = 1.0f;
 };
 
 /// What a species is doing; resolved to that species' own clip name (see ClipFor).
@@ -107,6 +114,10 @@ struct SpeciesDef
     std::string      displayName;
     /// Resources-relative prefab for the visual; empty means the capsule placeholder.
     std::string      prefab;
+    /// Resources-relative 2D portrait for the HUD. Empty or missing = placeholder.
+    std::string      portrait;
+    /// Resources-relative GLB rendered into a portrait snapshot when no portrait file exists.
+    std::string      model;
     SpeciesClips     clips;
 };
 
