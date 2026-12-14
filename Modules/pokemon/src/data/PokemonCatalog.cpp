@@ -117,6 +117,50 @@ namespace
         return true;
     }
 
+    // "clips" is an optional object of role -> clip name. Unknown keys are rejected so a typo
+    // like "wlak" does not silently fall back to idle.
+    bool ReadClips(const simdjson::dom::element &entry, SpeciesClips &clips, std::string &error)
+    {
+        simdjson::dom::element node;
+        const simdjson::error_code absent = entry.at_key("clips").get(node);
+        if(absent == simdjson::NO_SUCH_FIELD)
+        {
+            return true;
+        }
+        simdjson::dom::object object;
+        if(absent || node.get_object().get(object))
+        {
+            error = "'clips' must be an object";
+            return false;
+        }
+        for(const simdjson::dom::key_value_pair field : object)
+        {
+            std::string_view name;
+            std::string_view clip;
+            if(field.value.get_string().get(clip))
+            {
+                error = "clip '" + std::string(field.key) + "' must be a string";
+                return false;
+            }
+            name = field.key;
+            std::string *target = nullptr;
+            if(name == "idle")          target = &clips.idle;
+            else if(name == "walk")     target = &clips.walk;
+            else if(name == "run")      target = &clips.run;
+            else if(name == "ko")       target = &clips.ko;
+            else if(name == "physical") target = &clips.physical;
+            else if(name == "special")  target = &clips.special;
+            else if(name == "status")   target = &clips.status;
+            if(target == nullptr)
+            {
+                error = "unknown clip role '" + std::string(name) + "'";
+                return false;
+            }
+            *target = std::string(clip);
+        }
+        return true;
+    }
+
     bool ParseSpeciesEntry(const simdjson::dom::element &entry, SpeciesDef &def, std::string &error)
     {
         if(!ReadString(entry, "id", def.id, error))
@@ -139,7 +183,8 @@ namespace
                ReadFloat(entry, "baseStamina", def.baseStamina, error) &&
                ReadInt(entry, "defaultPersonality", def.defaultPersonality, error) &&
                ReadString(entry, "displayName", def.displayName, error) &&
-               ReadString(entry, "prefab", def.prefab, error);
+               ReadString(entry, "prefab", def.prefab, error) &&
+               ReadClips(entry, def.clips, error);
     }
 } // namespace
 
@@ -161,7 +206,7 @@ namespace
                  .lungeDuration  = 0.14f,
                  .recoilDistance = 0.45f,
                  .recoilDuration = 0.12f,
-                 .animClip    = "001fight_b"},
+                 },
         MoveDef {.id          = "headbutt",
                  .name        = "Headbutt",
                  .description = "Charge into the target with a heavy head strike. Stuns and knocks them back.",
@@ -178,7 +223,7 @@ namespace
                  .chargeSpeed    = 10.0f,
                  .stunDuration   = 0.55f,
                  .knockbackSpeed = 9.0f,
-                 .animClip    = "001fight_b"},
+                 },
         MoveDef {.id          = "razor_leaf",
                  .name        = "Razor Leaf",
                  .description = "Spray a fan of sharp leaves that fly toward foes at range.",
@@ -196,7 +241,7 @@ namespace
                  .projectileRadius = 0.18f,
                  .projectileSpread = 0.28f,
                  .projectileScale  = 0.1f,
-                 .animClip    = "001fight_d"},
+                 },
         MoveDef {.id          = "leech_seed",
                  .name        = "Leech Seed",
                  .description = "Plant a seed that drains HP over time and heals you for the damage dealt.",
@@ -217,7 +262,7 @@ namespace
                  .projectileRadius = 0.28f,
                  .projectileSpread = 0.0f,
                  .projectileScale  = 0.28f,
-                 .animClip    = "001fight_d"},
+                 },
         MoveDef {.id          = "solar_beam",
                  .name        = "Solar Beam",
                  .description = "Charge briefly, then fire a powerful grass beam in a long line.",
@@ -230,7 +275,7 @@ namespace
                  .range       = 12.0f,
                  .radius      = 0.45f,
                  .chargeSec   = 0.8f,
-                 .animClip    = "001fight_d"},
+                 },
     }};
 
 } // namespace
@@ -342,6 +387,43 @@ const SpeciesDef *SpeciesAt(std::size_t index)
         return nullptr;
     }
     return &SpeciesTable()[index];
+}
+
+std::string_view ClipFor(std::string_view speciesId, ClipRole role)
+{
+    const SpeciesDef *species = FindSpecies(speciesId);
+    if(species == nullptr)
+    {
+        return {};
+    }
+    const SpeciesClips &clips = species->clips;
+    const std::string *clip = nullptr;
+    switch(role)
+    {
+    case ClipRole::Idle:     clip = &clips.idle;     break;
+    case ClipRole::Walk:     clip = &clips.walk;     break;
+    case ClipRole::Run:      clip = &clips.run;      break;
+    case ClipRole::Ko:       clip = &clips.ko;       break;
+    case ClipRole::Physical: clip = &clips.physical; break;
+    case ClipRole::Special:  clip = &clips.special;  break;
+    case ClipRole::Status:   clip = &clips.status;   break;
+    }
+    if(clip != nullptr && !clip->empty())
+    {
+        return *clip;
+    }
+    return clips.idle; // missing role: stay on idle rather than sliding into a wrong pose
+}
+
+ClipRole ClipRoleForMove(MoveCategory category)
+{
+    switch(category)
+    {
+    case MoveCategory::Special: return ClipRole::Special;
+    case MoveCategory::Status:  return ClipRole::Status;
+    case MoveCategory::Physical:
+    default:                    return ClipRole::Physical;
+    }
 }
 
 std::vector<std::string> ParseSpeciesList(std::string_view csv)

@@ -140,7 +140,7 @@ void MoveCombatSystem::Update(float deltaTime)
             {
                 if(combat.phaseTimer >= def->chargeSec - deltaTime * 0.5f)
                 {
-                    PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, entity, def->animClip);
+                    PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, entity, PokemonCombat::ClipOf(*mRegistry, entity, ClipRoleForMove(def->category)));
                 }
                 combat.phaseTimer -= deltaTime;
                 if(combat.phaseTimer > 0.0f)
@@ -158,7 +158,7 @@ void MoveCombatSystem::Update(float deltaTime)
             {
                 if(combat.motionT <= 0.0f)
                 {
-                    PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, entity, def->animClip);
+                    PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, entity, PokemonCombat::ClipOf(*mRegistry, entity, ClipRoleForMove(def->category)));
                     if(def->chargeSpeed > 0.0f)
                     {
                         PokemonCombat::BeginPhysicsCharge(*mRegistry, mPhysics, entity, combat);
@@ -263,7 +263,7 @@ void MoveCombatSystem::Update(float deltaTime)
             // --- Projectile / status orb / instant ---
             if(combat.phase == PokemonCombat::kPhaseRecovering)
             {
-                PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, entity, def->animClip);
+                PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, entity, PokemonCombat::ClipOf(*mRegistry, entity, ClipRoleForMove(def->category)));
                 if(def->projectileCount > 0 && mPrimitives)
                 {
                     pendingSpawns.push_back(

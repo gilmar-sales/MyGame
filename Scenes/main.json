@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        -0.8119486570358276,
-        0.8942252397537231,
-        1.3309719562530518
+        0.6795165538787842,
+        2.041436195373535,
+        2.944934129714966
       ],
       "scale": [
         1.0,
@@ -13,13 +13,13 @@
         1.0
       ],
       "rotation": [
-        0.9939389228820801,
-        -0.09429382532835007,
-        -0.056263528764247894,
-        -0.0053376550786197186
+        0.8975366950035095,
+        -0.2534591555595398,
+        0.34723368287086487,
+        0.09805678576231003
       ]
     },
-    "fovDegrees": 95.33052062988281,
+    "fovDegrees": 95.08121490478516,
     "nearPlane": 0.10000000149011612,
     "farPlane": 1000.0
   },
@@ -202,610 +202,6 @@
       "childOf": null
     },
     {
-      "name": "Empty(13)",
-      "transform": {
-        "position": [
-          18.591665267944336,
-          0.0,
-          -36.272499084472656
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": [
-        {
-          "typeId": "WildSpawnArea",
-          "properties": [
-            {
-              "name": "speciesId",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "bulbasaur",
-              "vec": null
-            },
-            {
-              "name": "personality",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spawnRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 8.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 16,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "faintRespawnDelay",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "alertRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 5.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMin",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMax",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 5,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "escapeArea",
-              "kind": "Entity",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pendingSpawns",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "lastLiveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "liveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        }
-      ],
-      "prefabSource": null,
-      "childOf": 2
-    },
-    {
-      "name": "Empty(14)",
-      "transform": {
-        "position": [
-          -13.490589141845703,
-          0.0,
-          -20.35105323791504
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": [
-        {
-          "typeId": "WildSpawnArea",
-          "properties": [
-            {
-              "name": "speciesId",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "bulbasaur",
-              "vec": null
-            },
-            {
-              "name": "personality",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spawnRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 8.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 4,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "faintRespawnDelay",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "alertRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 5.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMin",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMax",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 4,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "escapeArea",
-              "kind": "Entity",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pendingSpawns",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "lastLiveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "liveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        }
-      ],
-      "prefabSource": null,
-      "childOf": 2
-    },
-    {
-      "name": "Empty(15)",
-      "transform": {
-        "position": [
-          -3.987178325653076,
-          6.040156108610972e-08,
-          14.935114860534668
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": [
-        {
-          "typeId": "WildSpawnArea",
-          "properties": [
-            {
-              "name": "speciesId",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "bulbasaur",
-              "vec": null
-            },
-            {
-              "name": "personality",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spawnRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.5,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 8,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "faintRespawnDelay",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "alertRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 5.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMin",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMax",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 4,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "escapeArea",
-              "kind": "Entity",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pendingSpawns",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "lastLiveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "liveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        }
-      ],
-      "prefabSource": null,
-      "childOf": 2
-    },
-    {
-      "name": "Empty(111)",
-      "transform": {
-        "position": [
-          26.567041397094727,
-          5.978757381439209,
-          24.629138946533203
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": [
-        {
-          "typeId": "WildSpawnArea",
-          "properties": [
-            {
-              "name": "speciesId",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "bulbasaur",
-              "vec": null
-            },
-            {
-              "name": "personality",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "spawnRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.5,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 5,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "faintRespawnDelay",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "alertRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 5.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMin",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMax",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 4,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "escapeArea",
-              "kind": "Entity",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pendingSpawns",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "lastLiveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "liveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        }
-      ],
-      "prefabSource": null,
-      "childOf": 2
-    },
-    {
       "name": "Empty(105)",
       "transform": {
         "position": [
@@ -848,7 +244,7 @@
               "boolValue": null,
               "intValue": null,
               "floatValue": null,
-              "stringValue": "bulbasaur",
+              "stringValue": "bulbasaur,squirtle,charmander",
               "vec": null
             },
             {
@@ -971,10 +367,30 @@
       "particles": null,
       "healthBar": null,
       "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "ColorGrade",
+      "transform": null,
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
       "postProcess": {
-        "kind": 0,
+        "kind": 2,
         "name": "Cell",
-        "fragment": "Cell/cell.frag.spv",
+        "fragment": "Post/color_grade.frag.spv",
         "enabled": true,
         "materialMaskIds": [],
         "bands": 4.0,
@@ -990,6 +406,51 @@
         "shadowLift": 0.2199999988079071,
         "edgeWidth": 1.0,
         "contrast": 1.0499999523162842,
+        "saturation": 1.2400000095367432,
+        "exposure": 0.0,
+        "vignette": 0.3499999940395355,
+        "glowIntensity": 2.200000047683716,
+        "glowRadius": 8.0,
+        "muGlowLevel": 13.0
+      },
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 4
+    },
+    {
+      "name": "Cell",
+      "transform": null,
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": {
+        "kind": 0,
+        "name": "Cell",
+        "fragment": "Cell/cell.frag.spv",
+        "enabled": true,
+        "materialMaskIds": [],
+        "bands": 2.5,
+        "edgeDepthScale": 80.0,
+        "edgeNormalScale": 4.0,
+        "strength": 1.0,
+        "edgeColor": [
+          0.019999999552965164,
+          0.019999999552965164,
+          0.03999999910593033,
+          1.0
+        ],
+        "shadowLift": 0.2199999988079071,
+        "edgeWidth": 1.5,
+        "contrast": 1.0499999523162842,
         "saturation": 1.149999976158142,
         "exposure": 0.0,
         "vignette": 0.3499999940395355,
@@ -999,7 +460,7 @@
       },
       "userComponents": null,
       "prefabSource": null,
-      "childOf": null
+      "childOf": 4
     },
     {
       "name": "Main Camera",
@@ -1050,7 +511,7 @@
               "name": "target",
               "kind": "Entity",
               "boolValue": null,
-              "intValue": 10,
+              "intValue": 8,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -1230,7 +691,7 @@
       },
       "animator": {
         "modelSource": "Models/CharacterRed.glb",
-        "clipName": "Battle_Idle",
+        "clipName": "Ground_Pickup",
         "timeSec": 0.0,
         "speed": 1.0,
         "playing": true,
@@ -1366,7 +827,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 10
+      "childOf": 8
     },
     {
       "name": "Spawn",

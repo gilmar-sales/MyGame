@@ -13,22 +13,8 @@
       "baseSpeed": 45,
       "baseStamina": 100,
       "defaultPersonality": 1,
-      "prefab": "Prefabs/Gen1/001_Bulbasaur.prefab"
-    },
-    {
-      "id": "training_dummy",
-      "displayName": "Training Dummy",
-      "primary": "Fire",
-      "secondary": "None",
-      "baseHp": 80,
-      "baseAtk": 30,
-      "baseDef": 40,
-      "baseSpAtk": 30,
-      "baseSpDef": 40,
-      "baseSpeed": 20,
-      "baseStamina": 50,
-      "defaultPersonality": 1,
-      "prefab": ""
+      "prefab": "Prefabs/Gen1/001_Bulbasaur.prefab",
+      "clips": {}
     },
     {
       "id": "charmander",
@@ -43,7 +29,8 @@
       "baseSpeed": 65,
       "baseStamina": 100,
       "defaultPersonality": 2,
-      "prefab": "Prefabs/Gen1/004_Charmander.prefab"
+      "prefab": "Prefabs/Gen1/004_Charmander.prefab",
+      "clips": {}
     },
     {
       "id": "squirtle",
@@ -58,7 +45,8 @@
       "baseSpeed": 43,
       "baseStamina": 100,
       "defaultPersonality": 1,
-      "prefab": "Prefabs/Gen1/007_Squirtle.prefab"
+      "prefab": "Prefabs/Gen1/007_Squirtle.prefab",
+      "clips": {}
     }
   ]
 }

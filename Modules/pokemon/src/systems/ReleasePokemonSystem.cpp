@@ -74,7 +74,7 @@ void ReleasePokemonSystem::Update(float)
     });
     fg::TransformUtil::MarkDirty(*mRegistry, visual);
     mRegistry->TryGetComponents<fg::AnimatorComponent>(visual, [&](fg::AnimatorComponent& a) {
-        a.playing = true; a.loop = true; a.clipName = "model_skeleton|001aidle";
+        a.playing = true; a.loop = true; a.clipName = std::string(ClipFor("bulbasaur", ClipRole::Idle));
     });
     if(!WildPhysics::AttachCharacter(*mRegistry, mPhysics, pokemon)) return;
     mPhysics->MoveCharacter(trainer, glm::vec3(0.0f));

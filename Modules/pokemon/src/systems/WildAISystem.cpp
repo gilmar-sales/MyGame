@@ -20,9 +20,6 @@
 #include <string>
 
 namespace {
-    constexpr std::string_view kClipIdle = "001aidle";
-    constexpr std::string_view kClipWalk = "001walk";
-    constexpr std::string_view kClipRun = "001run";
 
     thread_local std::mt19937 rng{std::random_device{}()};
 
@@ -286,10 +283,10 @@ void WildAISystem::Update(float deltaTime) {
                         }
                         if (distEsc > 1e-4f) {
                             toEscape = glm::normalize(toEscape);
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, kClipRun);
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
                             MoveFlat(mPhysics, entity, ai, rb, toEscape * (ai.moveSpeed * 1.85f));
                         } else {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, kClipIdle);
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
                         }
                         return;
                     }
@@ -304,7 +301,7 @@ void WildAISystem::Update(float deltaTime) {
                             } else {
                                 ai.state = WildAIState::kPassive;
                                 ai.target = -1;
-                                PlayLoco(*mRegistry, mAnimation, entity, ai, kClipIdle);
+                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
                                 return;
                             }
                         }
@@ -315,7 +312,7 @@ void WildAISystem::Update(float deltaTime) {
                         if (targetKo) {
                             ai.state = WildAIState::kPassive;
                             ai.target = -1;
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, kClipIdle);
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
                             return;
                         }
 
@@ -337,10 +334,10 @@ void WildAISystem::Update(float deltaTime) {
                             const MoveDef *def = FindMove(PokemonCombat::MoveIdAt(moves, slot));
                             if (def != nullptr && dist > def->range * 0.85f && def->projectileCount == 0 &&
                                 def->chargeSec <= 0.0f) {
-                                PlayLoco(*mRegistry, mAnimation, entity, ai, kClipRun);
+                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
                                 MoveFlat(mPhysics, entity, ai, rb, toT * combatRunSpeed);
                             } else {
-                                PlayLoco(*mRegistry, mAnimation, entity, ai, kClipIdle);
+                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
                                 ZeroPlanar(mPhysics, entity);
                                 {
                                     FREYR_TRACE("APP", "WildAI.TryStartMove");
@@ -349,10 +346,10 @@ void WildAISystem::Update(float deltaTime) {
                                 }
                             }
                         } else if (dist > 1.2f) {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, kClipRun);
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
                             MoveFlat(mPhysics, entity, ai, rb, toT * combatRunSpeed);
                         } else {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, kClipIdle);
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
                             ZeroPlanar(mPhysics, entity);
                         }
                         return;
@@ -386,10 +383,10 @@ void WildAISystem::Update(float deltaTime) {
                             ai.wanderDirZ * ai.moveSpeed
                         };
                         if (vel.x * vel.x + vel.z * vel.z > 1e-8f) {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, kClipWalk);
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Walk));
                             MoveFlat(mPhysics, entity, ai, rb, vel);
                         } else {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, kClipIdle);
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
                             ZeroPlanar(mPhysics, entity);
                         }
                     }

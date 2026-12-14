@@ -100,7 +100,7 @@ void PlayerRespawnSystem::Respawn(fr::Entity player)
         PokemonCombat::ZeroPlanarVelocity(mPhysics, player);
     }
 
-    PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, player, "001aidle");
+    PokemonCombat::PlayMoveAnim(*mRegistry, mAnimation, player, PokemonCombat::ClipOf(*mRegistry, player, ClipRole::Idle));
 }
 
 void PlayerRespawnSystem::Update(float deltaTime)

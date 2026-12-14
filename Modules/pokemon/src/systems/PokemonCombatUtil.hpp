@@ -36,7 +36,15 @@ namespace PokemonCombat
     inline constexpr std::int64_t kPhaseLunging    = 3;
     inline constexpr std::int64_t kPhaseRecoiling  = 4;
 
-    inline constexpr std::string_view kClipKo = "001ko";
+    /// Clip for @p role on the species of @p root (its PokemonIdentity). Empty if unknown.
+    [[nodiscard]] inline std::string_view ClipOf(fr::Registry &registry, fr::Entity root,
+                                                 ClipRole role)
+    {
+        std::string_view species;
+        registry.TryGetComponents<PokemonIdentity>(
+            root, [&](PokemonIdentity &identity) { species = identity.speciesId; });
+        return ClipFor(species, role);
+    }
 
     [[nodiscard]] inline float SmoothStep(float t)
     {
@@ -219,7 +227,11 @@ namespace PokemonCombat
         {
             return;
         }
-        animation->CrossFade(animator, kClipKo, 0.08f);
+        const std::string_view koClip = ClipOf(registry, root, ClipRole::Ko);
+        if(!koClip.empty())
+        {
+            animation->CrossFade(animator, koClip, 0.08f);
+        }
         animation->SetLoop(animator, false);
         // Stop CharacterMovement from replacing KO with idle/walk.
         SetLocomotionLocked(registry, root, true);
@@ -242,16 +254,21 @@ namespace PokemonCombat
         {
             return;
         }
+        const std::string_view koClip = ClipOf(registry, root, ClipRole::Ko);
+        if(koClip.empty())
+        {
+            return;
+        }
         bool alreadyKo = false;
         registry.TryGetComponents<fg::AnimatorComponent>(
             animator, [&](fg::AnimatorComponent &anim) {
-                alreadyKo = anim.clipName.find(kClipKo) != std::string::npos;
+                alreadyKo = anim.clipName == koClip;
             });
         if(alreadyKo)
         {
             return;
         }
-        animation->CrossFade(animator, kClipKo, 0.08f);
+        animation->CrossFade(animator, koClip, 0.08f);
         animation->SetLoop(animator, false);
         SetLocomotionLocked(registry, root, true);
     }

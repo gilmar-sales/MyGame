@@ -200,7 +200,7 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
                         anim.loop    = true;
                         if(anim.clipName.empty())
                         {
-                            anim.clipName = "model_skeleton|001aidle";
+                            anim.clipName = std::string(ClipFor(species->id, ClipRole::Idle));
                         }
                     });
             }

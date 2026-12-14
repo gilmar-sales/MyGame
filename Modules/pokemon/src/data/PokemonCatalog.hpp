@@ -3,6 +3,7 @@
 #include "data/ElementType.hpp"
 
 #include <cstddef>
+#include <cstdint>
 #include <filesystem>
 #include <string>
 #include <string_view>
@@ -44,7 +45,31 @@ struct MoveDef
     float            projectileRadius = 0.15f;
     float            projectileSpread = 0.0f; // radians cone half-angle
     float            projectileScale  = 0.12f;
-    std::string_view animClip;
+};
+
+/// What a species is doing; resolved to that species' own clip name (see ClipFor).
+enum class ClipRole : std::uint8_t
+{
+    Idle,
+    Walk,
+    Run,
+    Ko,
+    Physical,
+    Special,
+    Status,
+};
+
+/// Default animation clip names (the Gen1 GLB naming). A species' "clips" object in
+/// Resources/Config/pokemon.json overrides only the roles it lists. Empty = not provided.
+struct SpeciesClips
+{
+    std::string idle     = "Idle";
+    std::string walk     = "Walk";
+    std::string run      = "Run";
+    std::string ko       = "Faint";
+    std::string physical = "Physical Attack";
+    std::string special  = "Special / Ranged Attack";
+    std::string status   = "Status / Buff";
 };
 
 /// Loaded from the "species" array of Resources/Config/pokemon.json (see LoadSpeciesCatalog).
@@ -66,6 +91,7 @@ struct SpeciesDef
     std::string      displayName;
     /// Resources-relative prefab for the visual; empty means the capsule placeholder.
     std::string      prefab;
+    SpeciesClips     clips;
 };
 
 [[nodiscard]] const MoveDef *FindMove(std::string_view id);
@@ -81,6 +107,12 @@ struct SpeciesDef
                                       std::string *error = nullptr);
 [[nodiscard]] std::size_t SpeciesCatalogSize();
 [[nodiscard]] const SpeciesDef *SpeciesAt(std::size_t index);
+
+/// Clip name for @p role on species @p speciesId. A missing role falls back to the species'
+/// idle clip. Returns empty if the species is unknown or has no idle clip.
+[[nodiscard]] std::string_view ClipFor(std::string_view speciesId, ClipRole role);
+/// Attack role for a move's category (physical / special / status animation).
+[[nodiscard]] ClipRole ClipRoleForMove(MoveCategory category);
 
 /// Splits a comma-separated species list ("bulbasaur, charmander"). Trims blanks, drops
 /// empties and duplicates, keeps unknown ids (so hand-edited scenes survive the inspector).
