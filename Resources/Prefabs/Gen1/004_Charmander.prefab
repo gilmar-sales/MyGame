@@ -33,7 +33,7 @@
         "speed": 1.0,
         "playing": true,
         "loop": true,
-        "useGpu": false,
+        "useGpu": true,
         "previewInEdit": true,
         "useAnimGraph": false,
         "footstepEventPath": "",

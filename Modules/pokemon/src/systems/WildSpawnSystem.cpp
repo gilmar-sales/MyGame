@@ -196,6 +196,8 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
             {
                 mRegistry->TryGetComponents<fg::AnimatorComponent>(
                     visualRoot, [&](fg::AnimatorComponent &anim) {
+                        // All Pokémon bodies are GPU-skinned; do not rely on the prefab flag.
+                        anim.useGpu = true;
                         anim.playing = true;
                         anim.loop    = true;
                         if(anim.clipName.empty())

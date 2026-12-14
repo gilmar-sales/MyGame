@@ -6,7 +6,7 @@
     {"path":"Audio/Clips/grass_step.wav","type":"audio-clip","guid":"asset-f9b6ba976cf1226f","sourceSize":7344,"sourceHash":13865138678832065307,"sourceTimestamp":-4647120898000000000,"settings":"","dependencies":[]},
     {"path":"Fonts/OpenSans.ttf","type":"font","guid":"asset-8b9e83a650e9f446","sourceSize":529640,"sourceHash":6901592178515771063,"sourceTimestamp":-4640926463000000000,"settings":"","dependencies":[]},
     {"path":"Models/CharacterRed.glb","type":"model","guid":"asset-ec56c3d9ed7cafd0","sourceSize":12125368,"sourceHash":8087462225093275826,"sourceTimestamp":-4640463422000000000,"settings":"","dependencies":[]},
-    {"path":"Models/Gen1/001_Bulbasaur.glb","type":"model","guid":"asset-877bece2cc5feff1","sourceSize":517820,"sourceHash":1753397014656733265,"sourceTimestamp":-4640461568000000000,"settings":"","dependencies":[]},
+    {"path":"Models/Gen1/001_Bulbasaur.glb","type":"model","guid":"asset-877bece2cc5feff1","sourceSize":2074176,"sourceHash":16013915879708989885,"sourceTimestamp":-4640456450000000000,"settings":"","dependencies":[]},
     {"path":"Models/Gen1/004_Charmander.glb","type":"model","guid":"asset-6ca91e00a764bb0c","sourceSize":1442488,"sourceHash":15268077542679862598,"sourceTimestamp":-4640461846000000000,"settings":"","dependencies":[]},
     {"path":"Models/Gen1/007_Squirtle.glb","type":"model","guid":"asset-210d6144062cf607","sourceSize":1191520,"sourceHash":3330169291786669855,"sourceTimestamp":-4640461533000000000,"settings":"","dependencies":[]},
     {"path":"Models/bulbasaur.glb","type":"model","guid":"asset-ba8897a7fa890e45","sourceSize":728812,"sourceHash":5846715544560772344,"sourceTimestamp":-4640926463000000000,"settings":"","dependencies":[]},

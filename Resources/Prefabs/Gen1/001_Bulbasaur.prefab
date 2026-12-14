@@ -29,11 +29,11 @@
       "animator": {
         "modelSource": "Models/Gen1/001_Bulbasaur.glb",
         "clipName": "",
-        "timeSec": 0.358177125453949,
+        "timeSec": 0.6749950051307678,
         "speed": 1.0,
         "playing": true,
         "loop": true,
-        "useGpu": false,
+        "useGpu": true,
         "previewInEdit": true,
         "useAnimGraph": false,
         "footstepEventPath": "",
