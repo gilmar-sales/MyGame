@@ -1,6 +1,8 @@
 #include "systems/ReleasePokemonSystem.hpp"
 #include "components/PokemonComponents.hpp"
-#include "data/PokemonPrefabs.hpp"
+#include "data/PokemonCatalog.hpp"
+#include <cstdio>
+#include <string>
 #include "systems/WildPhysicsUtil.hpp"
 #include "ThirdPersonCameraComponent.hpp"
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
@@ -14,7 +16,17 @@
 ReleasePokemonSystem::ReleasePokemonSystem(const skr::Arc<fr::Registry>& registry,
     const skr::Arc<fg::Input>& input, const skr::Arc<fg::AssetRegistry>& assets,
     const skr::Arc<fg::Scene>& scene, const skr::Arc<fg::Physics>& physics)
-    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics) {}
+    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics)
+{
+    if(assets)
+    {
+        std::string error;
+        if(!LoadSpeciesCatalog(assets->ResourcesRoot(), &error))
+        {
+            std::fprintf(stderr, "[pokemon] species catalog: %s\n", error.c_str());
+        }
+    }
+}
 
 void ReleasePokemonSystem::Update(float)
 {
@@ -49,13 +61,16 @@ void ReleasePokemonSystem::Update(float)
         PokemonInventory {}, PokemonCombatState {}, PokemonStatus {}, PokemonTeam {}, PlayerTag {});
     mRegistry->ExecuteTasks();
     fr::Entity visual = fr::NullEntity;
-    if(!fg::Prefab::Load(*mAssets, *mScene, PokemonPrefabs::Get(*mAssets, "bulbasaur"), pokemon, visual) || visual == fr::NullEntity)
+    const SpeciesDef *playerSpecies = FindSpecies("bulbasaur");
+    if(playerSpecies == nullptr ||
+       !fg::Prefab::Load(*mAssets, *mScene, playerSpecies->prefab, pokemon, visual) || visual == fr::NullEntity)
     {
         mRegistry->DestroyEntity(pokemon);
         return;
     }
     mRegistry->TryGetComponents<fg::TransformComponent>(visual, [&](fg::TransformComponent& t) {
-        t.position = {}; t.rotation = glm::quat(1, 0, 0, 0); t.scale = {1, 1, 1};
+        // Keep the prefab's authored scale (per-species size).
+        t.position = {}; t.rotation = glm::quat(1, 0, 0, 0);
     });
     fg::TransformUtil::MarkDirty(*mRegistry, visual);
     mRegistry->TryGetComponents<fg::AnimatorComponent>(visual, [&](fg::AnimatorComponent& a) {

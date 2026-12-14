@@ -10,9 +10,9 @@
           0.0
         ],
         "scale": [
-          1.0,
-          1.0,
-          1.0
+          1.9560000896453857,
+          1.9560000896453857,
+          1.9560000896453857
         ],
         "rotation": [
           1.0,
@@ -29,7 +29,7 @@
       "animator": {
         "modelSource": "Models/Gen1/004_Charmander.glb",
         "clipName": "",
-        "timeSec": 1.124933123588562,
+        "timeSec": 0.9748573899269104,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -84,16 +84,16 @@
       },
       "material": {
         "default": false,
-        "albedo": "Textures/004_Charmander/texture_000.png",
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Eye1.png",
         "normal": null,
         "roughness": null,
         "emissive": null,
         "metalness": null,
         "occlusion": null,
         "albedoFactor": [
-          0.9865642786026001,
-          0.9865642786026001,
-          0.9865642786026001,
+          1.0,
+          1.0,
+          1.0,
           1.0
         ],
         "roughnessFactor": 1.0,
@@ -116,7 +116,7 @@
         "packedMetallicRoughness": false,
         "techniqueId": 0,
         "runtimeMaterialId": null,
-        "guid": "model:Models/Gen1/004_Charmander.glb#0"
+        "guid": "220899618a68394ec62d057903f78a3d"
       },
       "camera": null,
       "light": null,
@@ -161,7 +161,7 @@
       },
       "material": {
         "default": false,
-        "albedo": "Textures/004_Charmander/texture_001.png",
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Body1.png",
         "normal": null,
         "roughness": null,
         "emissive": null,
@@ -193,7 +193,7 @@
         "packedMetallicRoughness": false,
         "techniqueId": 0,
         "runtimeMaterialId": null,
-        "guid": "model:Models/Gen1/004_Charmander.glb#1"
+        "guid": "063826700c4e98535f8cc911b4ac0d0f"
       },
       "camera": null,
       "light": null,
@@ -238,7 +238,7 @@
       },
       "material": {
         "default": false,
-        "albedo": "Textures/004_Charmander/texture_002.png",
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_FireStenA1.png",
         "normal": null,
         "roughness": null,
         "emissive": null,
@@ -270,7 +270,7 @@
         "packedMetallicRoughness": false,
         "techniqueId": 0,
         "runtimeMaterialId": null,
-        "guid": "model:Models/Gen1/004_Charmander.glb#3"
+        "guid": "dbbd31d63214c2acde63af75f4526d1e"
       },
       "camera": null,
       "light": null,

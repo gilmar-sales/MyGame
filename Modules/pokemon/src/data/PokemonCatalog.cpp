@@ -1,7 +1,147 @@
 #include "data/PokemonCatalog.hpp"
 
+#include <simdjson.h>
+
+#include <algorithm>
 #include <array>
+#include <cstdio>
 #include <cstring>
+
+namespace
+{
+    std::vector<SpeciesDef> &SpeciesTable()
+    {
+        static std::vector<SpeciesDef> table;
+        return table;
+    }
+
+    bool &SpeciesLoaded()
+    {
+        static bool loaded = false;
+        return loaded;
+    }
+
+    bool ParseElement(std::string_view name, ElementType &out)
+    {
+        if(name == "None")
+        {
+            out = ElementType::None;
+            return true;
+        }
+        for(int i = 0; i < static_cast<int>(ElementType::Count); ++i)
+        {
+            const auto type = static_cast<ElementType>(i);
+            if(ElementTypeName(type) == name)
+            {
+                out = type;
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // Optional-field readers: an absent key keeps the struct default and succeeds; a present
+    // key with the wrong type fails and sets @p error.
+    bool ReadString(const simdjson::dom::element &obj, std::string_view key, std::string &out,
+                    std::string &error)
+    {
+        simdjson::dom::element value;
+        const simdjson::error_code absent = obj.at_key(key).get(value);
+        if(absent == simdjson::NO_SUCH_FIELD)
+        {
+            return true;
+        }
+        std::string_view text;
+        if(absent || value.get_string().get(text))
+        {
+            error = "'" + std::string(key) + "' must be a string";
+            return false;
+        }
+        out = std::string(text);
+        return true;
+    }
+
+    bool ReadInt(const simdjson::dom::element &obj, std::string_view key, int &out, std::string &error)
+    {
+        simdjson::dom::element value;
+        const simdjson::error_code absent = obj.at_key(key).get(value);
+        if(absent == simdjson::NO_SUCH_FIELD)
+        {
+            return true;
+        }
+        std::int64_t number = 0;
+        if(absent || value.get_int64().get(number))
+        {
+            error = "'" + std::string(key) + "' must be an integer";
+            return false;
+        }
+        out = static_cast<int>(number);
+        return true;
+    }
+
+    bool ReadFloat(const simdjson::dom::element &obj, std::string_view key, float &out, std::string &error)
+    {
+        simdjson::dom::element value;
+        const simdjson::error_code absent = obj.at_key(key).get(value);
+        if(absent == simdjson::NO_SUCH_FIELD)
+        {
+            return true;
+        }
+        double number = 0.0;
+        if(absent || value.get_double().get(number))
+        {
+            error = "'" + std::string(key) + "' must be a number";
+            return false;
+        }
+        out = static_cast<float>(number);
+        return true;
+    }
+
+    bool ReadElement(const simdjson::dom::element &obj, std::string_view key, ElementType &out,
+                     std::string &error)
+    {
+        std::string name;
+        if(!ReadString(obj, key, name, error))
+        {
+            return false;
+        }
+        if(name.empty())
+        {
+            return true;
+        }
+        if(!ParseElement(name, out))
+        {
+            error = "unknown element '" + name + "' in '" + std::string(key) + "'";
+            return false;
+        }
+        return true;
+    }
+
+    bool ParseSpeciesEntry(const simdjson::dom::element &entry, SpeciesDef &def, std::string &error)
+    {
+        if(!ReadString(entry, "id", def.id, error))
+        {
+            return false;
+        }
+        if(def.id.empty())
+        {
+            error = "every species needs a non-empty 'id'";
+            return false;
+        }
+        return ReadElement(entry, "primary", def.primary, error) &&
+               ReadElement(entry, "secondary", def.secondary, error) &&
+               ReadInt(entry, "baseHp", def.baseHp, error) &&
+               ReadInt(entry, "baseAtk", def.baseAtk, error) &&
+               ReadInt(entry, "baseDef", def.baseDef, error) &&
+               ReadInt(entry, "baseSpAtk", def.baseSpAtk, error) &&
+               ReadInt(entry, "baseSpDef", def.baseSpDef, error) &&
+               ReadInt(entry, "baseSpeed", def.baseSpeed, error) &&
+               ReadFloat(entry, "baseStamina", def.baseStamina, error) &&
+               ReadInt(entry, "defaultPersonality", def.defaultPersonality, error) &&
+               ReadString(entry, "displayName", def.displayName, error) &&
+               ReadString(entry, "prefab", def.prefab, error);
+    }
+} // namespace
 
 namespace
 {
@@ -93,35 +233,6 @@ namespace
                  .animClip    = "001fight_d"},
     }};
 
-    constexpr SpeciesDef kBulbasaur {
-        .id         = "bulbasaur",
-        .primary    = ElementType::Grass,
-        .secondary  = ElementType::Poison,
-        .baseHp     = 45,
-        .baseAtk    = 49,
-        .baseDef    = 49,
-        .baseSpAtk  = 65,
-        .baseSpDef  = 65,
-        .baseSpeed  = 45,
-        .baseStamina = 100.0f,
-        .defaultPersonality = 1,
-    };
-
-    constexpr SpeciesDef kTrainingDummy {
-        .id         = "training_dummy",
-        .primary    = ElementType::Fire,
-        .secondary  = ElementType::None,
-        .baseHp     = 80,
-        .baseAtk    = 30,
-        .baseDef    = 40,
-        .baseSpAtk  = 30,
-        .baseSpDef  = 40,
-        .baseSpeed  = 20,
-        .baseStamina = 50.0f,
-        .defaultPersonality = 1,
-    };
-
-    constexpr std::array<SpeciesDef, 2> kSpecies {{kBulbasaur, kTrainingDummy}};
 } // namespace
 
 const MoveDef *FindMove(std::string_view id)
@@ -136,9 +247,66 @@ const MoveDef *FindMove(std::string_view id)
     return nullptr;
 }
 
+bool LoadSpeciesCatalog(const std::filesystem::path &resourcesRoot, std::string *error)
+{
+    if(error)
+    {
+        error->clear();
+    }
+    if(SpeciesLoaded())
+    {
+        return true;
+    }
+
+    const std::string file = (resourcesRoot / "Config" / "pokemon.json").string();
+    auto fail = [&](const std::string &message) {
+        if(error)
+        {
+            *error = file + ": " + message;
+        }
+        return false;
+    };
+
+    simdjson::dom::parser parser;
+    simdjson::dom::element doc;
+    if(const simdjson::error_code e = parser.load(file).get(doc); e)
+    {
+        return fail(std::string(simdjson::error_message(e)));
+    }
+
+    simdjson::dom::element list;
+    simdjson::dom::array   entries;
+    if(doc.at_key("species").get(list) || list.get_array().get(entries))
+    {
+        return fail("'species' must be an array");
+    }
+
+    std::vector<SpeciesDef> table;
+    for(const simdjson::dom::element entry : entries)
+    {
+        SpeciesDef def;
+        std::string entryError;
+        if(!ParseSpeciesEntry(entry, def, entryError))
+        {
+            return fail(entryError);
+        }
+        const bool duplicate = std::any_of(table.begin(), table.end(),
+                                           [&](const SpeciesDef &d) { return d.id == def.id; });
+        if(duplicate)
+        {
+            return fail("duplicate species '" + def.id + "'");
+        }
+        table.push_back(std::move(def));
+    }
+
+    SpeciesTable() = std::move(table);
+    SpeciesLoaded() = true;
+    return true;
+}
+
 const SpeciesDef *FindSpecies(std::string_view id)
 {
-    for(const SpeciesDef &species : kSpecies)
+    for(const SpeciesDef &species : SpeciesTable())
     {
         if(species.id == id)
         {
@@ -160,4 +328,59 @@ const MoveDef *MoveAt(std::size_t index)
         return nullptr;
     }
     return &kMoves[index];
+}
+
+std::size_t SpeciesCatalogSize()
+{
+    return SpeciesTable().size();
+}
+
+const SpeciesDef *SpeciesAt(std::size_t index)
+{
+    if(index >= SpeciesTable().size())
+    {
+        return nullptr;
+    }
+    return &SpeciesTable()[index];
+}
+
+std::vector<std::string> ParseSpeciesList(std::string_view csv)
+{
+    std::vector<std::string> ids;
+    std::size_t start = 0;
+    while(start <= csv.size())
+    {
+        std::size_t end = csv.find(',', start);
+        if(end == std::string_view::npos)
+        {
+            end = csv.size();
+        }
+        std::string_view token = csv.substr(start, end - start);
+        const std::size_t first = token.find_first_not_of(" \t");
+        const std::size_t last  = token.find_last_not_of(" \t");
+        if(first != std::string_view::npos)
+        {
+            std::string id(token.substr(first, last - first + 1));
+            if(std::find(ids.begin(), ids.end(), id) == ids.end())
+            {
+                ids.push_back(std::move(id));
+            }
+        }
+        start = end + 1;
+    }
+    return ids;
+}
+
+std::string JoinSpeciesList(const std::vector<std::string> &ids)
+{
+    std::string out;
+    for(const std::string &id : ids)
+    {
+        if(!out.empty())
+        {
+            out += ',';
+        }
+        out += id;
+    }
+    return out;
 }

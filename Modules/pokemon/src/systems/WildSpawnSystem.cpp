@@ -3,7 +3,6 @@
 #include "components/PokemonComponents.hpp"
 #include "data/ElementType.hpp"
 #include "data/PokemonCatalog.hpp"
-#include "data/PokemonPrefabs.hpp"
 #include "data/WildTypes.hpp"
 
 #include "systems/WildPhysicsUtil.hpp"
@@ -26,6 +25,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <random>
 #include <string>
 #include <vector>
@@ -75,9 +75,9 @@ namespace
         {
             return;
         }
+        // Keep the prefab's authored scale: it is the per-species size knob.
         registry.TryGetComponents<fg::TransformComponent>(entity, [&](fg::TransformComponent &t) {
             t.position = {};
-            t.scale    = {1.0f, 1.0f, 1.0f};
             t.rotation = glm::quat {1.0f, 0.0f, 0.0f, 0.0f};
         });
         fg::TransformUtil::MarkDirty(registry, entity);
@@ -92,19 +92,44 @@ WildSpawnSystem::WildSpawnSystem(const skr::Arc<fr::Registry> &registry,
     : fr::System(registry), mPrimitives(primitives), mAssets(assets), mScene(scene),
       mPhysics(physics)
 {
+    if(assets)
+    {
+        std::string error;
+        if(!LoadSpeciesCatalog(assets->ResourcesRoot(), &error))
+        {
+            std::fprintf(stderr, "[pokemon] species catalog: %s\n", error.c_str());
+        }
+    }
 }
 
 bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const glm::vec3 &center)
 {
-    const SpeciesDef *species = FindSpecies(area.speciesId);
-    if(species == nullptr)
+    // Pool = every known species in the area's list; one is picked uniformly per spawn.
+    std::vector<const SpeciesDef *> pool;
+    for(const std::string &id : ParseSpeciesList(area.speciesId))
     {
-        species = FindSpecies("bulbasaur");
+        if(const SpeciesDef *def = FindSpecies(id))
+        {
+            pool.push_back(def);
+        }
     }
-    if(species == nullptr || !mPrimitives)
+    if(pool.empty())
+    {
+        if(const SpeciesDef *fallback = FindSpecies("bulbasaur"))
+        {
+            pool.push_back(fallback);
+        }
+    }
+    if(pool.empty() || !mPrimitives)
     {
         return false;
     }
+    const std::size_t pick = std::min(pool.size() - 1,
+                                      static_cast<std::size_t>(Rand01() * static_cast<float>(pool.size())));
+    const SpeciesDef *species = pool[pick];
+    const std::string speciesName = species->displayName.empty()
+                                        ? std::string(species->id)
+                                        : std::string(species->displayName);
 
     const float angle = Rand01() * 6.2831853f;
     const float dist  = std::sqrt(Rand01()) * std::max(0.5f, area.spawnRadius * 0.85f);
@@ -121,7 +146,7 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
 
     PokemonIdentity identity {};
     identity.speciesId = std::string(species->id);
-    identity.nickname  = "Wild " + identity.speciesId;
+    identity.nickname  = "Wild " + speciesName;
     identity.level     = level;
 
     PokemonTypes types {};
@@ -144,10 +169,10 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     }
 
     const fr::Entity root = mRegistry->CreateEntity(
-        fg::NameComponent {.name = "WildBulbasaur"},
+        fg::NameComponent {.name = "Wild" + speciesName},
         fg::TransformComponent {.position = pos},
         fg::HealthBarComponent {.fill = 1.0f, .offset = {0.0f, 1.1f, 0.0f}},
-        fg::BillboardTextComponent {.text = "Bulbasaur", .heightMeters = 0.2f, .borderWidth = 1.1f, .offset = {0.0f, 1.25f, 0.0f}},
+        fg::BillboardTextComponent {.text = speciesName, .heightMeters = 0.2f, .borderWidth = 1.1f, .offset = {0.0f, 1.25f, 0.0f}},
          identity,
         PokemonIVs {}, PokemonStats {.dirty = true}, types, PokemonVitals {}, PokemonMoveset {},
         PokemonCombatState {}, PokemonStatus {}, PokemonTeam {.team = PokemonTeamId::kWild}, ai);
@@ -158,14 +183,14 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     if(mAssets && mScene)
     {
         fr::Entity visualRoot = fr::NullEntity;
-        if(fg::Prefab::Load(*mAssets, *mScene, PokemonPrefabs::Get(*mAssets, "bulbasaur"), root, visualRoot) &&
+        if(fg::Prefab::Load(*mAssets, *mScene, species->prefab, root, visualRoot) &&
            visualRoot != fr::NullEntity)
         {
             ResetLocalTransform(*mRegistry, visualRoot);
             if(mRegistry->HasComponent<fg::NameComponent>(visualRoot))
             {
                 mRegistry->TryGetComponents<fg::NameComponent>(
-                    visualRoot, [&](fg::NameComponent &n) { n.name = "WildBulbasaurMesh"; });
+                    visualRoot, [&](fg::NameComponent &n) { n.name = "Wild" + speciesName + "Mesh"; });
             }
             if(mRegistry->HasComponent<fg::AnimatorComponent>(visualRoot))
             {
@@ -188,7 +213,7 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
         const std::uint32_t meshId = mPrimitives->GetMesh(fg::PrimitiveType::Capsule);
         const std::uint32_t matId  = WildMaterial(*mPrimitives);
         const fr::Entity visual    = mRegistry->CreateEntity(
-            fg::NameComponent {.name = "WildBulbasaurMesh"},
+            fg::NameComponent {.name = "Wild" + speciesName + "Mesh"},
             fg::TransformComponent {.scale = {0.55f, 0.55f, 0.55f}},
             fg::MeshComponent {.meshId = meshId, .castShadows = true},
             fg::MaterialComponent {.materialId = matId});

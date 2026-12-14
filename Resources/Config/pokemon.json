@@ -1,7 +1,64 @@
 {
-  "prefabs": {
-    "bulbasaur": "Prefabs/Gen1/001_Bulbasaur.prefab",
-    "charmander": "Prefabs/Gen1/004_Charmander.prefab",
-    "squirtle": "Prefabs/Gen1/007_Squirtle.prefab"
-  }
+  "species": [
+    {
+      "id": "bulbasaur",
+      "displayName": "Bulbasaur",
+      "primary": "Grass",
+      "secondary": "Poison",
+      "baseHp": 45,
+      "baseAtk": 49,
+      "baseDef": 49,
+      "baseSpAtk": 65,
+      "baseSpDef": 65,
+      "baseSpeed": 45,
+      "baseStamina": 100,
+      "defaultPersonality": 1,
+      "prefab": "Prefabs/Gen1/001_Bulbasaur.prefab"
+    },
+    {
+      "id": "training_dummy",
+      "displayName": "Training Dummy",
+      "primary": "Fire",
+      "secondary": "None",
+      "baseHp": 80,
+      "baseAtk": 30,
+      "baseDef": 40,
+      "baseSpAtk": 30,
+      "baseSpDef": 40,
+      "baseSpeed": 20,
+      "baseStamina": 50,
+      "defaultPersonality": 1,
+      "prefab": ""
+    },
+    {
+      "id": "charmander",
+      "displayName": "Charmander",
+      "primary": "Fire",
+      "secondary": "None",
+      "baseHp": 39,
+      "baseAtk": 52,
+      "baseDef": 43,
+      "baseSpAtk": 60,
+      "baseSpDef": 50,
+      "baseSpeed": 65,
+      "baseStamina": 100,
+      "defaultPersonality": 2,
+      "prefab": "Prefabs/Gen1/004_Charmander.prefab"
+    },
+    {
+      "id": "squirtle",
+      "displayName": "Squirtle",
+      "primary": "Water",
+      "secondary": "None",
+      "baseHp": 44,
+      "baseAtk": 48,
+      "baseDef": 65,
+      "baseSpAtk": 50,
+      "baseSpDef": 64,
+      "baseSpeed": 43,
+      "baseStamina": 100,
+      "defaultPersonality": 1,
+      "prefab": "Prefabs/Gen1/007_Squirtle.prefab"
+    }
+  ]
 }

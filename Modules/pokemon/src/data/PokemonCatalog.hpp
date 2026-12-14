@@ -3,7 +3,10 @@
 #include "data/ElementType.hpp"
 
 #include <cstddef>
+#include <filesystem>
+#include <string>
 #include <string_view>
+#include <vector>
 
 struct MoveDef
 {
@@ -44,9 +47,10 @@ struct MoveDef
     std::string_view animClip;
 };
 
+/// Loaded from the "species" array of Resources/Config/pokemon.json (see LoadSpeciesCatalog).
 struct SpeciesDef
 {
-    std::string_view id;
+    std::string      id;
     ElementType      primary   = ElementType::Normal;
     ElementType      secondary = ElementType::None;
     int              baseHp    = 45;
@@ -58,6 +62,10 @@ struct SpeciesDef
     float            baseStamina = 100.0f;
     /// 0 aggressive, 1 peaceful, 2 skittish, 3 cowardly
     int              defaultPersonality = 1;
+    /// Label shown in the inspector and over the monster; empty means use `id`.
+    std::string      displayName;
+    /// Resources-relative prefab for the visual; empty means the capsule placeholder.
+    std::string      prefab;
 };
 
 [[nodiscard]] const MoveDef *FindMove(std::string_view id);
@@ -65,3 +73,16 @@ struct SpeciesDef
 
 [[nodiscard]] inline std::size_t MoveCatalogSize();
 [[nodiscard]] const MoveDef *MoveAt(std::size_t index);
+
+/// Reads Resources/Config/pokemon.json under @p resourcesRoot and replaces the species table.
+/// Idempotent: later calls return true without re-reading. On failure returns false, fills
+/// @p error, and keeps the table empty. Must run before FindSpecies is useful.
+[[nodiscard]] bool LoadSpeciesCatalog(const std::filesystem::path &resourcesRoot,
+                                      std::string *error = nullptr);
+[[nodiscard]] std::size_t SpeciesCatalogSize();
+[[nodiscard]] const SpeciesDef *SpeciesAt(std::size_t index);
+
+/// Splits a comma-separated species list ("bulbasaur, charmander"). Trims blanks, drops
+/// empties and duplicates, keeps unknown ids (so hand-edited scenes survive the inspector).
+[[nodiscard]] std::vector<std::string> ParseSpeciesList(std::string_view csv);
+[[nodiscard]] std::string JoinSpeciesList(const std::vector<std::string> &ids);

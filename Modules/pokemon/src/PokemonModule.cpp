@@ -16,11 +16,15 @@
 #include "components/MoveFxComponents.hpp"
 #include "components/PokemonComponents.hpp"
 #include "moves/MoveScript.hpp"
+#include "data/PokemonCatalog.hpp"
 #include "data/WildTypes.hpp"
 
 #include <Frigga/Module/FriModule.hpp>
 
+#include <algorithm>
 #include <cstdio>
+#include <string>
+#include <vector>
 
 namespace
 {
@@ -132,9 +136,48 @@ namespace
         ui.TextDisabled("Q potion, G oran, F stamina berry");
     }
 
+    /// Multi-select over the species catalog. The selection is stored as a comma-separated
+    /// list in WildSpawnArea::speciesId; ids not in the catalog are kept untouched.
+    void DrawSpeciesPicker(std::string &speciesList, fg::FriComponentInspector &ui)
+    {
+        ui.TextDisabled("Species pool (each spawn picks one at random)");
+        // The editor can open the inspector before any system is constructed; load here too.
+        // Uses the engine default root (relative to the working directory).
+        (void)LoadSpeciesCatalog(fg::AssetRegistry::EngineResourcesRoot());
+        std::vector<std::string> selected = ParseSpeciesList(speciesList);
+        for(std::size_t i = 0; i < SpeciesCatalogSize(); ++i)
+        {
+            const SpeciesDef *def = SpeciesAt(i);
+            const std::string id(def->id);
+            const std::string label = def->displayName.empty() ? id : std::string(def->displayName);
+            const bool wasOn = std::find(selected.begin(), selected.end(), id) != selected.end();
+            bool on = wasOn;
+            ui.Checkbox(label.c_str(), on);
+            if(on == wasOn)
+            {
+                continue;
+            }
+            if(on)
+            {
+                selected.push_back(id);
+            }
+            else
+            {
+                if(selected.size() == 1)
+                {
+                    continue; // an area must keep at least one species; the box re-checks next frame
+                }
+                selected.erase(std::remove(selected.begin(), selected.end(), id), selected.end());
+            }
+            speciesList = JoinSpeciesList(selected);
+        }
+        std::string raw = "Raw: " + speciesList;
+        ui.TextDisabled(raw.c_str());
+    }
+
     void DrawWildSpawn(WildSpawnArea &c, fg::FriComponentInspector &ui)
     {
-        ui.InputText("Species", c.speciesId);
+        DrawSpeciesPicker(c.speciesId, ui);
         int personality = static_cast<int>(c.personality);
         if(ui.SliderInt("Personality", personality, 0, 3))
         {

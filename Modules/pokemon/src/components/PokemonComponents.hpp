@@ -175,6 +175,8 @@ struct WildPokemonAI
 
 struct WildSpawnArea
 {
+    /// Comma-separated species pool ("bulbasaur,charmander"); each spawn picks one at random.
+    /// Edited through the multi-select in the inspector (see DrawSpeciesPicker).
     std::string  speciesId         = "bulbasaur";
     /// 0 aggressive, 1 peaceful, 2 skittish, 3 cowardly
     std::int64_t personality       = 1;

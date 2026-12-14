@@ -2,7 +2,6 @@ frigga_add_module(pokemon
   src/PokemonModule.cpp
   src/data/TypeChart.cpp
   src/data/PokemonCatalog.cpp
-  src/data/PokemonPrefabs.cpp
   src/moves/MoveScript.cpp
   src/moves/MoveScripts.cpp
   src/systems/PokemonStatsSystem.cpp

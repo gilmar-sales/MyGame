@@ -29,7 +29,7 @@
       "animator": {
         "modelSource": "Models/Gen1/007_Squirtle.glb",
         "clipName": "",
-        "timeSec": 1.499957799911499,
+        "timeSec": 0.858206570148468,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -116,7 +116,7 @@
         "packedMetallicRoughness": false,
         "techniqueId": 0,
         "runtimeMaterialId": null,
-        "guid": "model:Models/Gen1/007_Squirtle.glb#1"
+        "guid": "1e77f8d4fffe14118c48a2a85099da57"
       },
       "camera": null,
       "light": null,
@@ -193,7 +193,7 @@
         "packedMetallicRoughness": false,
         "techniqueId": 0,
         "runtimeMaterialId": null,
-        "guid": "model:Models/Gen1/007_Squirtle.glb#2"
+        "guid": "3ecf92fd5b3da8e7ce796dd0fb206035"
       },
       "camera": null,
       "light": null,

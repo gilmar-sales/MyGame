@@ -16,17 +16,13 @@
       "name": "AI",
       "hz": 10.0,
       "enabled": true,
-      "systems": [
-        "WildAISystem"
-      ]
+      "systems": []
     },
     {
       "name": "Timed",
       "hz": 20.0,
       "enabled": true,
-      "systems": [
-        "PlayerRespawnSystem"
-      ]
+      "systems": []
     },
     {
       "name": "Simulation",
@@ -39,12 +35,15 @@
         "StatusEffectSystem",
         "LeechSeedFxSystem",
         "WildSpawnSystem",
+        "WildAISystem",
         "ReleasePokemonSystem",
         "MoveInputSystem",
         "MoveCombatSystem",
         "ProjectileSystem",
         "ItemUseSystem",
-        "LeechSeedRenderSystem"
+        "PokemonHudSystem",
+        "LeechSeedRenderSystem",
+        "PlayerRespawnSystem"
       ]
     },
     {
@@ -60,7 +59,6 @@
       "hz": 0.0,
       "enabled": true,
       "systems": [
-        "PokemonHudSystem",
         "fg::AnimationSystem"
       ]
     }
