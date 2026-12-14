@@ -159,6 +159,8 @@ struct WildPokemonAI
     float        wanderDirX  = 1.0f;
     float        wanderDirZ  = 0.0f;
     float        faintTimer  = 0.0f;
+    /// Remaining seconds of the spot reaction (Alert clip) after noticing the player.
+    float        alertTimer  = 0.0f;
     float        homeX       = 0.0f;
     float        homeZ       = 0.0f;
     float        alertRadius = 5.0f;

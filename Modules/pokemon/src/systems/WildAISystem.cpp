@@ -23,6 +23,9 @@ namespace {
 
     thread_local std::mt19937 rng{std::random_device{}()};
 
+    /// How long a wild Pokémon stands still after spotting the player (Alert clip plays once).
+    constexpr float kAlertSeconds = 0.9f;
+
     [[nodiscard]] float RandomAngle() {
         thread_local std::uniform_real_distribution<float> dist(0.0f, 6.2831853f);
         return dist(rng);
@@ -71,7 +74,7 @@ namespace {
     }
 
     void PlayLoco(fr::Registry &registry, const skr::Arc<fg::AnimationController> &animation,
-                  fr::Entity entity, WildPokemonAI &ai, std::string_view clip) {
+                  fr::Entity entity, WildPokemonAI &ai, std::string_view clip, bool loop = true) {
         if (!animation || clip.empty() || ai.locoClip == clip) {
             return;
         }
@@ -93,7 +96,7 @@ namespace {
         }
         if (animator != fr::NullEntity) {
             animation->CrossFade(animator, clip, 0.08f);
-            animation->SetLoop(animator, true);
+            animation->SetLoop(animator, loop);
         }
         ai.locoClip.assign(clip.data(), clip.size());
     }
@@ -245,10 +248,21 @@ void WildAISystem::Update(float deltaTime) {
                         if (ai.personality == WildPersonality::kAggressive) {
                             ai.state = WildAIState::kCombat;
                             ai.target = static_cast<std::int64_t>(mPlayer);
+                            ai.alertTimer = kAlertSeconds;
                         } else if (ai.personality == WildPersonality::kSkittish) {
                             ai.state = WildAIState::kFleeing;
                             ai.target = static_cast<std::int64_t>(mPlayer);
+                            ai.alertTimer = kAlertSeconds;
                         }
+                    }
+
+                    // Spot reaction: stand still while the Alert clip plays once.
+                    if (ai.alertTimer > 0.0f) {
+                        ai.alertTimer -= deltaTime;
+                        PlayLoco(*mRegistry, mAnimation, entity, ai,
+                                 PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Alert), false);
+                        ZeroPlanar(mPhysics, entity);
+                        return;
                     }
 
                     if (ai.state == WildAIState::kFleeing) {
@@ -337,7 +351,7 @@ void WildAISystem::Update(float deltaTime) {
                                 PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
                                 MoveFlat(mPhysics, entity, ai, rb, toT * combatRunSpeed);
                             } else {
-                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
+                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::BattleIdle));
                                 ZeroPlanar(mPhysics, entity);
                                 {
                                     FREYR_TRACE("APP", "WildAI.TryStartMove");
@@ -349,7 +363,7 @@ void WildAISystem::Update(float deltaTime) {
                             PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
                             MoveFlat(mPhysics, entity, ai, rb, toT * combatRunSpeed);
                         } else {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
+                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::BattleIdle));
                             ZeroPlanar(mPhysics, entity);
                         }
                         return;

@@ -144,13 +144,21 @@ namespace
             }
             name = field.key;
             std::string *target = nullptr;
-            if(name == "idle")          target = &clips.idle;
-            else if(name == "walk")     target = &clips.walk;
-            else if(name == "run")      target = &clips.run;
-            else if(name == "ko")       target = &clips.ko;
-            else if(name == "physical") target = &clips.physical;
-            else if(name == "special")  target = &clips.special;
-            else if(name == "status")   target = &clips.status;
+            if(name == "idle")            target = &clips.idle;
+            else if(name == "walk")       target = &clips.walk;
+            else if(name == "run")        target = &clips.run;
+            else if(name == "ko")         target = &clips.ko;
+            else if(name == "physical")   target = &clips.physical;
+            else if(name == "special")    target = &clips.special;
+            else if(name == "status")     target = &clips.status;
+            else if(name == "battleIdle") target = &clips.battleIdle;
+            else if(name == "sleep")      target = &clips.sleep;
+            else if(name == "alert")      target = &clips.alert;
+            else if(name == "jumpStart")  target = &clips.jumpStart;
+            else if(name == "jumpRise")   target = &clips.jumpRise;
+            else if(name == "jumpApex")   target = &clips.jumpApex;
+            else if(name == "jumpFall")   target = &clips.jumpFall;
+            else if(name == "jumpLand")   target = &clips.jumpLand;
             if(target == nullptr)
             {
                 error = "unknown clip role '" + std::string(name) + "'";
@@ -407,6 +415,14 @@ std::string_view ClipFor(std::string_view speciesId, ClipRole role)
     case ClipRole::Physical: clip = &clips.physical; break;
     case ClipRole::Special:  clip = &clips.special;  break;
     case ClipRole::Status:   clip = &clips.status;   break;
+    case ClipRole::BattleIdle: clip = &clips.battleIdle; break;
+    case ClipRole::Sleep:      clip = &clips.sleep;      break;
+    case ClipRole::Alert:      clip = &clips.alert;      break;
+    case ClipRole::JumpStart:  clip = &clips.jumpStart;  break;
+    case ClipRole::JumpRise:   clip = &clips.jumpRise;   break;
+    case ClipRole::JumpApex:   clip = &clips.jumpApex;   break;
+    case ClipRole::JumpFall:   clip = &clips.jumpFall;   break;
+    case ClipRole::JumpLand:   clip = &clips.jumpLand;   break;
     }
     if(clip != nullptr && !clip->empty())
     {

@@ -1,5 +1,6 @@
 #include "systems/CharacterMovementSystem.hpp"
 #include "components/CharacterControllerComponent.hpp"
+#include "components/LocomotionClips.hpp"
 
 #include <Frigga/Module/FriModule.hpp>
 
@@ -34,5 +35,6 @@ FRI_MODULE(module)
 {
     module.Component<CharacterControllerComponent>("CharacterControllerComponent",
                                                    "Character Controller", DrawCharacterController)
+          .Component<LocomotionClips>("LocomotionClips", "Locomotion Clips")
           .System<CharacterMovementSystem>();
 }

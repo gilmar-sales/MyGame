@@ -12,6 +12,7 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <algorithm>
+#include <optional>
 #include <cmath>
 #include <string_view>
 #include <vector>
@@ -69,6 +70,49 @@ namespace
     {
         return state == LocoState::JumpStart || state == LocoState::JumpRise ||
                state == LocoState::JumpApex || state == LocoState::JumpFall;
+    }
+
+    /// Clip to play for @p state. Without an override this is the CharacterRed default; with
+    /// one, an empty entry falls back to the override's idle, then to the Red default.
+    /// Empty result means "do not change the animation".
+    [[nodiscard]] std::string_view ResolveClipName(LocoState state, const LocomotionClips *clips)
+    {
+        const std::string_view fallback = ClipFor(state).name;
+        if(clips == nullptr)
+        {
+            return fallback;
+        }
+        auto orIdle = [&](const std::string &value) -> std::string_view {
+            if(!value.empty())
+            {
+                return value;
+            }
+            if(!clips->idle.empty())
+            {
+                return clips->idle;
+            }
+            return ClipFor(LocoState::Idle).name;
+        };
+        switch(state)
+        {
+        case LocoState::Idle:        return orIdle(clips->idle);
+        case LocoState::IdleBreaker: return clips->idleBreaker; // empty: breaker disabled
+        case LocoState::Walk:        return orIdle(clips->walk);
+        case LocoState::Run:         return orIdle(clips->run);
+        case LocoState::CrouchIdle:  return orIdle(clips->crouchIdle);
+        case LocoState::CrouchWalk:  return orIdle(clips->crouchWalk);
+        case LocoState::JumpStart:   return orIdle(clips->jumpStart);
+        case LocoState::JumpRise:    return orIdle(clips->jumpRise);
+        case LocoState::JumpApex:    return orIdle(clips->jumpApex);
+        case LocoState::JumpFall:    return orIdle(clips->jumpFall);
+        case LocoState::JumpLand:    return orIdle(clips->jumpLand);
+        }
+        return fallback;
+    }
+
+    [[nodiscard]] bool IdleBreakerEnabled(const LocomotionClips *clips)
+    {
+        return clips == nullptr || !clips->idleBreaker.empty();
     }
 } // namespace
 
@@ -137,7 +181,8 @@ float CharacterMovementSystem::RollIdleBreakerDelay()
     return dist(mRng);
 }
 
-LocoState CharacterMovementSystem::PickGroundedState(const Frame &frame) const
+LocoState CharacterMovementSystem::PickGroundedState(const Frame &frame,
+                                                     const LocomotionClips *clips) const
 {
     if(frame.crouch)
     {
@@ -147,19 +192,21 @@ LocoState CharacterMovementSystem::PickGroundedState(const Frame &frame) const
     {
         return frame.planarSpeed >= kRunThreshold ? LocoState::Run : LocoState::Walk;
     }
-    if(mState == LocoState::Idle && mIdleTimer <= 0.0f)
+    if(mState == LocoState::Idle && mIdleTimer <= 0.0f && IdleBreakerEnabled(clips))
     {
         return LocoState::IdleBreaker;
     }
     return LocoState::Idle;
 }
 
-void CharacterMovementSystem::EnterState(fr::Entity animator, LocoState next)
+void CharacterMovementSystem::EnterState(fr::Entity animator, LocoState next,
+                                         const LocomotionClips *clips)
 {
-    const StateClip clip = ClipFor(next);
-    const float     fade = (next == LocoState::JumpStart || next == LocoState::JumpLand)
-                               ? kJumpFade
-                               : kLocoFade;
+    const std::string_view name = ResolveClipName(next, clips);
+    const bool             loop = ClipFor(next).loop;
+    const float            fade = (next == LocoState::JumpStart || next == LocoState::JumpLand)
+                                      ? kJumpFade
+                                      : kLocoFade;
 
     mState = next;
     if(next == LocoState::Idle)
@@ -167,17 +214,17 @@ void CharacterMovementSystem::EnterState(fr::Entity animator, LocoState next)
         mIdleTimer = RollIdleBreakerDelay();
     }
 
-    if(!mAnimation->CrossFade(animator, clip.name, fade))
+    if(name.empty() || !mAnimation->CrossFade(animator, name, fade))
     {
         mCurrentClip.clear();
         return;
     }
-    mAnimation->SetLoop(animator, clip.loop);
-    mCurrentClip = std::string(clip.name);
+    mAnimation->SetLoop(animator, loop);
+    mCurrentClip = std::string(name);
 }
 
 void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &frame,
-                                              float deltaTime)
+                                              float deltaTime, const LocomotionClips *clips)
 {
     bool clipMismatch   = false;
     bool externalOneShot = false;
@@ -239,23 +286,23 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
     }
     else if(mState == LocoState::JumpLand)
     {
-        next = finished ? PickGroundedState(frame) : LocoState::JumpLand;
+        next = finished ? PickGroundedState(frame, clips) : LocoState::JumpLand;
     }
     else if(mState == LocoState::IdleBreaker)
     {
         // Any movement or crouch cancels the breaker; otherwise let it finish.
         const bool interrupted = frame.moving || frame.crouch;
-        next = (interrupted || finished) ? PickGroundedState(frame) : LocoState::IdleBreaker;
+        next = (interrupted || finished) ? PickGroundedState(frame, clips) : LocoState::IdleBreaker;
     }
     else
     {
-        next = PickGroundedState(frame);
+        next = PickGroundedState(frame, clips);
     }
 
     // Re-drive when the Animator was changed underneath us (e.g. combat swapped the clip).
     if(next != mState || clipMismatch)
     {
-        EnterState(animator, next);
+        EnterState(animator, next, clips);
     }
 
     float speed = 1.0f;
@@ -393,6 +440,9 @@ void CharacterMovementSystem::Update(float deltaTime)
             frame.planarSpeed   = planarSpeed;
             frame.verticalSpeed = verticalSpeed;
 
-            UpdateAnimation(animator, frame, deltaTime);
+            std::optional<LocomotionClips> clipOverride;
+            mRegistry->TryGetComponents<LocomotionClips>(
+                entity, [&](LocomotionClips &c) { clipOverride = c; });
+            UpdateAnimation(animator, frame, deltaTime, clipOverride ? &*clipOverride : nullptr);
         });
 }

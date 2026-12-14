@@ -9,6 +9,8 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
+#include "components/LocomotionClips.hpp"
+
 #include <cstdint>
 #include <random>
 #include <string>
@@ -56,10 +58,12 @@ class CharacterMovementSystem: public fr::System
     [[nodiscard]] float      ClipDuration(const std::string &modelSource,
                                           const std::string &clipName) const;
     [[nodiscard]] float      RollIdleBreakerDelay();
-    [[nodiscard]] LocoState  PickGroundedState(const Frame &frame) const;
+    [[nodiscard]] LocoState  PickGroundedState(const Frame &frame,
+                                               const LocomotionClips *clips) const;
 
-    void UpdateAnimation(fr::Entity animator, const Frame &frame, float deltaTime);
-    void EnterState(fr::Entity animator, LocoState next);
+    void UpdateAnimation(fr::Entity animator, const Frame &frame, float deltaTime,
+                         const LocomotionClips *clips);
+    void EnterState(fr::Entity animator, LocoState next, const LocomotionClips *clips);
 
     skr::Arc<fg::Input>               mInput;
     skr::Arc<fg::Physics>             mPhysics;

@@ -57,19 +57,35 @@ enum class ClipRole : std::uint8_t
     Physical,
     Special,
     Status,
+    BattleIdle,
+    Sleep,
+    Alert,
+    JumpStart,
+    JumpRise,
+    JumpApex,
+    JumpFall,
+    JumpLand,
 };
 
 /// Default animation clip names (the Gen1 GLB naming). A species' "clips" object in
 /// Resources/Config/pokemon.json overrides only the roles it lists. Empty = not provided.
 struct SpeciesClips
 {
-    std::string idle     = "Idle";
-    std::string walk     = "Walk";
-    std::string run      = "Run";
-    std::string ko       = "Faint";
-    std::string physical = "Physical Attack";
-    std::string special  = "Special / Ranged Attack";
-    std::string status   = "Status / Buff";
+    std::string idle       = "Idle";
+    std::string walk       = "Walk";
+    std::string run        = "Run";
+    std::string ko         = "Faint";
+    std::string physical   = "Physical Attack";
+    std::string special    = "Special / Ranged Attack";
+    std::string status     = "Status / Buff";
+    std::string battleIdle = "Battle Idle";
+    std::string sleep      = ""; // not in the Gen1 GLBs yet; falls back to idle
+    std::string alert      = "Alert / Spot Player";
+    std::string jumpStart  = "Jump Start";
+    std::string jumpRise   = "Jump Rise";
+    std::string jumpApex   = "Jump Apex";
+    std::string jumpFall   = "Jump Fall";
+    std::string jumpLand   = "Jump Land";
 };
 
 /// Loaded from the "species" array of Resources/Config/pokemon.json (see LoadSpeciesCatalog).

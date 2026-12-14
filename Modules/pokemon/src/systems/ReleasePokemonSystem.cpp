@@ -13,6 +13,27 @@
 #include <Frigga/ECS/TransformUtil.hpp>
 #include <Frigga/Scene/Prefab.hpp>
 
+#include "LocomotionClips.hpp"
+
+namespace
+{
+    /// Locomotion clip overrides for a species, taken from its catalog clips. Crouch falls back
+    /// to idle/walk and the idle fidget is disabled: the Gen1 GLBs have no matching clips.
+    LocomotionClips LocomotionFor(std::string_view speciesId)
+    {
+        LocomotionClips clips;
+        clips.idle      = std::string(ClipFor(speciesId, ClipRole::Idle));
+        clips.walk      = std::string(ClipFor(speciesId, ClipRole::Walk));
+        clips.run       = std::string(ClipFor(speciesId, ClipRole::Run));
+        clips.jumpStart = std::string(ClipFor(speciesId, ClipRole::JumpStart));
+        clips.jumpRise  = std::string(ClipFor(speciesId, ClipRole::JumpRise));
+        clips.jumpApex  = std::string(ClipFor(speciesId, ClipRole::JumpApex));
+        clips.jumpFall  = std::string(ClipFor(speciesId, ClipRole::JumpFall));
+        clips.jumpLand  = std::string(ClipFor(speciesId, ClipRole::JumpLand));
+        return clips;
+    }
+} // namespace
+
 ReleasePokemonSystem::ReleasePokemonSystem(const skr::Arc<fr::Registry>& registry,
     const skr::Arc<fg::Input>& input, const skr::Arc<fg::AssetRegistry>& assets,
     const skr::Arc<fg::Scene>& scene, const skr::Arc<fg::Physics>& physics)
@@ -58,7 +79,8 @@ void ReleasePokemonSystem::Update(float)
     const auto pokemon = mRegistry->CreateEntity(fg::NameComponent {.name = "BulbasaurPending"},
         fg::TransformComponent {.position = pos, .rotation = pose.rotation}, PokemonIdentity {},
         PokemonIVs {}, PokemonStats {}, PokemonTypes {}, PokemonVitals {}, PokemonMoveset {},
-        PokemonInventory {}, PokemonCombatState {}, PokemonStatus {}, PokemonTeam {}, PlayerTag {});
+        PokemonInventory {}, PokemonCombatState {}, PokemonStatus {}, PokemonTeam {}, PlayerTag {},
+        LocomotionFor("bulbasaur"));
     mRegistry->ExecuteTasks();
     fr::Entity visual = fr::NullEntity;
     const SpeciesDef *playerSpecies = FindSpecies("bulbasaur");
