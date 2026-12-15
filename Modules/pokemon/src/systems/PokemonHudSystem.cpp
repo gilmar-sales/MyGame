@@ -440,17 +440,16 @@ PokemonHudSystem::PokemonHudSystem(const skr::Arc<fr::Registry> &registry,
 
 fra::TextureHandle PokemonHudSystem::speciesImage(const std::string &speciesId, const glm::vec4 &color)
 {
-    // Priority: a portrait file from the catalog, then a generated snapshot, then a colour chip.
+    if(auto rendered = mPortraitRenderer.Get(speciesId))
+    {
+        return *rendered;
+    }
     if(const SpeciesDef *species = FindSpecies(speciesId))
     {
         if(auto file = mPortraits.File(species->portrait))
         {
             return *file;
         }
-    }
-    if(auto rendered = mPortraitRenderer.Get(speciesId))
-    {
-        return *rendered;
     }
     return mPortraits.Solid(color);
 }
@@ -512,6 +511,7 @@ void PokemonHudSystem::drawHud(float deltaTime)
     if(!mPortraitsBound && mTextures && mAssets)
     {
         mPortraits.Bind(mTextures, mAssets->ResourcesRoot());
+        mPortraitRenderer.Bind(mTextures, mAssets->ResourcesRoot());
         mPortraitsBound = true;
     }
     ensureIcons();
@@ -527,18 +527,13 @@ void PokemonHudSystem::drawHud(float deltaTime)
         return;
     }
 
-    if(!mPortraitRendererBound && mTextures && mAssets && mScene && mScene->GetRenderer() &&
-       mScene->GetWindowServices())
-    {
-        // UiModelPreview records on the window's frame command pool: it needs the main-window
-        // scope, not this system's fresh Freyr scope (which would crash the editor).
-        mPortraitRenderer.Bind(mScene->GetWindowServices(), mTextures, mAssets,
-                               mScene->GetRenderer());
-        mPortraitRendererBound = true;
-    }
-
     TrainerView trainerView = ReadTrainer(*mRegistry, trainer);
-    trainerView.image       = mPortraits.File(trainerView.portrait).value_or(mPortraits.Solid(HudTheme::kGrey));
+    auto trainerImage = mPortraits.File(trainerView.portrait);
+    if(!trainerImage || trainerView.portrait == "Textures/UI/Trainers/red.png")
+    {
+        if(auto generated = mPortraitRenderer.Get("trainer:red")) trainerImage = generated;
+    }
+    trainerView.image = trainerImage.value_or(mPortraits.Solid(HudTheme::kGrey));
     FieldView         field       = ReadField(*mRegistry, PartyOps::FindActive(*mRegistry));
 
     std::array<SlotView, PokemonParty::kSlotCount> slots;

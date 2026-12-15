@@ -39,7 +39,7 @@ class PokemonHudSystem: public fr::System
     void drawHud(float deltaTime);
 
     [[nodiscard]] fra::TextureHandle iconForElement(std::int64_t element) const;
-    /// Portrait for a species: catalog file, then generated snapshot, then a colour chip.
+    /// Use the catalog file or a colour chip while the runtime portrait is pending.
     [[nodiscard]] fra::TextureHandle speciesImage(const std::string &speciesId, const glm::vec4 &color);
 
     skr::Arc<fg::Scene> mScene;
@@ -53,6 +53,5 @@ class PokemonHudSystem: public fr::System
     std::array<fra::TextureHandle, 15> mElementIcons {};
     HudTextureCache mPortraits;
     PortraitRenderer mPortraitRenderer;
-    bool mPortraitRendererBound = false;
     skr::Arc<skr::ServiceProvider> mServices;
 };

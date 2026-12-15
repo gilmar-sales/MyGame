@@ -14,6 +14,7 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <vector>
 
@@ -198,6 +199,41 @@ namespace
         }
     }
 
+    void DrawFlameJet(fra::BillboardDraw &bb, const MoveFxInstance &fx, std::uint32_t texture,
+                      const glm::vec3 &right, const glm::vec3 &up)
+    {
+        const float grow = Smooth(fx.age / 0.075f);
+        const float sustain = Smooth((fx.duration - fx.age) / 0.12f);
+        const float reach = fx.length * grow;
+        if(reach < 0.01f || sustain <= 0.0f)
+        {
+            return;
+        }
+
+        // The texture already flares from a point. Keep its root fixed while the
+        // flame fronts travel down the strip and swell toward the far end.
+        const float width = std::clamp(fx.length * 0.49f, 0.85f, 2.9f)
+                            * std::sqrt(grow * sustain);
+        constexpr int steps = 24;
+        std::array<fra::StripPoint, steps + 1> points;
+        for(int k = 0; k <= steps; ++k)
+        {
+            const float t = static_cast<float>(k) / steps;
+            const float wave = t * 12.0f - fx.age * 32.0f;
+            const float ripple = std::sin(wave) + 0.42f * std::sin(1.8f * wave + t);
+            auto &p = points[k];
+            p.pos = fx.origin + fx.dir * (reach * t);
+            p.pos.y += std::min(width, reach) * t * (0.12f * t + 0.044f * ripple);
+            p.width = width * (1.0f + 0.12f * ripple);
+            p.color = glm::vec4(1.0f, 1.0f, 1.0f, sustain);
+            p.u = t + 0.15f * t * (1.0f - t) * std::cos(wave);
+        }
+        fra::StripStyle style;
+        style.textureIndex = texture;
+        style.blend = fra::BillboardBlend::Alpha;
+        bb.Strip(points, style, right, up);
+    }
+
     void DrawVineWhip(fra::BillboardDraw &bb, const MoveFxInstance &fx,
                       const glm::vec3 &right, const glm::vec3 &up)
     {
@@ -254,9 +290,19 @@ namespace
 } // namespace
 
 MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
-                                       const skr::Arc<fg::Scene> &scene)
+                                       const skr::Arc<fg::Scene> &scene,
+                                       const skr::Arc<fra::TexturePool> &textures,
+                                       const skr::Arc<fg::AssetRegistry> &assets)
     : fr::System(registry), mScene(scene)
 {
+    if(textures && assets)
+    {
+        const auto path = assets->ResourcesRoot() / "Textures/VFX/flamethrower.png";
+        if(const auto handle = textures->CreateTextureFromFile(path.string()))
+        {
+            mFlameTexture = fra::TexturePool::BindlessIndex(*handle);
+        }
+    }
 }
 
 void MoveFxRenderSystem::PostUpdate(float deltaTime)
@@ -352,6 +398,11 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                          right, up);
                 break;
             case MoveFxKind::FlameBeam:
+                if(mFlameTexture != 0)
+                {
+                    DrawFlameJet(bb, inst, mFlameTexture, right, up);
+                    break;
+                }
                 DrawBeam(bb, inst.origin, inst.dir, inst.length, inst.hit, inst.age,
                          inst.duration, {1.0f, 0.95f, 0.6f, 1.0f}, {1.0f, 0.4f, 0.1f, 1.0f},
                          right, up);

@@ -131,7 +131,7 @@ namespace
         v.dir       = e.dir;
         v.length    = length;
         v.hit       = hit;
-        v.duration  = 0.3f; // sustain: 300 ms of jet after the resolution
+        v.duration  = v.kind == MoveFxKind::FlameBeam ? 0.5f : 0.3f;
         return v;
     }
 
