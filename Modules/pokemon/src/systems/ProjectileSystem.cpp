@@ -3,6 +3,7 @@
 #include "components/PokemonComponents.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "moves/MoveScript.hpp"
+#include "systems/MoveFxBus.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 
 #include <Frigga/ECS/Components/TransformComponent.hpp>
@@ -54,6 +55,12 @@ void ProjectileSystem::Update(float deltaTime)
             proj.life -= deltaTime;
             if(proj.life <= 0.0f)
             {
+                MoveFxEvent expire;
+                expire.phase  = MoveFxPhase::Expire;
+                expire.moveId = proj.moveId;
+                expire.author = static_cast<fr::Entity>(proj.owner);
+                expire.end    = transform.position;
+                MoveFxBus::Push(std::move(expire));
                 toDestroy.push_back(entity);
                 return;
             }

@@ -2,12 +2,13 @@
 
 #include <Frigga/Asset/AssetRegistry.hpp>
 
-#include <Freya/Asset/MeshPool.hpp>
 #include <Freya/Asset/TexturePool.hpp>
 #include <Freya/Core/Renderer.hpp>
 #include <Freya/Core/UiModelPreview.hpp>
 
 #include <Skirnir/Skirnir.hpp>
+
+#include <glm/vec3.hpp>
 
 #include <cstddef>
 #include <deque>
@@ -33,7 +34,7 @@ class PortraitRenderer
 
     void Bind(const skr::Arc<skr::ServiceProvider> &services,
               const skr::Arc<fra::TexturePool> &pool, const skr::Arc<fg::AssetRegistry> &assets,
-              const skr::Arc<fra::Renderer> &renderer, const skr::Arc<fra::MeshPool> &meshPool);
+              const skr::Arc<fra::Renderer> &renderer);
 
     /// Portrait for a species once its capture is done. The first call queues the capture.
     /// Returns nullopt while pending or when the species cannot be rendered.
@@ -57,8 +58,8 @@ class PortraitRenderer
     };
 
     void ensurePreview();
-    /// Points the preview camera at the model's head, sized from the mesh bounds.
-    void frameFace(const std::vector<std::uint32_t> &meshIds);
+    /// Points the preview camera at the model's head, sized from its bounds (model space).
+    void frameFace(bool hasBounds, const glm::vec3 &lo, const glm::vec3 &hi);
     void beginCapture(const std::string &speciesId);
     void finishCapture();
     void fail(const std::string &speciesId);
@@ -67,7 +68,6 @@ class PortraitRenderer
     skr::Arc<fra::TexturePool>     mPool;
     skr::Arc<fg::AssetRegistry>    mAssets;
     skr::Arc<fra::Renderer>        mRenderer;
-    skr::Arc<fra::MeshPool>        mMeshPool;
 
     std::unordered_map<std::string, Entry> mEntries;
     std::deque<std::string>                mQueue;

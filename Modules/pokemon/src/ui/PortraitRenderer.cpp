@@ -4,6 +4,8 @@
 
 #include <Frigga/Asset/FreyaHandles.hpp>
 
+#include <simdjson.h>
+
 #include <Freya/Core/LightService.hpp>
 #include <Freya/Scene/Scene.hpp>
 
@@ -11,8 +13,11 @@
 #include <glm/gtc/constants.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
-#include <limits>
+#include <filesystem>
+#include <fstream>
+#include <string>
 
 namespace
 {
@@ -33,6 +38,115 @@ namespace
     constexpr float kFramingMargin    = 1.25f;
     constexpr float kYawDeg           = 30.0f;
     constexpr float kPitchDeg         = -5.0f;
+
+    bool ReadVec3(simdjson::dom::array values, glm::vec3 &out)
+    {
+        std::array<float, 3> v {};
+        std::size_t          i = 0;
+        for(simdjson::dom::element value : values)
+        {
+            if(i >= v.size())
+            {
+                return false;
+            }
+            if(auto d = value.get_double(); !d.error())
+            {
+                v[i] = static_cast<float>(d.value_unsafe());
+            }
+            else if(auto n = value.get_int64(); !n.error())
+            {
+                v[i] = static_cast<float>(n.value_unsafe());
+            }
+            else
+            {
+                return false;
+            }
+            ++i;
+        }
+        if(i != v.size())
+        {
+            return false;
+        }
+        out = glm::vec3 {v[0], v[1], v[2]};
+        return true;
+    }
+
+    /// Union of the POSITION accessor min/max over every mesh of a binary glTF (GLB). glTF requires
+    /// those bounds on POSITION accessors, so no vertex decoding is needed. Node transforms are not
+    /// applied: the preview draws the meshes as stored, so the bounds are in the same space.
+    bool ReadGlbPositionBounds(const std::filesystem::path &file, glm::vec3 &lo, glm::vec3 &hi)
+    {
+        constexpr std::uint32_t kGlbMagic = 0x46546C67; // "glTF"
+        constexpr std::uint32_t kJsonChunk = 0x4E4F534A; // "JSON"
+
+        std::ifstream in(file, std::ios::binary);
+        if(!in)
+        {
+            return false;
+        }
+        // magic, version, length, chunk length, chunk type
+        std::array<std::uint32_t, 5> header {};
+        in.read(reinterpret_cast<char *>(header.data()), sizeof(header));
+        if(!in || header[0] != kGlbMagic || header[4] != kJsonChunk)
+        {
+            return false;
+        }
+        std::string json(header[3], '\0');
+        in.read(json.data(), static_cast<std::streamsize>(json.size()));
+        if(!in)
+        {
+            return false;
+        }
+
+        simdjson::dom::parser parser;
+        simdjson::dom::element doc;
+        if(parser.parse(json).get(doc))
+        {
+            return false;
+        }
+        simdjson::dom::array accessors;
+        simdjson::dom::array meshes;
+        if(doc["accessors"].get(accessors) || doc["meshes"].get(meshes))
+        {
+            return false;
+        }
+
+        bool found = false;
+        for(simdjson::dom::element mesh : meshes)
+        {
+            simdjson::dom::array primitives;
+            if(mesh["primitives"].get(primitives))
+            {
+                continue;
+            }
+            for(simdjson::dom::element primitive : primitives)
+            {
+                std::uint64_t position = 0;
+                if(primitive["attributes"]["POSITION"].get(position))
+                {
+                    continue;
+                }
+                simdjson::dom::element accessor;
+                if(accessors.at(position).get(accessor))
+                {
+                    continue;
+                }
+                simdjson::dom::array minValues;
+                simdjson::dom::array maxValues;
+                glm::vec3             mn {};
+                glm::vec3             mx {};
+                if(accessor["min"].get(minValues) || accessor["max"].get(maxValues) ||
+                   !ReadVec3(minValues, mn) || !ReadVec3(maxValues, mx))
+                {
+                    continue;
+                }
+                lo    = found ? glm::min(lo, mn) : mn;
+                hi    = found ? glm::max(hi, mx) : mx;
+                found = true;
+            }
+        }
+        return found;
+    }
 } // namespace
 
 PortraitRenderer::~PortraitRenderer()
@@ -47,14 +161,12 @@ PortraitRenderer::~PortraitRenderer()
 void PortraitRenderer::Bind(const skr::Arc<skr::ServiceProvider> &services,
                             const skr::Arc<fra::TexturePool> &pool,
                             const skr::Arc<fg::AssetRegistry> &assets,
-                            const skr::Arc<fra::Renderer> &renderer,
-                            const skr::Arc<fra::MeshPool> &meshPool)
+                            const skr::Arc<fra::Renderer> &renderer)
 {
     mServices = services;
     mPool     = pool;
     mAssets   = assets;
     mRenderer = renderer;
-    mMeshPool = meshPool;
 }
 
 std::optional<fra::TextureHandle> PortraitRenderer::Get(const std::string &speciesId)
@@ -92,32 +204,15 @@ void PortraitRenderer::ensurePreview()
     mPreview->SetActive(false);
 }
 
-void PortraitRenderer::frameFace(const std::vector<std::uint32_t> &meshIds)
+void PortraitRenderer::frameFace(bool hasBounds, const glm::vec3 &lo, const glm::vec3 &hi)
 {
-    constexpr float kLimit = std::numeric_limits<float>::max();
-    glm::vec3       lo {kLimit};
-    glm::vec3       hi {-kLimit};
-    bool            any = false;
-    for(const std::uint32_t meshId : meshIds)
-    {
-        const auto mesh = fg::AsMeshHandle(meshId);
-        if(!mMeshPool || !mMeshPool->Contains(mesh))
-        {
-            continue;
-        }
-        const auto &bounds = mMeshPool->GetMesh(mesh);
-        lo                 = glm::min(lo, bounds.aabbMin);
-        hi                 = glm::max(hi, bounds.aabbMax);
-        any                = true;
-    }
-
     auto orbit       = mPreview->Orbit();
     orbit.enabled    = false;
     orbit.autoRotate = false;
     orbit.yawDeg     = kYawDeg;
     orbit.pitchDeg   = kPitchDeg;
 
-    if(!any)
+    if(!hasBounds)
     {
         // No bounds available: keep a generic head-height framing for a unit-sized model.
         orbit.target   = glm::vec3(0.0f, 0.75f, 0.0f);
@@ -174,11 +269,8 @@ void PortraitRenderer::beginCapture(const std::string &speciesId)
     // One species on the stage at a time: replace whatever the last capture left behind.
     auto &scene = mPreview->PreviewScene();
     scene.Clear();
-    std::vector<std::uint32_t> meshIds;
-    meshIds.reserve(model->submeshes.size());
     for(const auto &part : model->submeshes)
     {
-        meshIds.push_back(part.meshId);
         if(part.materialId == 0)
         {
             continue;
@@ -188,7 +280,12 @@ void PortraitRenderer::beginCapture(const std::string &speciesId)
         instance.material = fg::AsMaterialHandle(part.materialId);
         scene.Add(instance);
     }
-    frameFace(meshIds);
+    glm::vec3 lo {0.0f};
+    glm::vec3 hi {0.0f};
+    const bool hasBounds =
+        ReadGlbPositionBounds(std::filesystem::path(mAssets->ResourcesRoot()) / species->model,
+                              lo, hi);
+    frameFace(hasBounds, lo, hi);
 
     mActiveId = speciesId;
     mFrames   = 0;

@@ -26,7 +26,6 @@ class PokemonHudSystem: public fr::System
     /// Scoped Freya types (Renderer / Window / FreyaOptions) must come from Scene.
     PokemonHudSystem(const skr::Arc<fr::Registry> &registry, const skr::Arc<fg::Scene> &scene,
                      const skr::Arc<fra::TexturePool> &textures,
-                     const skr::Arc<fra::MeshPool> &meshes,
                      const skr::Arc<fg::AssetRegistry> &assets,
                      const skr::Arc<fg::SceneSimulationState> &simulation,
                      const skr::Arc<fg::Input> &input,
@@ -45,7 +44,6 @@ class PokemonHudSystem: public fr::System
 
     skr::Arc<fg::Scene> mScene;
     skr::Arc<fra::TexturePool> mTextures;
-    skr::Arc<fra::MeshPool> mMeshes;
     skr::Arc<fg::AssetRegistry> mAssets;
     skr::Arc<fg::SceneSimulationState> mSimulation;
     skr::Arc<fg::Input> mInput;

@@ -9,6 +9,9 @@ frigga_add_module(pokemon
   src/systems/StatusEffectSystem.cpp
   src/systems/LeechSeedFxSystem.cpp
   src/systems/LeechSeedRenderSystem.cpp
+  src/systems/MoveFxSystem.cpp
+  src/systems/MoveFxRenderSystem.cpp
+  src/systems/StatusFxSystem.cpp
   src/systems/WildSpawnSystem.cpp
   src/systems/WildAISystem.cpp
   src/systems/ReleasePokemonSystem.cpp

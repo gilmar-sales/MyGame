@@ -3,6 +3,7 @@
 #include "components/PokemonComponents.hpp"
 #include "components/StatusEffectComponents.hpp"
 #include "data/ElementType.hpp"
+#include "systems/MoveFxBus.hpp"
 #include "systems/StatusEffectUtil.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/StatFormulas.hpp"
@@ -275,6 +276,54 @@ namespace PokemonCombat
         SetLocomotionLocked(registry, root, true);
     }
 
+    /// Combat FX queue feeders (see MoveFxBus). Positions come from the world at resolution.
+    inline void PushFxStart(fr::Registry &registry, fr::Entity caster, const MoveDef &move,
+                            const glm::vec3 &origin, const glm::vec3 &forward)
+    {
+        MoveFxEvent event;
+        event.phase  = MoveFxPhase::Start;
+        event.moveId = std::string(move.id);
+        event.author = caster;
+        event.origin = origin;
+        event.dir    = forward;
+        event.end    = origin + forward * move.range;
+        MoveFxBus::Push(std::move(event));
+    }
+
+    inline void PushFxMiss(const MoveDef &move, fr::Entity caster, const glm::vec3 &origin,
+                           const glm::vec3 &forward)
+    {
+        MoveFxEvent event;
+        event.phase  = MoveFxPhase::Miss;
+        event.moveId = std::string(move.id);
+        event.author = caster;
+        event.origin = origin;
+        event.dir    = forward;
+        event.end    = origin + forward * move.range;
+        event.normal = -forward;
+        MoveFxBus::Push(std::move(event));
+    }
+
+    inline void PushFxContact(fr::Registry &registry, fr::Entity attacker, fr::Entity defender,
+                              const MoveDef &move)
+    {
+        const glm::vec3 from = fg::TransformUtil::GetWorldPose(registry, attacker).position;
+        const glm::vec3 to   = fg::TransformUtil::GetWorldPose(registry, defender).position;
+        glm::vec3       dir {to.x - from.x, 0.0f, to.z - from.z};
+        dir = glm::dot(dir, dir) > 1e-6f ? glm::normalize(dir) : glm::vec3 {0.0f, 0.0f, 1.0f};
+
+        MoveFxEvent event;
+        event.phase  = MoveFxPhase::Contact;
+        event.moveId = std::string(move.id);
+        event.author = attacker;
+        event.target = defender;
+        event.origin = from + glm::vec3 {0.0f, 0.6f, 0.0f};
+        event.dir    = dir;
+        event.end    = to + glm::vec3 {0.0f, 0.6f, 0.0f};
+        event.normal = dir;
+        MoveFxBus::Push(std::move(event));
+    }
+
     inline void ApplyLeechSeedLink(fr::Registry &registry, fr::Entity attacker, fr::Entity defender,
                                    const MoveDef &move)
     {
@@ -283,6 +332,7 @@ namespace PokemonCombat
         {
             return;
         }
+        PushFxContact(registry, attacker, defender, move);
 
         registry.TryGetComponents<PokemonStatus>(defender, [&](PokemonStatus &defStatus) {
             defStatus.leechSeeded     = true;
@@ -455,6 +505,7 @@ namespace PokemonCombat
         combat.originX       = pose.position.x;
         combat.originY       = pose.position.y;
         combat.originZ       = pose.position.z;
+        PushFxStart(registry, entity, *def, pose.position + glm::vec3 {0.0f, 0.6f, 0.0f}, forward);
         vitals.stamina -= def->stamina;
         // Keep CharacterMovement from stomping fight clips / fighting move motion.
         SetLocomotionLocked(registry, entity, true);
@@ -629,6 +680,7 @@ namespace PokemonCombat
                         const int dmg = CalcDamage(scaledPower, offense, defense, stab, typeMult,
                                                    RandomFactor());
                         defVitals.hp  = std::max(0.0f, defVitals.hp - static_cast<float>(dmg));
+                        PushFxContact(registry, attacker, defender, move);
                         if(defVitals.hp <= 0.0f)
                         {
                             defVitals.knockedOut = true;
@@ -730,17 +782,26 @@ namespace PokemonCombat
             filter.ignoreEntity = static_cast<std::uint64_t>(attacker);
             const auto hit =
                 physics->SphereCast(origin, forward, move.radius, move.range, filter);
-            if(hit.hit && hit.entityId != 0)
+            if(hit.hit)
             {
-                const auto hitEntity = static_cast<fr::Entity>(hit.entityId);
-                if(registry.HasComponent<PokemonVitals>(hitEntity) &&
+                const auto hitEntity =
+                    hit.entityId != 0 ? static_cast<fr::Entity>(hit.entityId) : fr::NullEntity;
+                if(hitEntity != fr::NullEntity && registry.HasComponent<PokemonVitals>(hitEntity) &&
                    IsHostile(registry, attacker, hitEntity))
                 {
                     target = hitEntity;
                 }
+                else if(move.stopsAtObstacle)
+                {
+                    // A beam ends at the first body it meets: terrain or a bystander blocks
+                    // it, and a foe behind that body is not reachable.
+                    return fr::NullEntity;
+                }
             }
         }
-        if(target == fr::NullEntity)
+        // With physics, beams trust the cast alone; the geometric search covers only the
+        // case where no physics world exists.
+        if(target == fr::NullEntity && !(physics && move.stopsAtObstacle))
         {
             target = FindClosestTarget(registry, candidates, attacker, origin, forward, move.range,
                                        move.radius);
@@ -761,6 +822,10 @@ namespace PokemonCombat
         if(target != fr::NullEntity)
         {
             ApplyDamage(registry, physics, animation, attacker, target, move);
+        }
+        else
+        {
+            PushFxMiss(move, attacker, origin, forward);
         }
     }
 } // namespace PokemonCombat

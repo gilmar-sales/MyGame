@@ -41,9 +41,12 @@
         "MoveInputSystem",
         "MoveCombatSystem",
         "ProjectileSystem",
+        "MoveFxSystem",
+        "StatusFxSystem",
         "ItemUseSystem",
         "PokemonHudSystem",
-        "LeechSeedRenderSystem"
+        "LeechSeedRenderSystem",
+        "MoveFxRenderSystem"
       ]
     },
     {

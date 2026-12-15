@@ -2,6 +2,7 @@
 
 #include "components/PokemonComponents.hpp"
 #include "components/StatusEffectComponents.hpp"
+#include "systems/MoveFxBus.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 
 #include <algorithm>
@@ -38,7 +39,7 @@ void StatusEffectSystem::Update(float deltaTime)
 
     // Generic effects (Burn, Poison, Stun). Only field Pokémon are ticked: stored party members
     // have no entity, so their timers freeze while they wait.
-    mRegistry->CreateMutation()->Each([&](fr::Entity, PokemonVitals &vitals, PokemonEffects &effects) {
+    mRegistry->CreateMutation()->Each([&](fr::Entity entity, PokemonVitals &vitals, PokemonEffects &effects) {
         if(vitals.knockedOut)
         {
             effects.active.clear();
@@ -61,6 +62,12 @@ void StatusEffectSystem::Update(float deltaTime)
                 effect.tick -= effect.interval;
                 const float dmg = effect.intensity * static_cast<float>(effect.stacks);
                 vitals.hp       = std::max(0.0f, vitals.hp - dmg);
+                MoveFxEvent pulse;
+                pulse.phase  = MoveFxPhase::Pulse;
+                pulse.moveId = effect.kind == StatusEffectKind::Burn ? "burn" : "poison";
+                pulse.target = entity;
+                pulse.value  = dmg;
+                MoveFxBus::Push(std::move(pulse));
                 if(vitals.hp <= 0.0f)
                 {
                     vitals.knockedOut = true;
@@ -161,6 +168,12 @@ void StatusEffectSystem::Update(float deltaTime)
                 status.leechSeedTick -= 1.0f;
                 const float dmg = status.leechSeedDps;
                 vitals.hp       = std::max(0.0f, vitals.hp - dmg);
+                MoveFxEvent pulse;
+                pulse.phase  = MoveFxPhase::Pulse;
+                pulse.moveId = "leech_seed";
+                pulse.target = entity;
+                pulse.value  = dmg;
+                MoveFxBus::Push(std::move(pulse));
                 if(vitals.hp <= 0.0f)
                 {
                     vitals.knockedOut = true;
@@ -174,8 +187,18 @@ void StatusEffectSystem::Update(float deltaTime)
                         sourceId, [&](PokemonVitals &src) {
                             if(!src.knockedOut)
                             {
+                                const float before = src.hp;
                                 src.hp = std::min(src.maxHp,
                                                   src.hp + dmg * status.leechSeedHeal);
+                                if(src.hp > before)
+                                {
+                                    MoveFxEvent heal;
+                                    heal.phase  = MoveFxPhase::Heal;
+                                    heal.moveId = "leech_seed";
+                                    heal.target = sourceId;
+                                    heal.value  = src.hp - before;
+                                    MoveFxBus::Push(std::move(heal));
+                                }
                             }
                         });
                 }

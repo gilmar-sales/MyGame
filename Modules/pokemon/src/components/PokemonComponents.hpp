@@ -53,12 +53,14 @@ struct PokemonVitals
     bool  knockedOut         = false;
 };
 
+/// Empty slots are filled from the species defaults (see PokemonMovesets::FillEmpty).
+/// Slots that already name a move are kept as authored.
 struct PokemonMoveset
 {
-    std::string move0 = "tackle";
-    std::string move1 = "headbutt";
-    std::string move2 = "razor_leaf";
-    std::string move3 = "leech_seed";
+    std::string move0;
+    std::string move1;
+    std::string move2;
+    std::string move3;
     float       cd0   = 0.0f;
     float       cd1   = 0.0f;
     float       cd2   = 0.0f;

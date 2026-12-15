@@ -4,3 +4,4 @@ build-release/
 CMakeUserPresets.json
 .idea/
 .openidea/
+__cmake_*

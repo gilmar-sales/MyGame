@@ -429,12 +429,11 @@ namespace
 PokemonHudSystem::PokemonHudSystem(const skr::Arc<fr::Registry> &registry,
                                    const skr::Arc<fg::Scene> &scene,
                                    const skr::Arc<fra::TexturePool> &textures,
-                                   const skr::Arc<fra::MeshPool> &meshes,
                                    const skr::Arc<fg::AssetRegistry> &assets,
                                    const skr::Arc<fg::SceneSimulationState> &simulation,
                                    const skr::Arc<fg::Input> &input,
                                    const skr::Arc<skr::ServiceProvider> &services)
-    : fr::System(registry), mScene(scene), mTextures(textures), mMeshes(meshes), mAssets(assets),
+    : fr::System(registry), mScene(scene), mTextures(textures), mAssets(assets),
       mSimulation(simulation), mInput(input), mServices(services)
 {
 }
@@ -528,13 +527,13 @@ void PokemonHudSystem::drawHud(float deltaTime)
         return;
     }
 
-    if(!mPortraitRendererBound && mTextures && mMeshes && mAssets && mScene &&
-       mScene->GetRenderer() && mScene->GetWindowServices())
+    if(!mPortraitRendererBound && mTextures && mAssets && mScene && mScene->GetRenderer() &&
+       mScene->GetWindowServices())
     {
         // UiModelPreview records on the window's frame command pool: it needs the main-window
         // scope, not this system's fresh Freyr scope (which would crash the editor).
         mPortraitRenderer.Bind(mScene->GetWindowServices(), mTextures, mAssets,
-                               mScene->GetRenderer(), mMeshes);
+                               mScene->GetRenderer());
         mPortraitRendererBound = true;
     }
 

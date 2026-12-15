@@ -169,6 +169,47 @@ namespace
         return true;
     }
 
+    // "moves" is an optional array of up to four catalog ids for attack slots 1-4. Empty
+    // strings keep a slot unassigned; any other id must exist in the move catalog.
+    bool ReadMoves(const simdjson::dom::element &entry, std::array<std::string, 4> &moves,
+                   std::string &error)
+    {
+        simdjson::dom::element node;
+        const simdjson::error_code absent = entry.at_key("moves").get(node);
+        if(absent == simdjson::NO_SUCH_FIELD)
+        {
+            return true;
+        }
+        simdjson::dom::array list;
+        if(absent || node.get_array().get(list))
+        {
+            error = "'moves' must be an array";
+            return false;
+        }
+        std::size_t slot = 0;
+        for(const simdjson::dom::element item : list)
+        {
+            if(slot >= moves.size())
+            {
+                error = "'moves' takes at most 4 entries";
+                return false;
+            }
+            std::string_view id;
+            if(item.get_string().get(id))
+            {
+                error = "'moves' entries must be strings";
+                return false;
+            }
+            if(!id.empty() && FindMove(id) == nullptr)
+            {
+                error = "unknown move '" + std::string(id) + "' in 'moves'";
+                return false;
+            }
+            moves[slot++] = std::string(id);
+        }
+        return true;
+    }
+
     bool ParseSpeciesEntry(const simdjson::dom::element &entry, SpeciesDef &def, std::string &error)
     {
         if(!ReadString(entry, "id", def.id, error))
@@ -194,13 +235,14 @@ namespace
                ReadString(entry, "prefab", def.prefab, error) &&
                ReadString(entry, "portrait", def.portrait, error) &&
                ReadString(entry, "model", def.model, error) &&
+               ReadMoves(entry, def.moves, error) &&
                ReadClips(entry, def.clips, error);
     }
 } // namespace
 
 namespace
 {
-    constexpr std::array<MoveDef, 7> kMoves {{
+    constexpr std::array<MoveDef, 12> kMoves {{
         MoveDef {.id          = "tackle",
                  .name        = "Tackle",
                  .description = "Lunge forward and ram the foe. Quick melee blow with a short recoil.",
@@ -272,6 +314,7 @@ namespace
                  .projectileRadius = 0.28f,
                  .projectileSpread = 0.0f,
                  .projectileScale  = 0.28f,
+                 .projectileStyle  = ProjectileStyle::Seed,
                  },
         MoveDef {.id          = "solar_beam",
                  .name        = "Solar Beam",
@@ -302,6 +345,7 @@ namespace
                  .projectileLife   = 1.0f,
                  .projectileRadius = 0.2f,
                  .projectileScale  = 0.16f,
+                 .projectileStyle  = ProjectileStyle::Ember,
                  .inflict          = StatusEffectKind::Burn,
                  .inflictDuration  = 4.0f,
                  .inflictIntensity = 2.0f,
@@ -324,6 +368,76 @@ namespace
                  .inflictDuration  = 6.0f,
                  .inflictIntensity = 1.5f,
                  .inflictInterval  = 1.0f,
+                 },
+        MoveDef {.id          = "scratch",
+                 .name        = "Scratch",
+                 .description = "Rake the foe with sharp claws. Quick close-range blow.",
+                 .element     = ElementType::Normal,
+                 .category    = MoveCategory::Physical,
+                 .delivery    = MoveDelivery::Melee,
+                 .power       = 18.0f,
+                 .stamina     = 8.0f,
+                 .cooldown    = 0.7f,
+                 .range       = 1.6f,
+                 .radius      = 0.6f,
+                 },
+        MoveDef {.id          = "vine_whip",
+                 .name        = "Vine Whip",
+                 .description = "Lash the foe with a vine. Medium reach, lands at full extension.",
+                 .element     = ElementType::Grass,
+                 .category    = MoveCategory::Physical,
+                 .delivery    = MoveDelivery::Melee,
+                 .power       = 20.0f,
+                 .stamina     = 12.0f,
+                 .cooldown    = 1.0f,
+                 .range       = 3.2f,
+                 .radius      = 0.45f,
+                 .chargeSec   = 0.2f, // the hit resolves at full extension
+                 },
+        MoveDef {.id          = "bubble",
+                 .name        = "Bubble",
+                 .description = "Fire a fan of bubbles that burst on contact.",
+                 .element     = ElementType::Water,
+                 .category    = MoveCategory::Special,
+                 .delivery    = MoveDelivery::Projectile,
+                 .power       = 30.0f,
+                 .stamina     = 16.0f,
+                 .cooldown    = 1.0f,
+                 .range       = 8.0f,
+                 .radius      = 0.3f,
+                 .projectileCount  = 5,
+                 .projectileSpeed  = 10.0f,
+                 .projectileLife   = 0.9f,
+                 .projectileRadius = 0.18f,
+                 .projectileSpread = 0.1745f, // ±10 degrees
+                 .projectileScale  = 0.14f,
+                 .projectileStyle  = ProjectileStyle::Bubble,
+                 },
+        MoveDef {.id          = "water_gun",
+                 .name        = "Water Gun",
+                 .description = "Blast a jet of water in a straight line. Stops at the first obstacle.",
+                 .element     = ElementType::Water,
+                 .category    = MoveCategory::Special,
+                 .delivery    = MoveDelivery::Beam,
+                 .power       = 40.0f,
+                 .stamina     = 22.0f,
+                 .cooldown    = 1.3f,
+                 .range       = 9.0f,
+                 .radius      = 0.4f,
+                 .stopsAtObstacle = true,
+                 },
+        MoveDef {.id          = "flamethrower",
+                 .name        = "Flamethrower",
+                 .description = "Scorch the foe with a stream of fire. Stops at the first obstacle.",
+                 .element     = ElementType::Fire,
+                 .category    = MoveCategory::Special,
+                 .delivery    = MoveDelivery::Beam,
+                 .power       = 45.0f,
+                 .stamina     = 24.0f,
+                 .cooldown    = 1.4f,
+                 .range       = 6.0f,
+                 .radius      = 0.5f,
+                 .stopsAtObstacle = true,
                  },
     }};
 

@@ -3,6 +3,9 @@
 #include "systems/StatusEffectSystem.hpp"
 #include "systems/LeechSeedFxSystem.hpp"
 #include "systems/LeechSeedRenderSystem.hpp"
+#include "systems/MoveFxSystem.hpp"
+#include "systems/MoveFxRenderSystem.hpp"
+#include "systems/StatusFxSystem.hpp"
 #include "systems/WildSpawnSystem.hpp"
 #include "systems/WildAISystem.hpp"
 #include "systems/MoveInputSystem.hpp"
@@ -109,7 +112,13 @@ namespace
         ui.InputText("Move 2", c.move1);
         ui.InputText("Move 3", c.move2);
         ui.InputText("Move 4", c.move3);
-        ui.TextDisabled("Catalog: tackle, headbutt, razor_leaf, leech_seed, solar_beam");
+        std::string catalog = "Catalog:";
+        for(std::size_t i = 0; MoveAt(i) != nullptr; ++i)
+        {
+            catalog += (i == 0 ? " " : ", ");
+            catalog += std::string(MoveAt(i)->id);
+        }
+        ui.TextDisabled(catalog.c_str());
         if(ui.playing)
         {
             char buf[96];
@@ -249,6 +258,8 @@ FRI_MODULE(module)
           .Component<PokemonProjectile>("PokemonProjectile", "Pokemon Projectile")
           .Component<LeechSeedAnchor>("LeechSeedAnchor", "Leech Seed Anchor")
           .Component<LeechDrainOrb>("Leech Drain Orb", "Leech Drain Orb")
+          .Component<MoveFxInstance>("MoveFxInstance", "Move FX Instance")
+          .Component<StatusFxInstance>("StatusFxInstance", "Status FX Instance")
           .Component<PokemonTeam>("PokemonTeam", "Pokemon Team", DrawTeam)
           .Component<PlayerTag>("PlayerTag", "Player Tag", DrawPlayerTag)
           .Component<WildPokemonAI>("WildPokemonAI", "Wild Pokemon AI")
@@ -265,7 +276,10 @@ FRI_MODULE(module)
           .System<MoveInputSystem>()
           .System<MoveCombatSystem>()
           .System<ProjectileSystem>()
+          .System<MoveFxSystem>()
+          .System<StatusFxSystem>()
           .System<ItemUseSystem>()
           .System<PokemonHudSystem>("Render")
-          .System<LeechSeedRenderSystem>("Render");
+          .System<LeechSeedRenderSystem>("Render")
+          .System<MoveFxRenderSystem>("Render");
 }

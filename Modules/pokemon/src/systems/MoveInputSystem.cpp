@@ -2,6 +2,7 @@
 
 #include "components/PokemonComponents.hpp"
 #include "systems/PokemonCombatUtil.hpp"
+#include "systems/PokemonMovesetUtil.hpp"
 
 #include <Frigga/ECS/Components/NameComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
@@ -16,6 +17,12 @@ MoveInputSystem::MoveInputSystem(const skr::Arc<fr::Registry> &registry,
 
 void MoveInputSystem::Update(float deltaTime)
 {
+    // Scene-placed Pokémon may carry empty slots; they take the species defaults.
+    mRegistry->CreateMutation()->Each([&](fr::Entity, PokemonIdentity &identity,
+                                          PokemonMoveset &moves) {
+        PokemonMovesets::FillEmpty(moves, identity.speciesId);
+    });
+
     if(!mInput)
     {
         return;

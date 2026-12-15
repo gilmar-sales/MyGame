@@ -3,12 +3,23 @@
 #include "data/ElementType.hpp"
 #include "data/StatusEffectKind.hpp"
 
+#include <array>
 #include <cstddef>
 #include <cstdint>
 #include <filesystem>
 #include <string>
 #include <string_view>
 #include <vector>
+
+/// Visual / flight profile of a projectile move. Drives mesh, material, spin and spread in
+/// PokemonProjectileUtil::SpawnForMove. Leaf and Seed keep their original look.
+enum class ProjectileStyle : std::uint8_t
+{
+    Leaf,
+    Seed,
+    Bubble,
+    Ember,
+};
 
 struct MoveDef
 {
@@ -46,6 +57,10 @@ struct MoveDef
     float            projectileRadius = 0.15f;
     float            projectileSpread = 0.0f; // radians cone half-angle
     float            projectileScale  = 0.12f;
+    ProjectileStyle  projectileStyle  = ProjectileStyle::Leaf;
+    /// Beam delivery: the first obstacle ends the beam. Only the hit physics body can be
+    /// struck; no geometric search runs when physics is present (water gun, flamethrower).
+    bool             stopsAtObstacle  = false;
     /// Status applied to the target on a damaging hit. Count = the move inflicts nothing.
     StatusEffectKind inflict          = StatusEffectKind::Count;
     float            inflictDuration  = 0.0f;
@@ -119,6 +134,8 @@ struct SpeciesDef
     /// Resources-relative GLB rendered into a portrait snapshot when no portrait file exists.
     std::string      model;
     SpeciesClips     clips;
+    /// Default attack slots 1–4 as catalog ids. Empty entries are allowed.
+    std::array<std::string, 4> moves;
 };
 
 [[nodiscard]] const MoveDef *FindMove(std::string_view id);

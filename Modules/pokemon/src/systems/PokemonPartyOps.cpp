@@ -6,6 +6,7 @@
 #include "data/PokemonCatalog.hpp"
 #include "data/StatFormulas.hpp"
 #include "systems/PokemonCombatUtil.hpp"
+#include "systems/PokemonMovesetUtil.hpp"
 #include "systems/PokemonStatCalc.hpp"
 #include "systems/WildPhysicsUtil.hpp"
 
@@ -106,10 +107,14 @@ namespace
             return false;
         }
 
+        // Party data saved before a species gained default moves may have empty slots.
+        PokemonMoveset moveset = member.moveset;
+        PokemonMovesets::FillEmpty(moveset, member.identity.speciesId);
+
         const fr::Entity pokemon = svc.registry.CreateEntity(
             fg::NameComponent {.name = std::string(name)},
             fg::TransformComponent {.position = pos, .rotation = rot}, member.identity, member.ivs,
-            member.stats, member.types, member.vitals, member.moveset, PokemonCombatState {},
+            member.stats, member.types, member.vitals, moveset, PokemonCombatState {},
             PokemonStatus {}, member.effects, PokemonTeam {.team = PokemonTeamId::kPlayer},
             PlayerTag {}, LocomotionFor(member.identity.speciesId));
         svc.registry.ExecuteTasks();
@@ -322,13 +327,12 @@ namespace PartyOps
         {
             std::string_view species;
             std::int64_t     level;
-            std::string_view moves[4];
         };
-        // Moves are catalog ids. Empty entries are valid and simply cannot be used.
+        // Moves come from each species' "moves" list in pokemon.json.
         static const Starter kStarters[] = {
-            {"bulbasaur", 10, {"tackle", "headbutt", "razor_leaf", "leech_seed"}},
-            {"charmander", 12, {"tackle", "ember", "headbutt", "tackle"}},
-            {"squirtle", 8, {"tackle", "headbutt", "poison_sting", "tackle"}},
+            {"bulbasaur", 10},
+            {"charmander", 12},
+            {"squirtle", 8},
         };
 
         for(std::size_t i = 0; i < std::size(kStarters) && i < PokemonParty::kSlotCount; ++i)
@@ -338,10 +342,7 @@ namespace PartyOps
             member                 = PartyMember {};
             member.identity.speciesId = std::string(starter.species);
             member.identity.level     = starter.level;
-            member.moveset.move0      = std::string(starter.moves[0]);
-            member.moveset.move1      = std::string(starter.moves[1]);
-            member.moveset.move2      = std::string(starter.moves[2]);
-            member.moveset.move3      = std::string(starter.moves[3]);
+            member.moveset            = PokemonMovesets::ForSpecies(starter.species);
 
             const SpeciesDef *species =
                 PokemonStatCalc::Recalculate(member.identity, member.ivs, member.stats, member.types);

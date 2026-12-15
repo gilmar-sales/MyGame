@@ -16,6 +16,7 @@
       "prefab": "Prefabs/Gen1/001_Bulbasaur.prefab",
       "portrait": "Textures/UI/Pokemon/001.png",
       "model": "Models/Gen1/001_Bulbasaur.glb",
+      "moves": ["tackle", "vine_whip", "razor_leaf", "leech_seed"],
       "clips": {}
     },
     {
@@ -34,6 +35,7 @@
       "prefab": "Prefabs/Gen1/004_Charmander.prefab",
       "portrait": "Textures/UI/Pokemon/004.png",
       "model": "Models/Gen1/004_Charmander.glb",
+      "moves": ["scratch", "ember", "headbutt", "flamethrower"],
       "clips": {}
     },
     {
@@ -52,6 +54,7 @@
       "prefab": "Prefabs/Gen1/007_Squirtle.prefab",
       "portrait": "Textures/UI/Pokemon/007.png",
       "model": "Models/Gen1/007_Squirtle.glb",
+      "moves": ["tackle", "bubble", "water_gun", "headbutt"],
       "clips": {}
     }
   ]

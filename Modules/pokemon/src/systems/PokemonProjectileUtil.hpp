@@ -13,7 +13,10 @@
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 
+#include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
+
 #include <Freya/Asset/Material.hpp>
+#include <Freya/Core/ParticleEmitter.hpp>
 
 #include <glm/glm.hpp>
 #include <glm/gtc/quaternion.hpp>
@@ -143,6 +146,79 @@ namespace PokemonProjectileUtil
         return true;
     }
 
+    [[nodiscard]] inline std::uint32_t BubbleMaterial(fg::PrimitiveMeshFactory &primitives)
+    {
+        static std::uint32_t id = 0;
+        if(id == 0)
+        {
+            fg::MaterialCreateInfo info {};
+            info.albedoFactor     = {0.55f, 0.85f, 1.0f, 1.0f};
+            info.emissiveFactor   = {0.12f, 0.25f, 0.35f};
+            info.roughnessFactor  = 0.2f;
+            info.metalnessFactor  = 0.0f;
+            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
+            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
+            id                    = primitives.CreateMaterial(info);
+        }
+        return id;
+    }
+
+    [[nodiscard]] inline std::uint32_t EmberMaterial(fg::PrimitiveMeshFactory &primitives)
+    {
+        static std::uint32_t id = 0;
+        if(id == 0)
+        {
+            fg::MaterialCreateInfo info {};
+            info.albedoFactor     = {1.0f, 0.6f, 0.15f, 1.0f};
+            info.emissiveFactor   = {1.0f, 0.45f, 0.1f};
+            info.roughnessFactor  = 0.6f;
+            info.metalnessFactor  = 0.0f;
+            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
+            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
+            id                    = primitives.CreateMaterial(info);
+        }
+        return id;
+    }
+
+    /// Short trail that follows a flying projectile. Leaves leave an 80 ms green streak; embers
+    /// shed fading sparks. Bubbles and seeds have no trail.
+    [[nodiscard]] inline fg::ParticleEmitterComponent MakeTrail(ProjectileStyle style,
+                                                               const glm::vec3 &dir)
+    {
+        fg::ParticleEmitterComponent component {};
+        if(style != ProjectileStyle::Leaf && style != ProjectileStyle::Ember)
+        {
+            return component;
+        }
+        fra::ParticleEmitter emitter {};
+        emitter.velocity       = -dir * 0.6f;
+        emitter.velocityJitter = glm::vec3 {0.12f};
+        emitter.blend          = fra::BillboardBlend::Additive;
+        emitter.maxParticles   = 32;
+        if(style == ProjectileStyle::Leaf)
+        {
+            emitter.spawnRate = 40.0f;
+            emitter.lifetime  = 0.08f;
+            emitter.size0     = 0.07f;
+            emitter.size1     = 0.01f;
+            emitter.color0    = {0.5f, 1.0f, 0.4f, 0.9f};
+            emitter.color1    = {0.1f, 0.5f, 0.1f, 0.0f};
+        }
+        else
+        {
+            emitter.spawnRate = 50.0f;
+            emitter.lifetime  = 0.25f;
+            emitter.size0     = 0.1f;
+            emitter.size1     = 0.02f;
+            emitter.color0    = {1.0f, 0.9f, 0.3f, 1.0f};
+            emitter.color1    = {1.0f, 0.35f, 0.05f, 0.0f};
+            emitter.gravity   = {0.0f, 0.6f, 0.0f};
+        }
+        component.playing = true;
+        component.runtime = emitter;
+        return component;
+    }
+
     inline void SpawnForMove(fr::Registry &registry, fg::PrimitiveMeshFactory &primitives,
                              fg::AssetRegistry *assets, fr::Entity owner, const MoveDef &move,
                              const glm::vec3 &origin, const glm::vec3 &forwardFlat)
@@ -154,18 +230,28 @@ namespace PokemonProjectileUtil
         const std::uint32_t fallbackLeafMat = LeafMaterial(primitives);
         const std::uint32_t seedMat         = SeedMaterial(primitives);
 
-        std::uint32_t leafMesh = 0;
-        std::uint32_t leafMat  = 0;
-        const bool useLeafPrefab =
-            !leech && TryResolveRazorLeaf(assets, leafMesh, leafMat);
-        if(!useLeafPrefab)
+        // Body mesh and material by style. Bubble and Ember are primitive spheres for now.
+        const ProjectileStyle style   = move.projectileStyle;
+        const bool            leafStyle = style == ProjectileStyle::Leaf;
+        std::uint32_t leafMesh = fallbackMesh;
+        std::uint32_t leafMat  = fallbackLeafMat;
+        if(style == ProjectileStyle::Bubble)
         {
-            leafMesh = fallbackMesh;
-            leafMat  = fallbackLeafMat;
+            leafMat = BubbleMaterial(primitives);
         }
-        else if(leafMat == 0)
+        else if(style == ProjectileStyle::Ember)
         {
-            leafMat = fallbackLeafMat;
+            leafMat = EmberMaterial(primitives);
+        }
+        else if(leafStyle)
+        {
+            std::uint32_t prefabMesh = 0;
+            std::uint32_t prefabMat  = 0;
+            if(TryResolveRazorLeaf(assets, prefabMesh, prefabMat))
+            {
+                leafMesh = prefabMesh;
+                leafMat  = prefabMat != 0 ? prefabMat : fallbackLeafMat;
+            }
         }
 
         // Leech Seed flies as the authored Models/seed.glb; sphere fallback.
@@ -205,7 +291,7 @@ namespace PokemonProjectileUtil
         {
             glm::vec3 dir = SpreadDir(forwardFlat, move.projectileSpread);
             // Slight vertical bias so the volley reads as a leaf burst.
-            if(!leech)
+            if(leafStyle)
             {
                 thread_local std::mt19937 rng {std::random_device {}()};
                 std::uniform_real_distribution<float> lift(-0.12f, 0.18f);
@@ -230,7 +316,7 @@ namespace PokemonProjectileUtil
             float     spinSpeed = 0.0f;
             float     spinAngle = 0.0f;
             glm::quat rot       = baseRot;
-            if(!leech)
+            if(leafStyle)
             {
                 thread_local std::mt19937 rng {std::random_device {}()};
                 std::uniform_real_distribution<float> axisDist(-1.0f, 1.0f);
@@ -251,12 +337,16 @@ namespace PokemonProjectileUtil
             const std::uint32_t matId  = leech ? seedMatFinal : leafMat;
 
             registry.CreateEntity(
-                fg::NameComponent {.name = leech ? "LeechSeed" : "RazorLeaf"},
+                fg::NameComponent {.name = leech                        ? "LeechSeed"
+                                           : style == ProjectileStyle::Bubble ? "Bubble"
+                                           : style == ProjectileStyle::Ember  ? "Ember"
+                                                                              : "RazorLeaf"},
                 fg::TransformComponent {.position = pos,
                                         .scale    = {scale, scale, scale},
                                         .rotation = rot},
                 fg::MeshComponent {.meshId = meshId, .castShadows = !leech},
                 fg::MaterialComponent {.materialId = matId},
+                MakeTrail(style, dir),
                 PokemonProjectile {.owner       = static_cast<std::int64_t>(owner),
                                    .moveId      = std::string(move.id),
                                    .velX        = vel.x,

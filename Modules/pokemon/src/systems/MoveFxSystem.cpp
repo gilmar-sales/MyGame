@@ -1,0 +1,524 @@
+#include "systems/MoveFxSystem.hpp"
+
+#include "components/MoveFxComponents.hpp"
+#include "components/PokemonComponents.hpp"
+#include "data/PokemonCatalog.hpp"
+#include "systems/MoveFxBus.hpp"
+
+#include <Frigga/ECS/Components/NameComponent.hpp>
+#include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
+#include <Frigga/ECS/Components/TransformComponent.hpp>
+#include <Frigga/ECS/TransformUtil.hpp>
+
+#include <Freya/Core/ParticleEmitter.hpp>
+
+#include <glm/glm.hpp>
+
+#include <algorithm>
+#include <random>
+#include <vector>
+
+namespace
+{
+    // Plain particle burst: @p emitter runs until `emitUntil` and the entity lives `duration`.
+    struct Visual
+    {
+        MoveFxKind    kind      = MoveFxKind::ScratchSlash;
+        glm::vec3     origin {0.0f};
+        glm::vec3     dir {0.0f, 0.0f, 1.0f};
+        glm::vec3     end {0.0f};
+        glm::vec3     normal {0.0f, 1.0f, 0.0f};
+        float         duration  = 0.3f;
+        float         emitUntil = 0.0f;
+        fr::Entity    owner     = fr::NullEntity;
+        bool          follow    = false;
+        glm::vec3     followOffset {0.0f};
+        float         length    = 0.0f;
+        bool          hit       = false;
+        bool          hasEmitter = false;
+        fra::ParticleEmitter emitter {};
+    };
+
+    fg::ParticleEmitterComponent ToComponent(const fra::ParticleEmitter &emitter, bool playing)
+    {
+        fg::ParticleEmitterComponent component {};
+        component.playing = playing;
+        component.runtime = emitter;
+        return component;
+    }
+
+    [[nodiscard]] bool Alive(fr::Registry &registry, fr::Entity entity)
+    {
+        if(entity == fr::NullEntity || !registry.HasComponent<PokemonVitals>(entity))
+        {
+            return false;
+        }
+        bool alive = false;
+        registry.TryGetComponents<PokemonVitals>(entity,
+                                                 [&](PokemonVitals &v) { alive = !v.knockedOut; });
+        return alive;
+    }
+
+    [[nodiscard]] glm::vec3 WorldPos(fr::Registry &registry, fr::Entity entity)
+    {
+        return fg::TransformUtil::GetWorldPose(registry, entity).position;
+    }
+
+    fr::Entity Spawn(fr::Registry &registry, const Visual &v)
+    {
+        MoveFxInstance instance;
+        instance.kind       = v.kind;
+        instance.owner      = v.owner == fr::NullEntity ? -1 : static_cast<std::int64_t>(v.owner);
+        instance.follow     = v.follow && v.owner != fr::NullEntity;
+        instance.followOffset = v.followOffset;
+        instance.origin     = v.origin;
+        instance.dir        = v.dir;
+        instance.end        = v.end;
+        instance.normal     = v.normal;
+        instance.length     = v.length;
+        instance.duration   = v.duration;
+        instance.emitUntil  = v.emitUntil;
+        instance.hit        = v.hit;
+        if(v.kind == MoveFxKind::VineWhip)
+        {
+            static thread_local std::mt19937 rng {std::random_device {}()};
+            std::uniform_real_distribution<float> phase(0.0f, 6.2831853f);
+            instance.vinePhases = {phase(rng), phase(rng)};
+        }
+
+        fg::ParticleEmitterComponent emitter {};
+        if(v.hasEmitter)
+        {
+            emitter = ToComponent(v.emitter, v.emitUntil > 0.0f);
+        }
+        return registry.CreateEntity(fg::NameComponent {.name = "MoveFx"},
+                                     fg::TransformComponent {.position = v.origin}, instance,
+                                     emitter);
+    }
+
+    // --- Presets ---------------------------------------------------------------------------
+
+    fra::ParticleEmitter BurstEmitter(glm::vec3 velocity, glm::vec3 jitter, float rate,
+                                      float lifetime, glm::vec4 c0, glm::vec4 c1, float s0,
+                                      float s1, fra::BillboardBlend blend)
+    {
+        fra::ParticleEmitter e {};
+        e.velocity       = velocity;
+        e.velocityJitter = jitter;
+        e.spawnRate      = rate;
+        e.lifetime       = lifetime;
+        e.color0         = c0;
+        e.color1         = c1;
+        e.size0          = s0;
+        e.size1          = s1;
+        e.blend          = blend;
+        e.maxParticles   = static_cast<std::uint32_t>(std::clamp(rate * lifetime * 1.5f, 8.0f, 128.0f));
+        return e;
+    }
+
+    /// Beam of water / fire / grass: starts at the caster, follows it, fixed aim and length.
+    Visual BeamVisual(const MoveDef &def, const MoveFxEvent &e, fr::Entity caster, float length,
+                      bool hit)
+    {
+        Visual v;
+        v.kind      = def.id == "flamethrower" ? MoveFxKind::FlameBeam
+                      : def.id == "solar_beam" ? MoveFxKind::SolarBeam
+                                               : MoveFxKind::WaterBeam;
+        v.owner     = caster;
+        v.follow    = true;
+        v.followOffset = glm::vec3 {0.0f, 0.9f, 0.0f} + e.dir * 0.4f;
+        v.origin    = e.origin;
+        v.dir       = e.dir;
+        v.length    = length;
+        v.hit       = hit;
+        v.duration  = 0.3f; // sustain: 300 ms of jet after the resolution
+        return v;
+    }
+
+    /// Foam / sparks where a beam reached a foe. Outlives the caster and draws nothing itself.
+    Visual BeamImpact(const MoveDef &def, const MoveFxEvent &e)
+    {
+        Visual v;
+        v.kind       = MoveFxKind::Impact;
+        v.origin     = e.end;
+        v.normal     = e.normal;
+        v.duration   = 0.3f;
+        v.emitUntil  = 0.25f;
+        v.hasEmitter = true;
+        if(def.id == "flamethrower")
+        {
+            v.emitter = BurstEmitter(e.normal * 1.5f, glm::vec3 {1.2f}, 40.0f, 0.3f,
+                                     {1.0f, 0.85f, 0.35f, 1.0f}, {1.0f, 0.3f, 0.05f, 0.0f},
+                                     0.16f, 0.03f, fra::BillboardBlend::Additive);
+        }
+        else
+        {
+            // Water foam; a solar beam's impact reads as green dust.
+            const bool grass = def.id == "solar_beam";
+            v.emitter = BurstEmitter(e.normal * 1.5f, glm::vec3 {1.2f}, 40.0f, 0.3f,
+                                     grass ? glm::vec4 {0.7f, 1.0f, 0.5f, 0.9f}
+                                           : glm::vec4 {0.85f, 0.95f, 1.0f, 0.9f},
+                                     grass ? glm::vec4 {0.3f, 0.7f, 0.2f, 0.0f}
+                                           : glm::vec4 {0.3f, 0.6f, 1.0f, 0.0f},
+                                     0.12f, 0.02f, fra::BillboardBlend::Alpha);
+        }
+        return v;
+    }
+
+    void HandleStart(fr::Registry &registry, const MoveFxEvent &e)
+    {
+        if(e.moveId == "tackle")
+        {
+            Visual v;
+            v.kind        = MoveFxKind::TackleDust;
+            v.owner       = e.author;
+            v.follow      = true;
+            v.followOffset = glm::vec3 {0.0f, 0.1f, 0.0f};
+            v.origin      = e.origin;
+            v.dir         = e.dir;
+            v.duration    = 0.6f;
+            v.emitUntil   = 0.16f; // dust stops as the recoil begins
+            v.hasEmitter  = true;
+            v.emitter     = BurstEmitter(-e.dir * 1.2f + glm::vec3 {0.0f, 0.15f, 0.0f},
+                                         glm::vec3 {0.3f}, 36.0f, 0.35f, {0.78f, 0.72f, 0.6f, 0.7f},
+                                         {0.6f, 0.55f, 0.45f, 0.0f}, 0.12f, 0.3f,
+                                         fra::BillboardBlend::Alpha);
+            Spawn(registry, v);
+        }
+        else if(e.moveId == "vine_whip")
+        {
+            Visual v;
+            v.kind        = MoveFxKind::VineWhip;
+            v.owner       = e.author;
+            v.follow      = true;
+            // Midpoint of Bulbasaur's 0.78-unit model, measured from the feet.
+            v.followOffset = glm::vec3 {0.0f, 0.39f, 0.0f};
+            v.origin      = WorldPos(registry, e.author) + v.followOffset;
+            v.dir         = e.dir;
+            v.duration    = 1.0f; // safety end if no resolution arrives; ReleaseWhip extends it
+            Spawn(registry, v);
+        }
+        else if(e.moveId == "solar_beam")
+        {
+            // Converging motes: slow particles hovering around the caster during the charge.
+            Visual v;
+            v.kind        = MoveFxKind::SolarCharge;
+            v.owner       = e.author;
+            v.follow      = true;
+            v.followOffset = glm::vec3 {0.0f, 0.9f, 0.0f};
+            v.origin      = e.origin;
+            v.duration    = 1.0f;
+            v.emitUntil   = 0.8f;
+            v.hasEmitter  = true;
+            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, glm::vec3 {0.6f}, 30.0f, 0.6f,
+                                         {0.75f, 1.0f, 0.5f, 1.0f}, {0.3f, 0.8f, 0.2f, 0.0f},
+                                         0.1f, 0.02f, fra::BillboardBlend::Additive);
+            v.emitter.shape       = fra::EmitterShape::Sphere;
+            v.emitter.shapeRadius = 0.9f;
+            v.emitter.drag        = 2.0f;
+            Spawn(registry, v);
+        }
+    }
+
+    void ReleaseWhip(fr::Registry &registry, fr::Entity author, const glm::vec3 &end, bool hit)
+    {
+        registry.CreateMutation()->Each([&](fr::Entity, MoveFxInstance &inst) {
+            if(inst.kind != MoveFxKind::VineWhip || inst.owner != static_cast<std::int64_t>(author) ||
+               inst.releaseAge >= 0.0f)
+            {
+                return;
+            }
+            inst.releaseAge = inst.age;
+            inst.end        = end;
+            inst.hit        = hit;
+            // 40 ms hold at full extension, then a 160 ms retract.
+            inst.duration = inst.age + 0.2f + 0.02f;
+        });
+    }
+
+    void HandleContact(fr::Registry &registry, const MoveFxEvent &e, const MoveDef &def)
+    {
+        if(def.delivery == MoveDelivery::Beam)
+        {
+            const float length = glm::length(e.end - e.origin);
+            Spawn(registry, BeamVisual(def, e, e.author, std::max(0.5f, length), true));
+            Spawn(registry, BeamImpact(def, e));
+            return;
+        }
+
+        Visual v;
+        v.origin = e.end;
+        v.normal = e.normal;
+        v.dir    = e.dir;
+
+        if(def.id == "scratch")
+        {
+            v.kind     = MoveFxKind::ScratchSlash;
+            v.duration = 0.22f;
+        }
+        else if(def.id == "tackle")
+        {
+            v.kind     = MoveFxKind::TackleStar;
+            v.duration = 0.12f;
+        }
+        else if(def.id == "headbutt")
+        {
+            v.kind        = MoveFxKind::HeadbuttRing;
+            v.duration    = 0.3f;
+            v.hasEmitter  = true;
+            v.emitUntil   = 0.05f; // radial fragments in the first frames of the push
+            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, glm::vec3 {2.5f}, 90.0f, 0.25f,
+                                         {1.0f, 1.0f, 0.85f, 1.0f}, {1.0f, 0.8f, 0.3f, 0.0f},
+                                         0.08f, 0.02f, fra::BillboardBlend::Additive);
+            v.emitter.shape       = fra::EmitterShape::Sphere;
+            v.emitter.shapeRadius = 0.15f;
+        }
+        else if(def.id == "bubble")
+        {
+            v.kind        = MoveFxKind::BubblePop;
+            v.duration    = 0.6f;
+            v.hasEmitter  = true;
+            v.emitUntil   = 0.05f; // three to five droplets
+            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, glm::vec3 {0.6f}, 60.0f, 0.5f,
+                                         {0.7f, 0.9f, 1.0f, 0.9f}, {0.3f, 0.6f, 1.0f, 0.0f},
+                                         0.05f, 0.03f, fra::BillboardBlend::Alpha);
+            v.emitter.gravity = {0.0f, -6.0f, 0.0f};
+        }
+        else if(def.id == "razor_leaf")
+        {
+            v.kind        = MoveFxKind::LeafBurst;
+            v.duration    = 0.3f;
+            v.hasEmitter  = true;
+            v.emitUntil   = 0.05f;
+            v.emitter     = BurstEmitter(e.normal * 1.0f, glm::vec3 {2.0f}, 80.0f, 0.35f,
+                                         {0.55f, 1.0f, 0.4f, 1.0f}, {0.15f, 0.5f, 0.1f, 0.0f},
+                                         0.06f, 0.01f, fra::BillboardBlend::Alpha);
+        }
+        else if(def.id == "leech_seed")
+        {
+            // The seed's arrival pulses at the victim's feet.
+            v.kind     = MoveFxKind::LeechPulse;
+            v.owner    = e.target;
+            v.follow   = e.target != fr::NullEntity;
+            v.followOffset = glm::vec3 {0.0f, 0.05f, 0.0f};
+            v.duration = 0.35f;
+        }
+        else if(def.id == "ember")
+        {
+            v.kind        = MoveFxKind::EmberBurst;
+            v.duration    = 0.5f;
+            v.hasEmitter  = true;
+            v.emitUntil   = 0.1f; // fan of sparks, then they fade in the air
+            v.emitter     = BurstEmitter(e.normal * 1.5f, glm::vec3 {1.8f}, 70.0f, 0.35f,
+                                         {1.0f, 0.9f, 0.35f, 1.0f}, {1.0f, 0.4f, 0.08f, 0.0f},
+                                         0.1f, 0.02f, fra::BillboardBlend::Additive);
+        }
+        else if(def.id == "poison_sting")
+        {
+            v.kind        = MoveFxKind::PoisonBurst;
+            v.duration    = 0.7f;
+            v.hasEmitter  = true;
+            v.emitUntil   = 0.1f;
+            v.emitter     = BurstEmitter({0.0f, 0.2f, 0.0f}, glm::vec3 {1.0f}, 40.0f, 0.6f,
+                                         {0.65f, 0.3f, 0.8f, 0.9f}, {0.35f, 0.1f, 0.5f, 0.0f},
+                                         0.1f, 0.04f, fra::BillboardBlend::Alpha);
+        }
+        else
+        {
+            return;
+        }
+        Spawn(registry, v);
+    }
+
+    void HandleMiss(fr::Registry &registry, const MoveFxEvent &e, const MoveDef &def)
+    {
+        if(def.delivery == MoveDelivery::Beam)
+        {
+            Spawn(registry, BeamVisual(def, e, e.author, def.range, false));
+            return;
+        }
+        if(def.id == "scratch")
+        {
+            // Only the short arc in front of the hand.
+            Visual v;
+            v.kind     = MoveFxKind::ScratchMiss;
+            v.origin   = e.origin + e.dir * 0.3f;
+            v.normal   = e.dir;
+            v.dir      = e.dir;
+            v.duration = 0.14f;
+            Spawn(registry, v);
+        }
+        else if(def.id == "vine_whip")
+        {
+            ReleaseWhip(registry, e.author, e.end, false);
+        }
+    }
+
+    void HandlePulse(fr::Registry &registry, const MoveFxEvent &e)
+    {
+        if(!Alive(registry, e.target))
+        {
+            return;
+        }
+        Visual v;
+        v.owner        = e.target;
+        v.follow       = true;
+        v.followOffset = glm::vec3 {0.0f, 0.6f, 0.0f};
+        v.origin       = WorldPos(registry, e.target) + v.followOffset;
+        v.hasEmitter   = true;
+        v.duration     = 0.5f;
+        v.emitUntil    = 0.15f;
+
+        if(e.moveId == "burn")
+        {
+            v.kind    = MoveFxKind::BurnPulse;
+            v.emitter = BurstEmitter({0.0f, 1.2f, 0.0f}, glm::vec3 {0.3f}, 40.0f, 0.5f,
+                                     {1.0f, 0.7f, 0.2f, 1.0f}, {1.0f, 0.25f, 0.05f, 0.0f},
+                                     0.12f, 0.03f, fra::BillboardBlend::Additive);
+        }
+        else if(e.moveId == "poison")
+        {
+            v.kind    = MoveFxKind::PoisonPulse;
+            v.emitter = BurstEmitter({0.0f, 0.6f, 0.0f}, glm::vec3 {0.3f}, 20.0f, 0.9f,
+                                     {0.7f, 0.35f, 0.9f, 0.9f}, {0.4f, 0.1f, 0.6f, 0.0f},
+                                     0.1f, 0.12f, fra::BillboardBlend::Alpha);
+        }
+        else if(e.moveId == "leech_seed")
+        {
+            v.kind        = MoveFxKind::LeechPulse;
+            v.followOffset = glm::vec3 {0.0f, 0.05f, 0.0f};
+            v.origin       = WorldPos(registry, e.target) + v.followOffset;
+            v.duration     = 0.35f;
+            v.hasEmitter   = false;
+        }
+        else
+        {
+            return;
+        }
+        Spawn(registry, v);
+    }
+
+    void HandleHeal(fr::Registry &registry, const MoveFxEvent &e)
+    {
+        // Only a real recovery lights the receiver.
+        if(e.value <= 0.0f || !Alive(registry, e.target))
+        {
+            return;
+        }
+        Visual v;
+        v.kind         = MoveFxKind::HealFlash;
+        v.owner        = e.target;
+        v.follow       = true;
+        v.followOffset = glm::vec3 {0.0f, 0.6f, 0.0f};
+        v.origin       = WorldPos(registry, e.target) + v.followOffset;
+        v.duration     = 0.4f;
+        v.emitUntil    = 0.15f;
+        v.hasEmitter   = true;
+        v.emitter      = BurstEmitter({0.0f, 0.8f, 0.0f}, glm::vec3 {0.2f}, 20.0f, 0.5f,
+                                      {0.6f, 1.0f, 0.6f, 1.0f}, {0.3f, 0.9f, 0.4f, 0.0f}, 0.1f,
+                                      0.03f, fra::BillboardBlend::Additive);
+        Spawn(registry, v);
+    }
+
+    void Handle(fr::Registry &registry, const MoveFxEvent &e)
+    {
+        switch(e.phase)
+        {
+        case MoveFxPhase::Start:
+            if(const MoveDef *def = FindMove(e.moveId); def != nullptr)
+            {
+                HandleStart(registry, e);
+            }
+            break;
+        case MoveFxPhase::Contact:
+            if(const MoveDef *def = FindMove(e.moveId); def != nullptr)
+            {
+                if(e.moveId == "vine_whip")
+                {
+                    ReleaseWhip(registry, e.author, e.end, true);
+                }
+                else
+                {
+                    HandleContact(registry, e, *def);
+                }
+            }
+            break;
+        case MoveFxPhase::Miss:
+            if(const MoveDef *def = FindMove(e.moveId); def != nullptr)
+            {
+                HandleMiss(registry, e, *def);
+            }
+            break;
+        case MoveFxPhase::Expire:
+            if(e.moveId == "bubble")
+            {
+                Visual v;
+                v.kind     = MoveFxKind::BubbleFade;
+                v.origin   = e.end;
+                v.normal   = {0.0f, 1.0f, 0.0f};
+                v.duration = 0.2f;
+                Spawn(registry, v);
+            }
+            break;
+        case MoveFxPhase::Pulse:
+            HandlePulse(registry, e);
+            break;
+        case MoveFxPhase::Heal:
+            HandleHeal(registry, e);
+            break;
+        }
+    }
+} // namespace
+
+MoveFxSystem::MoveFxSystem(const skr::Arc<fr::Registry> &registry): fr::System(registry) {}
+
+void MoveFxSystem::Update(float deltaTime)
+{
+    // Create visuals first: consumers in this frame see the new instances.
+    for(const MoveFxEvent &event : MoveFxBus::Drain())
+    {
+        Handle(*mRegistry, event);
+    }
+
+    std::vector<fr::Entity> toDestroy;
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity entity, MoveFxInstance &inst, fg::TransformComponent &transform) {
+            inst.age += deltaTime;
+
+            // Owner gone or knocked out: the effect ends now. Contact visuals have no owner
+            // and finish on their own.
+            if(inst.owner >= 0)
+            {
+                const auto owner = static_cast<fr::Entity>(inst.owner);
+                if(!Alive(*mRegistry, owner))
+                {
+                    toDestroy.push_back(entity);
+                    return;
+                }
+                if(inst.follow)
+                {
+                    transform.position = WorldPos(*mRegistry, owner) + inst.followOffset;
+                    fg::TransformUtil::MarkDirty(*mRegistry, entity);
+                }
+            }
+            inst.origin = transform.position;
+
+            if(inst.age >= inst.emitUntil)
+            {
+                mRegistry->TryGetComponents<fg::ParticleEmitterComponent>(
+                    entity, [&](fg::ParticleEmitterComponent &emitter) { emitter.playing = false; });
+            }
+            if(inst.age >= inst.duration)
+            {
+                toDestroy.push_back(entity);
+            }
+        });
+
+    for(const fr::Entity entity : toDestroy)
+    {
+        if(mRegistry->HasComponent<MoveFxInstance>(entity))
+        {
+            mRegistry->DestroyEntity(entity);
+        }
+    }
+}

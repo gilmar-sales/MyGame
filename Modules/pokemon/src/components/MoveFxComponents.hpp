@@ -7,6 +7,9 @@
 
 #include <Freyr/Freyr.hpp>
 
+#include <glm/glm.hpp>
+
+#include <cstdint>
 #include <string>
 
 // Runtime VFX for scripted moves (Leech Seed anchor + drain orbs, ...)
@@ -27,4 +30,66 @@ struct LeechDrainOrb
     std::int64_t victim = -1;
     float        t      = 0.0f;
     float        duration = 0.45f;
+};
+
+/// Kind of a transient combat effect (MoveFxSystem creates it, MoveFxRenderSystem draws it).
+enum class MoveFxKind : std::uint8_t
+{
+    ScratchSlash,
+    ScratchMiss,
+    TackleDust,
+    TackleStar,
+    HeadbuttRing,
+    BubblePop,
+    BubbleFade,
+    LeafBurst,
+    LeechPulse,
+    EmberBurst,
+    PoisonBurst,
+    WaterBeam,
+    FlameBeam,
+    SolarCharge,
+    SolarBeam,
+    VineWhip,
+    BurnPulse,
+    PoisonPulse,
+    HealFlash,
+    /// Particles only (beam splash); nothing is drawn by MoveFxRenderSystem.
+    Impact,
+};
+
+/// Lifetime-bound combat effect. Its entity may also carry a ParticleEmitterComponent that
+/// stops at `emitUntil` while the entity lives until `duration`.
+struct MoveFxInstance
+{
+    MoveFxKind kind      = MoveFxKind::ScratchSlash;
+    /// Entity whose death cancels the effect. -1 = none.
+    std::int64_t owner   = -1;
+    /// When true the origin is re-read from `owner` every frame (plus `followOffset`).
+    bool       follow    = false;
+    glm::vec3  followOffset {0.0f};
+    glm::vec3  origin {0.0f};
+    glm::vec3  dir {0.0f, 0.0f, 1.0f};
+    glm::vec3  end {0.0f};
+    glm::vec3  normal {0.0f, 1.0f, 0.0f};
+    /// Beam length from origin along dir (beams only).
+    float      length     = 0.0f;
+    float      age        = 0.0f;
+    float      duration   = 0.3f;
+    float      emitUntil  = 0.0f;
+    /// Vine whip: age when the whip resolved (contact or miss). Negative while still winding up.
+    float      releaseAge = -1.0f;
+    glm::vec2  vinePhases {0.0f}; // Independent, stable phase per vine for this cast.
+    bool       hit        = false;
+};
+
+/// Persistent status visual on a Pokémon (Burn, Poison, Stun, reserved previews).
+/// Owned by StatusFxSystem and removed when the status ends or the owner is knocked out.
+struct StatusFxInstance
+{
+    StatusEffectKind kind     = StatusEffectKind::Burn;
+    std::int64_t     owner    = -1;
+    float            age      = 0.0f;
+    /// Seconds since the status ended; negative while the status is active.
+    float            leaveAge = -1.0f;
 };
