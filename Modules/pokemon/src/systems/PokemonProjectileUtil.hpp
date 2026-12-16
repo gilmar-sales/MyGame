@@ -15,6 +15,7 @@
 #include <Frigga/ECS/Components/NameComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
+#include <Frigga/Scene/Prefab.hpp>
 
 #include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
 
@@ -117,36 +118,20 @@ namespace PokemonProjectileUtil
         return true;
     }
 
-    /// Resolves Models/seed.glb (first submesh) for Leech Seed visuals.
-    /// Returns false when the model is missing/unloaded so callers can fall back
-    /// to the primitive sphere + SeedMaterial.
-    [[nodiscard]] inline bool TryResolveSeed(fg::AssetRegistry *assets, std::uint32_t &outMeshId,
-                                             std::uint32_t &outMaterialId)
+    // Use the authored mesh, material and scale in flight and on the victim.
+    inline fr::Entity SpawnSeedVisual(fr::Registry &registry, fg::PrimitiveMeshFactory &primitives,
+                                      fg::AssetRegistry *assets, fg::Scene *scene)
     {
-        if(assets == nullptr)
-        {
-            return false;
-        }
-        const fg::ModelAsset *model = assets->FindModel("Models/seed.glb");
-        if(model == nullptr)
-        {
-            // First use: load from Resources/ so later spawns hit the cache.
-            if(auto loaded = assets->LoadModel("Models/seed.glb");
-               loaded && !loaded->submeshes.empty())
-            {
-                outMeshId     = loaded->submeshes[0].meshId;
-                outMaterialId = loaded->submeshes[0].materialId;
-                return outMeshId != 0;
-            }
-            return false;
-        }
-        if(model->submeshes.empty() || model->submeshes[0].meshId == 0)
-        {
-            return false;
-        }
-        outMeshId     = model->submeshes[0].meshId;
-        outMaterialId = model->submeshes[0].materialId;
-        return true;
+        fr::Entity seed = fr::NullEntity;
+        if(assets && scene && fg::Prefab::Load(*assets, *scene, "Prefabs/Moves/LeechSeed.prefab",
+                                               fr::NullEntity, seed) && seed != fr::NullEntity)
+            return seed;
+
+        return registry.CreateEntity(
+            fg::NameComponent {.name = "LeechSeed"},
+            fg::TransformComponent {.scale = glm::vec3 {0.22f}},
+            fg::MeshComponent {.meshId = primitives.GetMesh(fg::PrimitiveType::Sphere)},
+            fg::MaterialComponent {.materialId = SeedMaterial(primitives)});
     }
 
     inline std::uint32_t CoalMaterial(fg::PrimitiveMeshFactory &primitives, fg::AssetRegistry *assets)
@@ -198,7 +183,7 @@ namespace PokemonProjectileUtil
         else
         {
             emitter.spawnRate = 50.0f;
-            emitter.lifetime  = 0.25f;
+            emitter.lifetime  = 0.055f; // Keep sparks close to the head of the ribbon.
             emitter.size0     = 0.1f;
             emitter.size1     = 0.02f;
             emitter.color0    = {1.0f, 0.9f, 0.3f, 1.0f};
@@ -212,7 +197,8 @@ namespace PokemonProjectileUtil
 
     inline void SpawnForMove(fr::Registry &registry, fg::PrimitiveMeshFactory &primitives,
                              fg::AssetRegistry *assets, fr::Entity owner, const MoveDef &base,
-                             const glm::vec3 &origin, const glm::vec3 &forwardFlat, float charge = 0.f)
+                             const glm::vec3 &origin, const glm::vec3 &forwardFlat, float charge = 0.f,
+                             fg::Scene *scene = nullptr)
     {
         const MoveDef move = MoveCharge::Apply(base, charge);
         const int count = std::max(1, move.projectileCount);
@@ -220,7 +206,6 @@ namespace PokemonProjectileUtil
             move.delivery == MoveDelivery::StatusRanged || move.id == "leech_seed";
         const std::uint32_t fallbackMesh = primitives.GetMesh(fg::PrimitiveType::Sphere);
         const std::uint32_t fallbackLeafMat = LeafMaterial(primitives);
-        const std::uint32_t seedMat         = SeedMaterial(primitives);
 
         // Body mesh and material by style.
         const ProjectileStyle style   = move.projectileStyle;
@@ -238,27 +223,8 @@ namespace PokemonProjectileUtil
             }
         }
 
-        // Leech Seed flies as the authored Models/seed.glb; sphere fallback.
-        std::uint32_t seedMesh = 0;
-        std::uint32_t seedMatFinal = seedMat;
-        {
-            std::uint32_t seedModelMat = 0;
-            if(TryResolveSeed(assets, seedMesh, seedModelMat))
-            {
-                if(seedModelMat != 0)
-                {
-                    seedMatFinal = seedModelMat;
-                }
-            }
-            else
-            {
-                seedMesh = fallbackMesh;
-            }
-        }
-
-        const std::uint32_t seedMeshFinal = seedMesh;
         const float scale =
-            move.projectileScale > 0.0f ? move.projectileScale : (leech ? 0.28f : 0.1f);
+            move.projectileScale > 0.0f ? move.projectileScale : 0.1f;
         const float speed =
             move.projectileSpeed > 0.0f ? move.projectileSpeed : 10.0f;
         const float life =
@@ -366,18 +332,7 @@ namespace PokemonProjectileUtil
                 rot = baseRot * glm::angleAxis(spinAngle, spinAxis);
             }
 
-            const std::uint32_t meshId = leech ? seedMeshFinal : leafMesh;
-            const std::uint32_t matId  = leech ? seedMatFinal : leafMat;
-
-            registry.CreateEntity(
-                fg::NameComponent {.name = leech ? "LeechSeed" : "RazorLeaf"},
-                fg::TransformComponent {.position = pos,
-                                        .scale    = {scale, scale, scale},
-                                        .rotation = rot},
-                fg::MeshComponent {.meshId = meshId, .castShadows = !leech},
-                fg::MaterialComponent {.materialId = matId},
-                MakeTrail(style, dir),
-                PokemonProjectile {.owner       = static_cast<std::int64_t>(owner),
+            const PokemonProjectile shot {.owner       = static_cast<std::int64_t>(owner),
                                    .moveId      = std::string(move.id),
                                    .velX        = vel.x,
                                    .velY        = vel.y,
@@ -392,7 +347,24 @@ namespace PokemonProjectileUtil
                                    .spinAxisY   = spinAxis.y,
                                    .spinAxisZ   = spinAxis.z,
                                    .spinSpeed   = spinSpeed,
-                                   .spinAngle   = spinAngle});
+                                   .spinAngle   = spinAngle};
+            if(leech)
+            {
+                const auto seed = SpawnSeedVisual(registry, primitives, assets, scene);
+                registry.TryGetComponents<fg::TransformComponent>(seed, [&](fg::TransformComponent &t) {
+                    t.position = pos;
+                    t.rotation = rot;
+                });
+                fg::TransformUtil::MarkDirty(registry, seed);
+                registry.AddComponents(seed, shot);
+                continue;
+            }
+            registry.CreateEntity(
+                fg::NameComponent {.name = "RazorLeaf"},
+                fg::TransformComponent {.position = pos, .scale = glm::vec3 {scale}, .rotation = rot},
+                fg::MeshComponent {.meshId = leafMesh, .castShadows = true},
+                fg::MaterialComponent {.materialId = leafMat},
+                MakeTrail(style, dir), shot);
         }
     }
 

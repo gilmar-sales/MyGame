@@ -4,6 +4,8 @@
 
 #include <glm/gtc/quaternion.hpp>
 
+#include <algorithm>
+
 namespace MoveTrajectory
 {
     constexpr float kSpawnHeight = 0.75f;
@@ -30,6 +32,25 @@ namespace MoveTrajectory
     inline bool IsBallistic(ProjectileStyle style)
     {
         return style == ProjectileStyle::Ember || style == ProjectileStyle::Seed;
+    }
+
+    constexpr float kTrailSeconds = 0.30f;
+    constexpr float kTrailLength = 2.50f;
+
+    // Constant gravity makes the recent path recoverable from the current velocity.
+    // Speed peaks at one of the two endpoints, bounding the entire arc length.
+    inline float TrailDuration(const glm::vec3 &velocity, float age)
+    {
+        const float window = std::clamp(age, 0.f, kTrailSeconds);
+        const auto earlier = velocity + glm::vec3 {0, kGravity * window, 0};
+        const float speed = std::max(glm::length(velocity), glm::length(earlier));
+        return speed * window > kTrailLength ? kTrailLength / speed : window;
+    }
+
+    inline glm::vec3 TrailOffset(const glm::vec3 &velocity, float secondsBack)
+    {
+        return -velocity * secondsBack -
+               glm::vec3 {0, 0.5f * kGravity * secondsBack * secondsBack, 0};
     }
 
     inline float LaunchLift(const MoveDef &move)

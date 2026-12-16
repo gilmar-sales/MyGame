@@ -246,6 +246,34 @@ namespace
         bb.Strip(points, style, right, up);
     }
 
+    void DrawProjectileTrail(fra::BillboardDraw &bb, const PokemonProjectile &shot,
+                             const glm::vec3 &head, const glm::vec3 &right, const glm::vec3 &up)
+    {
+        const glm::vec3 velocity {shot.velX, shot.velY, shot.velZ};
+        const float duration = MoveTrajectory::TrailDuration(velocity, shot.flightTime);
+        if(duration <= 0.f)
+            return;
+
+        const bool fire = shot.moveId == "ember";
+        const glm::vec4 tail = fire ? glm::vec4 {1.f, 0.12f, 0.01f, 0.f}
+                                    : glm::vec4 {1.f, 1.f, 1.f, 0.f};
+        const glm::vec4 front = fire ? glm::vec4 {1.f, 0.78f, 0.18f, 0.9f}
+                                     : glm::vec4 {1.f, 1.f, 1.f, 0.85f};
+        std::array<fra::StripPoint, 11> points {};
+        for(std::size_t i = 0; i < points.size(); ++i)
+        {
+            const float u = static_cast<float>(i) / (points.size() - 1);
+            auto &point = points[i];
+            point.u = u;
+            point.pos = head + MoveTrajectory::TrailOffset(velocity, duration * (1.f - u));
+            point.width = (fire ? 0.19f : 0.22f) * (0.05f + 0.95f * u);
+            point.color = glm::mix(tail, front, Smooth(u));
+        }
+        fra::StripStyle style;
+        style.blend = fra::BillboardBlend::Alpha;
+        bb.Strip(points, style, right, up);
+    }
+
     void DrawBeam(fra::BillboardDraw &bb, const glm::vec3 &origin,
                   const glm::vec3 &dir, float length, bool hit, float age, float duration,
                   const glm::vec4 &core, const glm::vec4 &outer, const glm::vec3 &right,
@@ -451,6 +479,10 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, PokemonProjectile &shot, fg::TransformComponent &pose) {
+            if(!shot.grounded && !shot.deflected && !shot.consumed &&
+               (shot.moveId == "ember" || shot.moveId == "leech_seed"))
+                DrawProjectileTrail(bb, shot, pose.position, right, up);
+
             if(shot.grounded && mScorch)
             {
                 fra::Billboard mark;

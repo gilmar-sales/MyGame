@@ -25,24 +25,6 @@ namespace
 {
     constexpr float kDrainIntervalSec = 1.0f;
     constexpr float kOrbDurationSec   = 0.45f;
-    constexpr float kSeedScale        = 0.22f;
-
-    std::uint32_t SeedMat(fg::PrimitiveMeshFactory &primitives)
-    {
-        static std::uint32_t id = 0;
-        if(id == 0)
-        {
-            fg::MaterialCreateInfo info {};
-            info.albedoFactor    = {0.55f, 0.85f, 0.2f, 1.0f};
-            info.emissiveFactor  = {0.25f, 0.45f, 0.06f};
-            info.roughnessFactor = 0.6f;
-            info.metalnessFactor = 0.0f;
-            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
-            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
-            id                   = primitives.CreateMaterial(info);
-        }
-        return id;
-    }
 
     std::uint32_t DrainMat(fg::PrimitiveMeshFactory &primitives)
     {
@@ -84,22 +66,6 @@ namespace
         return pos;
     }
 
-    fr::Entity SpawnVisual(fr::Registry &registry, std::uint32_t mesh, const char *name,
-                           const glm::vec3 &pos, const glm::vec3 &scale, std::uint32_t material)
-    {
-        return registry.CreateEntity(fg::NameComponent {.name = name},
-                                     fg::TransformComponent {.position = pos,
-                                                             .scale    = scale,
-                                                             .rotation = glm::quat {
-                                                                 1.0f,
-                                                                 0.0f,
-                                                                 0.0f,
-                                                                 0.0f,
-                                                             }},
-                                     fg::MeshComponent {.meshId = mesh, .castShadows = false},
-                                     fg::MaterialComponent {.materialId = material});
-    }
-
     /// Freya ParticleEmitter driving the "life being sucked back" stream from the
     /// victim to the caster. Frigga's RenderSystem ticks it each frame using the
     /// owning entity's world position, so only direction/speed need updating.
@@ -133,8 +99,9 @@ namespace
 
 LeechSeedFxSystem::LeechSeedFxSystem(const skr::Arc<fr::Registry> &registry,
                                      const skr::Arc<fg::PrimitiveMeshFactory> &primitives,
-                                     const skr::Arc<fg::AssetRegistry> &assets)
-    : fr::System(registry), mPrimitives(primitives), mAssets(assets)
+                                     const skr::Arc<fg::AssetRegistry> &assets,
+                                     const skr::Arc<fg::Scene> &scene)
+    : fr::System(registry), mScene(scene), mPrimitives(primitives), mAssets(assets)
 {
 }
 
@@ -190,20 +157,8 @@ void LeechSeedFxSystem::Update(float deltaTime)
         const glm::vec3   at     = BodyPos(*mRegistry, target, 0.55f);
         const glm::vec3   caster = BodyPos(*mRegistry, static_cast<fr::Entity>(source), 1.0f);
 
-        // Stuck seed (Models/seed.glb, sphere fallback): sits on top of the victim.
-        std::uint32_t seedMesh = mPrimitives->GetMesh(fg::PrimitiveType::Sphere);
-        std::uint32_t seedMat  = SeedMat(*mPrimitives);
-        std::uint32_t modelMat = 0;
-        if(PokemonProjectileUtil::TryResolveSeed(mAssets.get(), seedMesh, modelMat) && modelMat != 0)
-        {
-            seedMat = modelMat;
-        }
-
-        // Parent first, then rewrite the local so the seed lands on top of the victim
-        // (SetParent keeps the old local, so without this it would sit at world*2).
-        const fr::Entity seedEntity =
-            SpawnVisual(*mRegistry, seedMesh, "LeechSeedCore", at + glm::vec3 {0.0f, 0.55f, 0.0f},
-                        glm::vec3 {kSeedScale, kSeedScale, kSeedScale}, seedMat);
+        const auto seedEntity = PokemonProjectileUtil::SpawnSeedVisual(
+            *mRegistry, *mPrimitives, mAssets.get(), mScene.get());
 
         const fr::Entity anchor = mRegistry->CreateEntity(
             fg::NameComponent {.name = "LeechSeedAnchor"},
