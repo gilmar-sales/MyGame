@@ -29,7 +29,6 @@
       "systems": [
         "fg::PhysicsSystem",
         "CharacterMovementSystem",
-        "ThirdPersonCameraSystem",
         "PokemonStatsSystem",
         "StaminaRegenSystem",
         "StatusEffectSystem",
@@ -63,6 +62,7 @@
       "hz": 0.0,
       "enabled": true,
       "systems": [
+        "ThirdPersonCameraSystem",
         "fg::AnimationSystem"
       ]
     }

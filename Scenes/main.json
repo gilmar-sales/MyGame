@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        -1.2722818851470947,
-        2.7075350284576416,
-        3.63322377204895
+        5.674661159515381,
+        2.8438117504119873,
+        3.638953924179077
       ],
       "scale": [
         1.0,
@@ -13,10 +13,10 @@
         1.0
       ],
       "rotation": [
-        0.8232318162918091,
-        -0.0585675910115242,
-        -0.5632525682449341,
-        -0.0400717593729496
+        0.9387726783752441,
+        -0.0771707221865654,
+        0.3346548080444336,
+        0.027509914711117744
       ]
     },
     "fovDegrees": 95.41848754882812,
@@ -364,7 +364,7 @@
       "childOf": null
     },
     {
-      "name": "ColorGrade",
+      "name": "Cell",
       "transform": null,
       "mesh": null,
       "material": null,
@@ -379,14 +379,14 @@
       "healthBar": null,
       "billboardText": null,
       "postProcess": {
-        "kind": 2,
+        "kind": 0,
         "name": "Cell",
-        "fragment": "Post/color_grade.frag.spv",
+        "fragment": "Cell/cell.frag.spv",
         "enabled": true,
         "materialMaskIds": [],
-        "bands": 4.0,
+        "bands": 2.5,
         "edgeDepthScale": 80.0,
-        "edgeNormalScale": 2.0,
+        "edgeNormalScale": 4.0,
         "strength": 1.0,
         "edgeColor": [
           0.019999999552965164,
@@ -440,7 +440,7 @@
       "childOf": 4
     },
     {
-      "name": "Cell",
+      "name": "Color Grade",
       "transform": null,
       "mesh": null,
       "material": null,
@@ -455,14 +455,14 @@
       "healthBar": null,
       "billboardText": null,
       "postProcess": {
-        "kind": 0,
+        "kind": 2,
         "name": "Cell",
-        "fragment": "Cell/cell.frag.spv",
+        "fragment": "Post/color_grade.frag.spv",
         "enabled": true,
         "materialMaskIds": [],
-        "bands": 2.5,
+        "bands": 4.0,
         "edgeDepthScale": 80.0,
-        "edgeNormalScale": 4.0,
+        "edgeNormalScale": 2.0,
         "strength": 1.0,
         "edgeColor": [
           0.019999999552965164,
