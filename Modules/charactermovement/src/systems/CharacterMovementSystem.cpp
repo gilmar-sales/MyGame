@@ -2,6 +2,7 @@
 
 #include "components/CharacterControllerComponent.hpp"
 #include "components/Locomotion.hpp"
+#include "components/LocomotionTuning.hpp"
 
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
 #include <Frigga/ECS/Components/NameComponent.hpp>
@@ -461,7 +462,12 @@ void CharacterMovementSystem::Update(float deltaTime)
                                                                     : Locomotion::Mode::Ground;
             in.hasMeasured = true;
             in.measured    = {measured.x, measured.z};
-            const Locomotion::Output step = Locomotion::Step(mLocomotion, mLoco, in, deltaTime);
+            // Species profile (physical limits only); resolved at control switch, not from JSON.
+            Locomotion::Profile profile {};
+            mRegistry->TryGetComponents<LocomotionTuning>(
+                entity, [&](LocomotionTuning &t) { profile = t.Profile(); });
+            const Locomotion::Settings settings = Locomotion::Scale(mLocomotion, profile);
+            const Locomotion::Output step = Locomotion::Step(settings, mLoco, in, deltaTime);
 
             const glm::vec3 desired3 {step.velocity.x, desiredY, step.velocity.y};
             const float     planarSpeed = glm::length(step.velocity);

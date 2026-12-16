@@ -17,7 +17,8 @@
       "portrait": "Textures/UI/Pokemon/001.png",
       "model": "Models/Gen1/001_Bulbasaur.glb",
       "moves": ["tackle", "vine_whip", "razor_leaf", "leech_seed"],
-      "clips": {}
+      "clips": {},
+      "locomotion": { "accelMul": 0.75, "brakeMul": 0.75, "turnMul": 0.75, "restMin": 1.5, "restMax": 4.5 }
     },
     {
       "id": "charmander",
@@ -36,7 +37,8 @@
       "portrait": "Textures/UI/Pokemon/004.png",
       "model": "Models/Gen1/004_Charmander.glb",
       "moves": ["scratch", "ember", "headbutt", "flamethrower"],
-      "clips": {}
+      "clips": {},
+      "locomotion": { "accelMul": 1.25, "brakeMul": 1.25, "turnMul": 1.25, "restMin": 0.8, "restMax": 2.5, "wanderRange": 1.2 }
     },
     {
       "id": "squirtle",
@@ -55,7 +57,8 @@
       "portrait": "Textures/UI/Pokemon/007.png",
       "model": "Models/Gen1/007_Squirtle.glb",
       "moves": ["tackle", "bubble", "water_gun", "headbutt"],
-      "clips": {}
+      "clips": {},
+      "locomotion": { "accelMul": 1.0, "brakeMul": 1.0, "turnMul": 1.0 }
     }
   ]
 }

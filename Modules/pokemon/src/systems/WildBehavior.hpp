@@ -130,11 +130,19 @@ namespace WildBehavior
         {
             mAgents.clear();
             mCells.clear();
+            mMaxRadius = kBodyRadius;
         }
 
         void Add(const Agent &agent)
         {
             mAgents.push_back(agent);
+            mMaxRadius = std::max(mMaxRadius, agent.radius);
+        }
+
+        /// Largest body in the snapshot: sizes the neighbour search so big bodies are not missed.
+        [[nodiscard]] float MaxRadius() const
+        {
+            return mMaxRadius;
         }
 
         void Build()
@@ -195,6 +203,7 @@ namespace WildBehavior
             return (static_cast<std::int64_t>(x) << 32) ^ static_cast<std::uint32_t>(z);
         }
 
+        float                                                 mMaxRadius = kBodyRadius;
         std::vector<Agent>                                    mAgents;
         std::unordered_map<std::int64_t, std::vector<std::size_t>> mCells;
     };
@@ -213,6 +222,16 @@ namespace WildBehavior
         float         clearRight   = 9.0f;
         float         sideSign     = 1.0f; ///< +1 = prefer the right-hand side.
         float         distToGoal   = 1e9f;
+        /// Finite goal (wander, return, approach): stop explicitly instead of creeping. Not
+        /// for flee, where the goal is only a direction.
+        bool          finiteGoal   = false;
+        float         arriveRadius = 0.0f; ///< Stop distance, subtracted from distToGoal once.
+        float         speed        = 0.0f; ///< Speed the state wants (units/s).
+        float         brakeDecel   = 24.0f;
+        float         stepSeconds  = 0.1f; ///< Reaction margin (AI tick).
+        float         extraMargin  = 0.0f; ///< Personal spacing added to the body radii.
+        /// Scenery look-ahead (see LookAhead); 0 = kBrakeDistance. Capped by the probe length.
+        float         lookAhead    = 0.0f;
     };
 
     struct SteerOutput
@@ -226,6 +245,63 @@ namespace WildBehavior
     };
 
     inline constexpr float kBrakeDistance = 1.1f;
+
+    /// Largest speed from which `decel` still stops within `remaining` units when the command
+    /// only reacts after `step` seconds: solves d = v*step + v^2/(2a). It reduces to
+    /// sqrt(2 a d) for step = 0, is continuous, and is 0 only at d = 0 (no stall short of it).
+    [[nodiscard]] inline float ArrivalSpeed(float speed, float remaining, float decel, float step)
+    {
+        if(!(speed > 0.0f) || !(decel > 0.0f) || !(remaining > 0.0f))
+        {
+            return 0.0f;
+        }
+        const float lag = decel * std::max(step, 0.0f);
+        return std::min(speed, std::sqrt(lag * lag + 2.0f * decel * remaining) - lag);
+    }
+
+    /// Distance to start slowing for obstacles: v^2/(2a) + body radius + one reading interval.
+    [[nodiscard]] inline float LookAhead(float speed, float decel, float bodyRadius, float interval)
+    {
+        const float brake = decel > 0.0f ? speed * speed / (2.0f * decel) : 0.0f;
+        return brake + bodyRadius + speed * std::max(interval, 0.0f);
+    }
+
+    /// Resume radius is larger than the stop radius so a target jittering around the tolerance
+    /// does not toggle between walking and stopping.
+    inline constexpr float kResumeMargin = 0.2f;
+
+    /// Applies the stop/resume hysteresis. `holding` is the persistent flag.
+    [[nodiscard]] inline bool UpdateHolding(bool holding, float dist, float arrive)
+    {
+        return holding ? dist <= arrive + kResumeMargin : dist <= arrive;
+    }
+
+    inline constexpr float kExploreDeviation = 0.6108652f; // 35 degrees
+
+    /// Direction of the next exploration walk. `base` is the current heading, `toHome` points to
+    /// the origin, `edge` in [0,1] grows near the territory limit and blends the return in.
+    /// `deviation` in [-1,1] scales the bounded turn (+-kExploreDeviation).
+    [[nodiscard]] inline glm::vec3 ExploreHeading(const glm::vec3 &base, const glm::vec3 &toHome,
+                                                  float edge, float deviation)
+    {
+        const glm::vec3 b = SafeNormalize(Flat(base), glm::vec3 {0.0f, 0.0f, 1.0f});
+        const glm::vec3 h = SafeNormalize(Flat(toHome), b);
+        const float     w = std::clamp(edge, 0.0f, 1.0f);
+        const glm::vec3 blended = SafeNormalize(b * (1.0f - w) + h * w, b);
+        return RotateY(blended, std::clamp(deviation, -1.0f, 1.0f) * kExploreDeviation);
+    }
+
+    /// Weight of the return direction: 0 inside 60% of the limit, 1 at the limit.
+    [[nodiscard]] inline float EdgeWeight(float distFromHome, float limit)
+    {
+        if(!(limit > 0.0f))
+        {
+            return 1.0f;
+        }
+        return std::clamp((distFromHome / limit - 0.6f) / 0.4f, 0.0f, 1.0f);
+    }
+
+    inline constexpr float kMaxLateral = 1.6f; ///< Cap on summed side corrections (dense groups).
 
     [[nodiscard]] inline SteerOutput Steer(const SteerInput &in, const AgentGrid &grid)
     {
@@ -243,15 +319,26 @@ namespace WildBehavior
         glm::vec3       lateral {};
         float           scale = 1.0f;
 
-        grid.ForEachNear(in.pos, 3.0f, [&](const Agent &other) {
+        const float searchRadius = std::max(3.0f, in.selfRadius + grid.MaxRadius() + in.extraMargin + 1.0f);
+        grid.ForEachNear(in.pos, searchRadius, [&](const Agent &other) {
             if(other.id == in.selfId || other.id == in.ignoreId)
             {
                 return;
             }
             const glm::vec3 rel   = Flat(other.pos - in.pos);
             const float     dist  = std::sqrt(rel.x * rel.x + rel.z * rel.z);
-            const float     reach = in.selfRadius + other.radius;
-            if(dist < 1e-4f || dist > reach + 0.9f)
+            const float     reach = in.selfRadius + other.radius + in.extraMargin;
+            if(dist < 1e-4f)
+            {
+                // Coincident: opposite, stable directions chosen from the id pair.
+                const float a = static_cast<float>(Hash(std::min(in.selfId, other.id),
+                                                        std::max(in.selfId, other.id)) & 0xffffu) /
+                                65536.0f * 6.2831853f;
+                const float s = in.selfId < other.id ? 1.0f : -1.0f;
+                lateral += glm::vec3 {std::cos(a), 0.0f, std::sin(a)} * s;
+                return;
+            }
+            if(dist > reach + 0.9f)
             {
                 return;
             }
@@ -286,10 +373,13 @@ namespace WildBehavior
         });
 
         // Scenery ahead: bend toward the freer side, remembering the preferred one.
-        if(in.clearForward < kBrakeDistance)
+        const float look = in.lookAhead > 0.0f ? std::clamp(in.lookAhead, kBrakeDistance, 1.6f)
+                                               : kBrakeDistance;
+        if(in.clearForward < look)
         {
-            const bool leftBetter  = in.clearLeft > in.clearRight + 0.2f;
-            const bool rightBetter = in.clearRight > in.clearLeft + 0.2f;
+            // Only abandon the stored side when the other one is clearly freer.
+            const bool leftBetter  = in.clearLeft > in.clearRight + 0.3f;
+            const bool rightBetter = in.clearRight > in.clearLeft + 0.3f;
             float      pass        = in.sideSign;
             if(leftBetter)
             {
@@ -307,20 +397,35 @@ namespace WildBehavior
             }
             else
             {
-                const float urgency = 1.0f - std::clamp(in.clearForward / kBrakeDistance, 0.0f, 1.0f);
+                const float urgency = 1.0f - std::clamp(in.clearForward / look, 0.0f, 1.0f);
                 lateral += perp * pass * (0.6f + 1.4f * urgency);
-                scale = std::min(scale, std::clamp(0.6f + in.clearForward / kBrakeDistance, 0.6f, 1.0f));
+                scale = std::min(scale, std::clamp(0.6f + in.clearForward / look, 0.6f, 1.0f));
             }
         }
 
+        const float lateralLen = glm::length(lateral);
+        if(lateralLen > kMaxLateral)
+        {
+            lateral *= kMaxLateral / lateralLen;
+        }
         glm::vec3 steered = SafeNormalize(in.desired + lateral, in.desired);
         out.dir           = steered;
         out.speedScale    = scale;
 
-        // Brake into the destination.
-        if(in.distToGoal < 1.0f)
+        // Brake into the destination. Finite goals stop explicitly; the reduction combines with
+        // the neighbour/obstacle ones by minimum, never by product.
+        if(in.finiteGoal)
         {
-            out.speedScale = std::min(out.speedScale, std::clamp(in.distToGoal / 1.0f, 0.25f, 1.0f));
+            const float remaining = in.distToGoal - in.arriveRadius;
+            if(in.speed > 0.0f)
+            {
+                const float cap = ArrivalSpeed(in.speed, remaining, in.brakeDecel, in.stepSeconds);
+                out.speedScale  = std::min(out.speedScale, cap / in.speed);
+            }
+            else if(remaining <= 0.0f)
+            {
+                out.speedScale = 0.0f;
+            }
         }
         return out;
     }

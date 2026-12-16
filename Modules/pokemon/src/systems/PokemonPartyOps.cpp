@@ -12,6 +12,7 @@
 
 #include "CharacterControllerComponent.hpp"
 #include "LocomotionClips.hpp"
+#include "LocomotionTuning.hpp"
 #include "ThirdPersonCameraComponent.hpp"
 
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
@@ -43,6 +44,13 @@ namespace
         clips.jumpFall  = std::string(ClipFor(speciesId, ClipRole::JumpFall));
         clips.jumpLand  = std::string(ClipFor(speciesId, ClipRole::JumpLand));
         return clips;
+    }
+
+    /// Physical limits only; the AI preferences of the species do not apply to direct control.
+    LocomotionTuning TuningFor(const SpeciesDef &species)
+    {
+        return {species.locomotion.accelMul, species.locomotion.brakeMul,
+                species.locomotion.turnMul};
     }
 
     void Rename(fr::Registry &registry, fr::Entity entity, std::string_view name)
@@ -116,7 +124,8 @@ namespace
             fg::TransformComponent {.position = pos, .rotation = rot}, member.identity, member.ivs,
             member.stats, member.types, member.vitals, moveset, PokemonCombatState {},
             PokemonStatus {}, member.effects, PokemonTeam {.team = PokemonTeamId::kPlayer},
-            PlayerTag {}, LocomotionFor(member.identity.speciesId));
+            PlayerTag {}, LocomotionFor(member.identity.speciesId),
+            TuningFor(*species));
         svc.registry.ExecuteTasks();
 
         fr::Entity visual = fr::NullEntity;

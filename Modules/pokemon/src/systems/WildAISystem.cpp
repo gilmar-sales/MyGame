@@ -18,12 +18,20 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <random>
 #include <string>
 
 namespace {
 
     thread_local std::mt19937 rng{std::random_device{}()};
+
+#ifdef WILDAI_DIAG
+    // Compile-time diagnostics: state transitions and back-off reasons, never per frame.
+    #define WILDAI_DIAG_LOG(...) std::fprintf(stderr, "[wildai] " __VA_ARGS__)
+#else
+    #define WILDAI_DIAG_LOG(...) ((void)0)
+#endif
 
     /// How long a wild Pokémon stands still after spotting the player (Alert clip plays once).
     constexpr float kAlertSeconds = 0.9f;
@@ -348,11 +356,17 @@ void WildAISystem::Update(float deltaTime) {
                         ~TickEnd() { fn(); }
                     } tickEnd{applyLoco};
 
-                    const auto setState = [&](std::int64_t next, const char *) {
+                    const auto setState = [&](std::int64_t next, const char *reason) {
                         if (ai.state == next) {
                             return;
                         }
+                        WILDAI_DIAG_LOG("entity %llu state %lld -> %lld (%s)\n",
+                                        static_cast<unsigned long long>(selfId),
+                                        static_cast<long long>(ai.state),
+                                        static_cast<long long>(next), reason);
+                        (void)reason;
                         ai.state = next;
+                        ai.holding = false;
                         ai.hasDest = false;
                         ai.loseTimer = 0.0f;
                         ai.safeTimer = 0.0f;
@@ -377,10 +391,14 @@ void WildAISystem::Update(float deltaTime) {
                     // Returns true once within `arrive` of the destination.
                     const auto locomote = [&](const glm::vec3 &dest, float speed, ClipRole clip,
                                               std::uint64_t ignoreId, const glm::vec3 *face,
-                                              float arrive) -> bool {
+                                              float arrive, bool brake = true) -> bool {
                         const glm::vec3 to = Flat(dest - pos);
                         const float dist = glm::length(to);
-                        if (dist <= arrive) {
+                        // Finite goals stop with hysteresis (resume radius > stop radius);
+                        // directional goals (flee) keep the plain threshold.
+                        ai.holding = brake ? WildBehavior::UpdateHolding(ai.holding, dist, arrive)
+                                           : dist <= arrive;
+                        if (ai.holding) {
                             stopMoving(ClipRole::Idle);
                             return true;
                         }
@@ -412,6 +430,16 @@ void WildAISystem::Update(float deltaTime) {
                         in.clearRight = ai.clearR;
                         in.sideSign = ai.sideSign;
                         in.distToGoal = dist;
+                        in.selfRadius = WildPhysics::kRadius;
+                        in.extraMargin = ai.personalMargin;
+                        in.finiteGoal = brake;
+                        in.arriveRadius = arrive;
+                        in.speed = speed;
+                        in.brakeDecel = Locomotion::Settings{}.brakeDecel * ai.profBrake;
+                        in.stepSeconds = dt;
+                        in.lookAhead = WildBehavior::LookAhead(
+                                std::min(speed, std::max(ai.locoCmdSpeed, 0.5f)), in.brakeDecel,
+                                WildPhysics::kRadius, 0.25f);
                         const WildBehavior::SteerOutput out = WildBehavior::Steer(in, mGrid);
 
                         const float moveSpeed = speed * out.speedScale;
@@ -433,6 +461,10 @@ void WildAISystem::Update(float deltaTime) {
                                                               (pos.z - ai.progressZ) * (pos.z - ai.progressZ));
                                 if (WildBehavior::IsStuck(moved, ai.progressExpected)) {
                                     ++ai.stuckCount;
+                                    WILDAI_DIAG_LOG("entity %llu stuck #%lld moved %.2f expected %.2f\n",
+                                                    static_cast<unsigned long long>(selfId),
+                                                    static_cast<long long>(ai.stuckCount), moved,
+                                                    ai.progressExpected);
                                     ai.backoffTimer = 0.45f;
                                     ai.sideSign = -ai.sideSign;
                                 } else {
@@ -622,7 +654,7 @@ void WildAISystem::Update(float deltaTime) {
                                 const float a = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), 77) * 6.2831853f;
                                 const glm::vec3 spot = shelterPos + glm::vec3{std::cos(a), 0.0f, std::sin(a)} *
                                                                            (shelterR * 0.5f);
-                                locomote(spot, ai.moveSpeed * 1.85f, ClipRole::Run, 0, nullptr, 0.3f);
+                                locomote(spot, ai.moveSpeed * 1.85f, ClipRole::Run, 0, nullptr, 0.3f, false);
                                 return;
                             }
                         }
@@ -649,7 +681,7 @@ void WildAISystem::Update(float deltaTime) {
                             const float side = ai.sideSign;
                             dest = home + SafeNormalize(fromHome) * maxFromHome + SafeNormalize(tangent) * side * 2.0f;
                         }
-                        locomote(dest, ai.moveSpeed * 1.85f, ClipRole::Run, 0, nullptr, 0.2f);
+                        locomote(dest, ai.moveSpeed * 1.85f, ClipRole::Run, 0, nullptr, 0.2f, false);
                         return;
                     }
 
@@ -787,19 +819,19 @@ void WildAISystem::Update(float deltaTime) {
                         }
 
                         if (ai.intent == 3) {
-                            locomote(pos - toT * 2.5f, ai.moveSpeed * 1.2f, ClipRole::Walk, targetId, &toT, 0.2f);
+                            locomote(pos - toT * 2.5f, ai.moveSpeed * 1.2f, ClipRole::Walk, targetId, &toT, 0.2f, false);
                             return;
                         }
 
                         if (ai.intent == 2) {
                             // Hold a comfortable gap; strafe instead of standing still.
                             if (dist < 2.5f) {
-                                locomote(pos - toT * 2.0f, ai.moveSpeed, ClipRole::Walk, targetId, &toT, 0.2f);
+                                locomote(pos - toT * 2.0f, ai.moveSpeed, ClipRole::Walk, targetId, &toT, 0.2f, false);
                             } else if (dist > 4.5f) {
                                 locomote(tpos, runSpeed, ClipRole::Run, targetId, nullptr, 3.5f);
                             } else {
                                 const glm::vec3 side{-toT.z * ai.strafeSign, 0.0f, toT.x * ai.strafeSign};
-                                locomote(pos + side * 2.0f, ai.moveSpeed * 0.6f, ClipRole::Walk, targetId, &toT, 0.1f);
+                                locomote(pos + side * 2.0f, ai.moveSpeed * 0.6f, ClipRole::Walk, targetId, &toT, 0.1f, false);
                                 if (ai.stuckCount > 0) {
                                     ai.strafeSign = -ai.strafeSign;
                                 }
@@ -813,7 +845,12 @@ void WildAISystem::Update(float deltaTime) {
                         const float slotAngle = (static_cast<float>(ai.seed % 5) - 2.0f) * 0.3f;
                         const glm::vec3 fromTarget = WildBehavior::RotateY(-toT, slotAngle);
                         const glm::vec3 spot = tpos + fromTarget * standOff;
-                        if (locomote(spot, runSpeed, ClipRole::Run, targetId, nullptr, 0.25f)) {
+                        // Same convention as the attack check (dist <= reach*0.9 + 0.3): the
+                        // stop radius never lets the stop point fall outside it.
+                        const float strikeLimit = ai.desiredReach * 0.9f + 0.3f;
+                        const float arriveCombat =
+                                std::clamp(strikeLimit - standOff - 0.02f, 0.05f, 0.25f);
+                        if (locomote(spot, runSpeed, ClipRole::Run, targetId, nullptr, arriveCombat)) {
                             faceFlat(toT);
                             ai.decisionTimer = 0.0f; // arrived: decide immediately
                         } else if (inReachNow && ai.losClear) {
@@ -833,7 +870,7 @@ void WildAISystem::Update(float deltaTime) {
                             // Give space, then keep watching.
                             if (distPlayer < ai.alertRadius * 0.85f) {
                                 const glm::vec3 away = SafeNormalize(-toPlayer);
-                                locomote(pos + away * 3.0f, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.2f);
+                                locomote(pos + away * 3.0f, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.2f, false);
                             } else {
                                 faceFlat(toPlayer);
                                 stopMoving(ClipRole::Idle);
@@ -868,8 +905,10 @@ void WildAISystem::Update(float deltaTime) {
                                 case WildPersonality::kCowardly: wWalk = 0.5f; wRest = 0.3f; break;
                                 default: break;
                             }
-                            const std::uint64_t n = static_cast<std::uint64_t>(ai.wanderTimer * 1000.0f) +
-                                                    static_cast<std::uint64_t>(mTime * 10.0f);
+                            // One counter per decision (not elapsed time): same seed, same
+                            // choices at any frame rate.
+                            const std::uint64_t n =
+                                    static_cast<std::uint64_t>(ai.decisionCount++) * 4;
                             const float roll = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n);
                             if (roll < wWalk) {
                                 ai.activity = kWalk;
@@ -879,10 +918,9 @@ void WildAISystem::Update(float deltaTime) {
                                 ai.activity = kLook;
                             }
                             ai.hasDest = false;
-                            ai.wanderTimer += 1.0f; // advances the deterministic sequence
                             const float u = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n + 1);
                             if (ai.activity == kRest) {
-                                ai.activityTimer = 1.0f + 2.5f * u;
+                                ai.activityTimer = ai.restMin + (ai.restMax - ai.restMin) * u;
                             } else if (ai.activity == kLook) {
                                 ai.activityTimer = 1.0f + 1.5f * u;
                                 const float a = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n + 2) * 6.2831853f;
@@ -905,20 +943,29 @@ void WildAISystem::Update(float deltaTime) {
 
                         // Walk: pick a reachable, uncrowded, internal point.
                         if (!ai.hasDest) {
-                            const std::uint64_t n = static_cast<std::uint64_t>(mTime * 10.0f);
+                            const std::uint64_t n =
+                                    static_cast<std::uint64_t>(ai.decisionCount++) * 16 + 1000003ull;
                             float bestScore = -1e9f;
                             glm::vec3 best = pos;
                             const float minStep = 2.0f;
-                            const float maxStep = 3.0f + ai.spawnRadius * 0.6f;
-                            for (int i = 0; i < 6; ++i) {
-                                const std::uint64_t k = n * 8 + static_cast<std::uint64_t>(i) * 3;
-                                const float ang = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), k) * 6.2831853f;
+                            const float maxStep = std::max(minStep, (3.0f + ai.spawnRadius * 0.6f) * ai.wanderRange);
+                            const float limit = std::max(1.0f, ai.spawnRadius * 0.9f);
+                            // Continue from the current pose with a bounded turn (+-35 deg); the
+                            // pull toward home grows smoothly near the territory limit.
+                            const float yaw = Locomotion::QuatToYaw(transform.rotation);
+                            const glm::vec3 base{std::sin(yaw), 0.0f, std::cos(yaw)};
+                            const float edge = WildBehavior::EdgeWeight(homeDist, limit);
+                            const float dev = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n) * 2.0f - 1.0f;
+                            const glm::vec3 heading = WildBehavior::ExploreHeading(base, Flat(home - pos), edge, dev);
+                            // A few lateral alternatives if the first goal is crowded; never an open search.
+                            const float extras[3] = {0.0f, 0.9f * ai.sideSign, -0.9f * ai.sideSign};
+                            for (int i = 0; i < 3; ++i) {
+                                const std::uint64_t k = n + 1 + static_cast<std::uint64_t>(i) * 3;
                                 const float len = minStep + (maxStep - minStep) *
                                                   WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), k + 1);
-                                glm::vec3 cand = pos + glm::vec3{std::cos(ang), 0.0f, std::sin(ang)} * len;
+                                glm::vec3 cand = pos + WildBehavior::RotateY(heading, extras[i]) * len;
                                 // Soft edge: pull candidates back inside 90% of the territory.
                                 const glm::vec3 fromHome = Flat(cand - home);
-                                const float limit = std::max(1.0f, ai.spawnRadius * 0.9f);
                                 const float fh = glm::length(fromHome);
                                 if (fh > limit) {
                                     cand = home + fromHome / fh * limit;
@@ -944,6 +991,7 @@ void WildAISystem::Update(float deltaTime) {
                             ai.destX = best.x;
                             ai.destZ = best.z;
                             ai.hasDest = true;
+                            ai.holding = false;
                             ai.stuckCount = 0;
                             const float travel = glm::length(Flat(best - pos));
                             ai.activityTimer = travel / std::max(ai.moveSpeed, 0.1f) * 1.8f + 1.0f;
@@ -952,9 +1000,9 @@ void WildAISystem::Update(float deltaTime) {
                         const glm::vec3 dest{ai.destX, pos.y, ai.destZ};
                         if (locomote(dest, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.4f)) {
                             ai.activity = kRest;
-                            ai.activityTimer = 0.5f + 1.5f * WildBehavior::Unit(
-                                                                static_cast<std::uint64_t>(ai.seed),
-                                                                static_cast<std::uint64_t>(mTime * 10.0f));
+                            ai.activityTimer = 0.5f * ai.restMin + 0.6f * (ai.restMax - ai.restMin) *
+                                               WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed),
+                                                                  static_cast<std::uint64_t>(ai.decisionCount++) * 16 + 7);
                             ai.hasDest = false;
                         } else if (ai.stuckCount >= 3) {
                             // Blocked path: abandon this goal and choose another later.

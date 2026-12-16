@@ -203,6 +203,13 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     ai.alertRadius = area.alertRadius;
     ai.spawnRadius = area.spawnRadius;
     ai.wanderTimer = 0.5f + Rand01();
+    ai.profAccel      = species->locomotion.accelMul;
+    ai.profBrake      = species->locomotion.brakeMul;
+    ai.profTurn       = species->locomotion.turnMul;
+    ai.restMin        = species->locomotion.restMin;
+    ai.restMax        = species->locomotion.restMax;
+    ai.wanderRange    = species->locomotion.wanderRange;
+    ai.personalMargin = species->locomotion.personalMargin;
     ai.seed        = static_cast<std::int64_t>(rng() & 0x7fffffffu);
     ai.sideSign    = Rand01() < 0.5f ? -1.0f : 1.0f;
     ai.strafeSign  = ai.sideSign;

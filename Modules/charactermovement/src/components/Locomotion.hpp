@@ -50,6 +50,38 @@ namespace Locomotion
         float maxSubstep   = 1.0f / 60.0f;
     };
 
+    /// Per-entity physical multipliers (species profile). 1 = the shared defaults.
+    struct Profile
+    {
+        float accelMul = 1.0f;
+        float brakeMul = 1.0f;
+        float turnMul  = 1.0f;
+    };
+
+    /// Settings scaled by a profile. Non-finite or non-positive multipliers are ignored.
+    [[nodiscard]] inline Settings Scale(const Settings &base, const Profile &p)
+    {
+        const auto ok = [](float m) { return std::isfinite(m) && m > 0.0f; };
+        Settings   s  = base;
+        if(ok(p.accelMul))
+        {
+            s.groundAccel *= p.accelMul;
+        }
+        if(ok(p.brakeMul))
+        {
+            s.brakeDecel *= p.brakeMul;
+        }
+        if(ok(p.turnMul))
+        {
+            s.turnStill *= p.turnMul;
+            s.turnWalk *= p.turnMul;
+            s.turnRun *= p.turnMul;
+            s.turnCrouch *= p.turnMul;
+            s.turnAir *= p.turnMul;
+        }
+        return s;
+    }
+
     /// Per-entity state. Zero-initialised means "not initialised yet".
     struct State
     {

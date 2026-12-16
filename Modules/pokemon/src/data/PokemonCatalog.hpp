@@ -110,6 +110,21 @@ struct SpeciesClips
     std::string jumpLand   = "Jump Land";
 };
 
+/// Optional "locomotion" block of a species. Defaults reproduce the shared phase-1 values, so
+/// an absent block (or an invalid field, which is reported and ignored) changes nothing.
+struct SpeciesLocomotion
+{
+    // Physical limits (also applied to the player while controlling this species).
+    float accelMul = 1.0f; ///< Multiplier on ground acceleration.
+    float brakeMul = 1.0f; ///< Multiplier on braking deceleration.
+    float turnMul  = 1.0f; ///< Multiplier on every turn rate.
+    // Wild AI preferences.
+    float restMin        = 1.0f; ///< Seconds of resting between walks (min).
+    float restMax        = 3.5f; ///< ... (max).
+    float wanderRange    = 1.0f; ///< Multiplier on how far an exploration step reaches.
+    float personalMargin = 0.0f; ///< Extra spacing kept from neighbours, in units.
+};
+
 /// Loaded from the "species" array of Resources/Config/pokemon.json (see LoadSpeciesCatalog).
 struct SpeciesDef
 {
@@ -134,6 +149,7 @@ struct SpeciesDef
     /// Resources-relative GLB rendered into a portrait snapshot when no portrait file exists.
     std::string      model;
     SpeciesClips     clips;
+    SpeciesLocomotion locomotion;
     /// Default attack slots 1–4 as catalog ids. Empty entries are allowed.
     std::array<std::string, 4> moves;
 };

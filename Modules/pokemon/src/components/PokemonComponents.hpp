@@ -183,6 +183,20 @@ struct WildPokemonAI
     float        locoYaw  = 0.0f;
     float        locoTurnSign = 1.0f;
     bool         locoInit = false;
+    /// Species locomotion profile, resolved once at spawn (never read from JSON per tick).
+    /// Physical: multipliers on the shared limits. AI: rest range (s), exploration reach
+    /// multiplier and extra neighbour spacing.
+    float        profAccel = 1.0f;
+    float        profBrake = 1.0f;
+    float        profTurn  = 1.0f;
+    float        restMin   = 1.0f;
+    float        restMax   = 3.5f;
+    float        wanderRange = 1.0f;
+    float        personalMargin = 0.0f;
+    /// Counts exploration decisions; drives the deterministic sequence independent of FPS.
+    std::int64_t decisionCount = 0;
+    /// Stopped at the destination; leaves only beyond the (larger) resume radius.
+    bool         holding = false;
     /// Latest AI command (written at AI rate, integrated every frame by WildLocomotionSystem).
     bool         cmdActive  = false;
     bool         cmdHasVel  = false;

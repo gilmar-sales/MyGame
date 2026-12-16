@@ -20,7 +20,7 @@ void WildLocomotionSystem::Update(float deltaTime)
     {
         return;
     }
-    const Locomotion::Settings settings {};
+    const Locomotion::Settings baseSettings {};
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, WildPokemonAI &ai, fg::RigidBodyComponent &rb,
@@ -31,6 +31,9 @@ void WildLocomotionSystem::Update(float deltaTime)
             }
 
             const glm::vec3 meas = mPhysics->GetCharacterVelocity(entity);
+
+            const Locomotion::Settings settings = Locomotion::Scale(
+                baseSettings, {ai.profAccel, ai.profBrake, ai.profTurn});
 
             Locomotion::State st;
             st.yaw         = ai.locoYaw;

@@ -5,6 +5,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
 
@@ -193,6 +194,70 @@ namespace
         return true;
     }
 
+    // "locomotion" is an optional object. A bad value never fails the catalog: it is reported
+    // (species + field) on stderr and the default is kept, so the game still starts.
+    bool ReadLocomotion(const simdjson::dom::element &entry, SpeciesDef &def, std::string &error)
+    {
+        simdjson::dom::element node;
+        const simdjson::error_code absent = entry.at_key("locomotion").get(node);
+        if(absent == simdjson::NO_SUCH_FIELD)
+        {
+            return true;
+        }
+        simdjson::dom::object object;
+        if(absent || node.get_object().get(object))
+        {
+            error = "'locomotion' must be an object";
+            return false;
+        }
+        const auto warn = [&](std::string_view field, const char *why) {
+            std::fprintf(stderr, "[pokemon] species '%s': locomotion.%.*s %s; using default\n",
+                         def.id.c_str(), static_cast<int>(field.size()), field.data(), why);
+        };
+        SpeciesLocomotion loc;
+        for(const simdjson::dom::key_value_pair field : object)
+        {
+            const std::string_view name = field.key;
+            float *target = nullptr;
+            float  lo = 0.0f;
+            float  hi = 1e6f;
+            bool   positive = false;
+            if(name == "accelMul")            { target = &loc.accelMul; positive = true; hi = 4.0f; }
+            else if(name == "brakeMul")       { target = &loc.brakeMul; positive = true; hi = 4.0f; }
+            else if(name == "turnMul")        { target = &loc.turnMul; positive = true; hi = 4.0f; }
+            else if(name == "restMin")        { target = &loc.restMin; hi = 60.0f; }
+            else if(name == "restMax")        { target = &loc.restMax; hi = 60.0f; }
+            else if(name == "wanderRange")    { target = &loc.wanderRange; positive = true; hi = 4.0f; }
+            else if(name == "personalMargin") { target = &loc.personalMargin; hi = 2.0f; }
+            if(target == nullptr)
+            {
+                error = "unknown locomotion field '" + std::string(name) + "'";
+                return false;
+            }
+            double number = 0.0;
+            if(field.value.get_double().get(number) || !std::isfinite(number))
+            {
+                warn(name, "must be a finite number");
+                continue;
+            }
+            const float value = static_cast<float>(number);
+            if((positive && value <= 0.0f) || value < lo || value > hi)
+            {
+                warn(name, positive ? "is out of range (> 0 required)" : "is out of range");
+                continue;
+            }
+            *target = value;
+        }
+        if(loc.restMin > loc.restMax)
+        {
+            warn("restMin", "is greater than restMax");
+            loc.restMin = SpeciesLocomotion {}.restMin;
+            loc.restMax = SpeciesLocomotion {}.restMax;
+        }
+        def.locomotion = loc;
+        return true;
+    }
+
     // "moves" is an optional array of up to four catalog ids for attack slots 1-4. Empty
     // strings keep a slot unassigned; any other id must exist in the move catalog.
     bool ReadMoves(const simdjson::dom::element &entry, std::array<std::string, 4> &moves,
@@ -260,7 +325,8 @@ namespace
                ReadString(entry, "portrait", def.portrait, error) &&
                ReadString(entry, "model", def.model, error) &&
                ReadMoves(entry, def.moves, error) &&
-               ReadClips(entry, def.clips, error);
+               ReadClips(entry, def.clips, error) &&
+               ReadLocomotion(entry, def, error);
     }
 } // namespace
 
