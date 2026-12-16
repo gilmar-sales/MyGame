@@ -45,6 +45,7 @@ void MoveCombatSystem::Update(float deltaTime)
         const MoveDef *def = nullptr;
         glm::vec3 origin {};
         glm::vec3 forward {};
+        float charge = 0.f;
     };
     std::vector<PendingSpawn> pendingSpawns;
 
@@ -82,8 +83,8 @@ void MoveCombatSystem::Update(float deltaTime)
                 return;
             }
 
-            const MoveDef *def = FindMove(combat.activeMove);
-            if(def == nullptr)
+            const MoveDef *base = FindMove(combat.activeMove);
+            if(base == nullptr)
             {
                 combat.phase       = PokemonCombat::kPhaseIdle;
                 combat.pendingSlot = -1;
@@ -91,6 +92,8 @@ void MoveCombatSystem::Update(float deltaTime)
                 return;
             }
 
+            const MoveDef charged = MoveCharge::Apply(*base, combat.castCharge);
+            const MoveDef *def = &charged;
             const glm::vec3 forward {combat.forwardX, 0.0f, combat.forwardZ};
             const glm::vec3 origin {combat.originX, combat.originY, combat.originZ};
 
@@ -147,7 +150,7 @@ void MoveCombatSystem::Update(float deltaTime)
                 {
                     return;
                 }
-                PokemonCombat::ResolveHit(*mRegistry, mPhysics, mAnimation, entity, *def,
+                PokemonCombat::ResolveHit(*mRegistry, mPhysics, mAnimation, entity, *def, forward,
                                           candidates);
                 finishAndCooldown();
                 return;
@@ -178,7 +181,9 @@ void MoveCombatSystem::Update(float deltaTime)
                     const float traveled =
                         glm::length(glm::vec3 {pos.x - origin.x, 0.0f, pos.z - origin.z});
 
-                    glm::vec3 chargeVel = forward * def->chargeSpeed;
+                    const float remaining = std::max(0.f, def->lungeDistance - traveled);
+                    const float speed = std::min(def->chargeSpeed, remaining / std::max(deltaTime, 1e-6f));
+                    glm::vec3 chargeVel = forward * speed;
                     const glm::vec3 current = mPhysics->GetCharacterVelocity(entity);
                     chargeVel.y            = current.y;
                     mPhysics->MoveCharacter(entity, chargeVel);
@@ -201,7 +206,7 @@ void MoveCombatSystem::Update(float deltaTime)
 
                     const bool timedOut =
                         combat.motionT >= 1.0f || combat.phaseTimer <= 0.0f ||
-                        traveled >= def->lungeDistance;
+                        remaining <= 1e-4f;
                     if(timedOut)
                     {
                         finishAndCooldown();
@@ -267,11 +272,11 @@ void MoveCombatSystem::Update(float deltaTime)
                 if(def->projectileCount > 0 && mPrimitives)
                 {
                     pendingSpawns.push_back(
-                        PendingSpawn {entity, def, origin, forward});
+                        PendingSpawn {entity, base, origin, forward, combat.castCharge});
                 }
                 else
                 {
-                    PokemonCombat::ResolveHit(*mRegistry, mPhysics, mAnimation, entity, *def,
+                    PokemonCombat::ResolveHit(*mRegistry, mPhysics, mAnimation, entity, *def, forward,
                                               candidates);
                 }
                 finishAndCooldown();
@@ -283,7 +288,7 @@ void MoveCombatSystem::Update(float deltaTime)
         if(spawn.def != nullptr)
         {
             PokemonProjectileUtil::SpawnForMove(*mRegistry, *mPrimitives, mAssets.get(), spawn.owner,
-                                                *spawn.def, spawn.origin, spawn.forward);
+                                                *spawn.def, spawn.origin, spawn.forward, spawn.charge);
         }
     }
 }

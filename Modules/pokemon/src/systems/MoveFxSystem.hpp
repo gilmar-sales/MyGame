@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Frigga/Macro.hpp>
+#include <Frigga/Asset/AssetRegistry.hpp>
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
@@ -10,7 +11,10 @@
 class MoveFxSystem: public fr::System
 {
   public:
-    explicit MoveFxSystem(const skr::Arc<fr::Registry> &registry);
+    MoveFxSystem(const skr::Arc<fr::Registry> &registry, const skr::Arc<fg::AssetRegistry> &assets);
 
     void Update(float deltaTime) override;
+
+  private:
+    skr::Arc<fg::AssetRegistry> mAssets;
 };

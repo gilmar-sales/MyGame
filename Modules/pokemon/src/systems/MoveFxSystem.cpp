@@ -6,6 +6,7 @@
 #include "systems/MoveFxBus.hpp"
 
 #include <Frigga/ECS/Components/NameComponent.hpp>
+#include <Frigga/ECS/Components/BillboardComponent.hpp>
 #include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
@@ -94,6 +95,43 @@ namespace
         return registry.CreateEntity(fg::NameComponent {.name = "MoveFx"},
                                      fg::TransformComponent {.position = v.origin}, instance,
                                      emitter);
+    }
+
+    // Native scene billboards persist between fixed simulation steps. Contact art
+    // is centered inside the target, so it must remain visible over its mesh.
+    void SpawnContact(fr::Registry &registry, fg::AssetRegistry *assets, const Visual &v)
+    {
+        const bool claw = v.kind == MoveFxKind::ScratchSlash || v.kind == MoveFxKind::ScratchMiss;
+        const bool pop = v.kind == MoveFxKind::BubblePop;
+        const char *file = claw ? "Textures/VFX/claw.png" :
+                           pop ? "Textures/VFX/splash.png" : "Textures/VFX/tackle.png";
+        fg::BillboardComponent art;
+        art.depthTest = false;
+        if(assets)
+        {
+            if(auto image = assets->LoadTexture(file))
+                art.textureId = image->textureId;
+        }
+        if(!art.textureId)
+            art.color = pop ? glm::vec4(0.3f, 0.85f, 1, 1) : glm::vec4(1, 0.8f, 0.25f, 1);
+
+        for(int i = 0; i < (claw ? 3 : 1); ++i)
+        {
+            MoveFxInstance fx;
+            fx.kind = v.kind;
+            fx.origin = v.origin;
+            fx.normal = v.normal;
+            fx.duration = v.duration;
+            fx.emitUntil = v.emitUntil;
+            fx.age = -0.028f * i;
+            const float offset = claw ? (i - 1) * 0.14f : 0.0f;
+            art.localOffset = {offset, -offset};
+            art.size = glm::vec2(claw ? 0.92f : 0.74f);
+            art.color.a = i == 0 ? 1.0f : 0.0f;
+            registry.CreateEntity(fg::NameComponent {.name = "MoveContact"},
+                                  fg::TransformComponent {.position = v.origin}, fx, art,
+                                  ToComponent(v.emitter, v.hasEmitter));
+        }
     }
 
     // --- Presets ---------------------------------------------------------------------------
@@ -236,7 +274,7 @@ namespace
         });
     }
 
-    void HandleContact(fr::Registry &registry, const MoveFxEvent &e, const MoveDef &def)
+    void HandleContact(fr::Registry &registry, fg::AssetRegistry *assets, const MoveFxEvent &e, const MoveDef &def)
     {
         if(def.delivery == MoveDelivery::Beam)
         {
@@ -254,12 +292,12 @@ namespace
         if(def.id == "scratch")
         {
             v.kind     = MoveFxKind::ScratchSlash;
-            v.duration = 0.22f;
+            v.duration = 0.29f;
         }
         else if(def.id == "tackle")
         {
             v.kind     = MoveFxKind::TackleStar;
-            v.duration = 0.12f;
+            v.duration = 0.32f;
         }
         else if(def.id == "headbutt")
         {
@@ -327,14 +365,18 @@ namespace
         {
             return;
         }
-        Spawn(registry, v);
+        if(v.kind == MoveFxKind::ScratchSlash || v.kind == MoveFxKind::TackleStar ||
+           v.kind == MoveFxKind::BubblePop)
+            SpawnContact(registry, assets, v);
+        else
+            Spawn(registry, v);
     }
 
-    void HandleMiss(fr::Registry &registry, const MoveFxEvent &e, const MoveDef &def)
+    void HandleMiss(fr::Registry &registry, fg::AssetRegistry *assets, const MoveFxEvent &e, const MoveDef &def)
     {
         if(def.delivery == MoveDelivery::Beam)
         {
-            Spawn(registry, BeamVisual(def, e, e.author, def.range, false));
+            Spawn(registry, BeamVisual(def, e, e.author, glm::length(e.end - e.origin), false));
             return;
         }
         if(def.id == "scratch")
@@ -345,8 +387,8 @@ namespace
             v.origin   = e.origin + e.dir * 0.3f;
             v.normal   = e.dir;
             v.dir      = e.dir;
-            v.duration = 0.14f;
-            Spawn(registry, v);
+            v.duration = 0.2f;
+            SpawnContact(registry, assets, v);
         }
         else if(def.id == "vine_whip")
         {
@@ -420,7 +462,7 @@ namespace
         Spawn(registry, v);
     }
 
-    void Handle(fr::Registry &registry, const MoveFxEvent &e)
+    void Handle(fr::Registry &registry, fg::AssetRegistry *assets, const MoveFxEvent &e)
     {
         switch(e.phase)
         {
@@ -439,14 +481,14 @@ namespace
                 }
                 else
                 {
-                    HandleContact(registry, e, *def);
+                    HandleContact(registry, assets, e, *def);
                 }
             }
             break;
         case MoveFxPhase::Miss:
             if(const MoveDef *def = FindMove(e.moveId); def != nullptr)
             {
-                HandleMiss(registry, e, *def);
+                HandleMiss(registry, assets, e, *def);
             }
             break;
         case MoveFxPhase::Expire:
@@ -470,20 +512,33 @@ namespace
     }
 } // namespace
 
-MoveFxSystem::MoveFxSystem(const skr::Arc<fr::Registry> &registry): fr::System(registry) {}
+MoveFxSystem::MoveFxSystem(const skr::Arc<fr::Registry> &registry,
+                           const skr::Arc<fg::AssetRegistry> &assets)
+    : fr::System(registry), mAssets(assets) {}
 
 void MoveFxSystem::Update(float deltaTime)
 {
     // Create visuals first: consumers in this frame see the new instances.
     for(const MoveFxEvent &event : MoveFxBus::Drain())
     {
-        Handle(*mRegistry, event);
+        Handle(*mRegistry, mAssets.get(), event);
     }
 
     std::vector<fr::Entity> toDestroy;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, MoveFxInstance &inst, fg::TransformComponent &transform) {
             inst.age += deltaTime;
+            mRegistry->TryGetComponents<fg::BillboardComponent>(entity, [&](fg::BillboardComponent &art) {
+                const float t = std::clamp(inst.age / inst.duration, 0.0f, 1.0f);
+                const bool pop = inst.kind == MoveFxKind::BubblePop;
+                const bool claw = inst.kind == MoveFxKind::ScratchSlash ||
+                                  inst.kind == MoveFxKind::ScratchMiss;
+                float size = claw ? (art.localOffset.x == 0 ? 1.15f : 0.94f)
+                                  : pop ? 1.05f : 1.48f;
+                art.size = glm::vec2(size * (0.62f + 0.38f * std::min(1.0f, t * 4)));
+                const float opacity = inst.kind == MoveFxKind::ScratchMiss ? 0.6f : 1.0f;
+                art.color.a = inst.age < 0 ? 0.0f : opacity * std::min(1.0f, (1 - t) * 1.8f);
+            });
 
             // Owner gone or knocked out: the effect ends now. Contact visuals have no owner
             // and finish on their own.

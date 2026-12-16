@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Frigga/Macro.hpp>
+#include <Frigga/Physics/Physics.hpp>
 #include <Frigga/Asset/AssetRegistry.hpp>
 #include <Freya/Asset/TexturePool.hpp>
 #include <Frigga/Scene/Scene.hpp>
@@ -14,11 +15,18 @@ class MoveFxRenderSystem: public fr::System
   public:
     MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry, const skr::Arc<fg::Scene> &scene,
                        const skr::Arc<fra::TexturePool> &textures,
-                       const skr::Arc<fg::AssetRegistry> &assets);
+                       const skr::Arc<fg::AssetRegistry> &assets,
+                       const skr::Arc<fg::Physics> &physics);
 
     void PostUpdate(float deltaTime) override;
 
   private:
     skr::Arc<fg::Scene> mScene;
+    skr::Arc<fg::Physics> mPhysics;
     std::uint32_t mFlameTexture = 0;
+    std::uint32_t mHeadbutt = 0;
+    std::uint32_t mSpeed = 0;
+    std::uint32_t mJet = 0;
+    std::uint32_t mSplash = 0;
+    std::uint32_t mScorch = 0;
 };

@@ -4,14 +4,16 @@
 #include "systems/PokemonCombatUtil.hpp"
 #include "systems/PokemonMovesetUtil.hpp"
 
+#include <Frigga/ECS/Components/CameraComponent.hpp>
 #include <Frigga/ECS/Components/NameComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 
 #include <algorithm>
 
 MoveInputSystem::MoveInputSystem(const skr::Arc<fr::Registry> &registry,
-                                 const skr::Arc<fg::Input> &input)
-    : fr::System(registry), mInput(input)
+                                 const skr::Arc<fg::Input> &input,
+                                 const skr::Arc<fg::Physics> &physics)
+    : fr::System(registry), mInput(input), mPhysics(physics)
 {
 }
 
@@ -35,44 +37,80 @@ void MoveInputSystem::Update(float deltaTime)
         moves.cd3 = std::max(0.0f, moves.cd3 - deltaTime);
     });
 
-    // Ctrl + number belongs to the party. While Ctrl is held no ability fires, so a party
-    // command never also attacks.
+    // Sample edges at simulation rate, including while Ctrl owns the party keys.
+    constexpr const char *actions[] = {"Move1", "Move2", "Move3", "Move4"};
+    bool pressed[4];
+    for(int slot = 0; slot < 4; ++slot)
+    {
+        const bool down = mInput->IsDown(actions[slot]);
+        pressed[slot] = down && !mHeld[slot];
+        mHeld[slot] = down;
+    }
     const bool ctrlHeld = mInput->IsDown("ReleaseModifier");
-    const bool pressed[4] = {
-        mInput->WasPressed("Move1") && !ctrlHeld,
-        mInput->WasPressed("Move2") && !ctrlHeld,
-        mInput->WasPressed("Move3") && !ctrlHeld,
-        mInput->WasPressed("Move4") && !ctrlHeld,
-    };
 
-    bool any = false;
-    for(bool p : pressed)
-    {
-        any = any || p;
-    }
-    if(!any)
-    {
-        return;
-    }
+    glm::vec3 aim {};
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity entity, fg::CameraComponent &camera, fg::TransformComponent &) {
+            if(camera.primary)
+            {
+                const auto rotation = fg::TransformUtil::GetWorldPose(*mRegistry, entity).rotation;
+                aim = rotation * glm::vec3 {0, 0, -1};
+                aim.y = 0.0f;
+            }
+        });
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::NameComponent &name, PokemonVitals &vitals,
             PokemonMoveset &moves, PokemonCombatState &combat, fg::TransformComponent &) {
-            if(name.name != "Player" || vitals.knockedOut)
+            int &slot = combat.aimSlot;
+            if(name.name != "Player" || ctrlHeld || vitals.knockedOut)
+            {
+                combat.aimCharge = 0.f;
+                slot = -1;
+                return;
+            }
+
+            auto ready = [&](int index) {
+                return PokemonCombat::CheckMove(*mRegistry, entity, vitals, moves, combat, index)
+                       == PokemonCombat::MoveReject::None;
+            };
+            if(slot >= 0 && !ready(slot))
+            {
+                combat.aimCharge = 0.f;
+                slot = -1;
+            }
+            if(slot < 0)
+            {
+                for(int i = 0; i < 4; ++i)
+                {
+                    if(pressed[i] && ready(i))
+                    {
+                        slot = i;
+                        break;
+                    }
+                }
+            }
+            if(slot < 0)
             {
                 return;
             }
 
-            for(int slot = 0; slot < 4; ++slot)
+            const auto direction = glm::dot(aim, aim) > 1e-6f ? glm::normalize(aim)
+                : PokemonCombat::ForwardFlat(fg::TransformUtil::GetWorldPose(*mRegistry, entity).rotation);
+            if(mPhysics)
             {
-                if(!pressed[slot])
-                {
-                    continue;
-                }
-                if(PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat, slot))
-                {
-                    return;
-                }
+                mPhysics->SetCharacterFacing(entity, glm::quatLookAt(-direction, glm::vec3 {0, 1, 0}));
             }
+            if(mHeld[slot])
+            {
+                // Count the intervals after the first sample. Full charge never auto-casts.
+                if(!pressed[slot])
+                    combat.aimCharge = MoveCharge::Advance(combat.aimCharge, deltaTime);
+                return;
+            }
+            PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat, slot,
+                                        direction, combat.aimCharge);
+            combat.aimCharge = 0.f;
+            slot = -1;
         });
 }

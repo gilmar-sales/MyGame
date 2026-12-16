@@ -3,6 +3,7 @@
 #include <Frigga/ECS/Components/EntityRef.hpp>
 #include <Freyr/Freyr.hpp>
 
+#include <glm/vec3.hpp>
 #include <cstdint>
 #include <string>
 
@@ -95,6 +96,10 @@ struct PokemonCombatState
     float        savedMaxStrength = -1.0f;
     /// Player-only: countdown after KO before respawn (0 = not counting).
     float        koRespawnTimer = 0.0f;
+    // Transient player preview. No move is committed until the button goes up.
+    int          aimSlot = -1;
+    float        aimCharge = 0.0f;
+    float        castCharge = 0.0f; // frozen on release, including delayed hits
 };
 
 struct PokemonStatus
@@ -126,6 +131,7 @@ struct PokemonProjectile
     float        life        = 1.0f;
     float        radius      = 0.2f;
     float        damageScale = 1.0f;
+    float        castCharge = 0.0f;
     /// 0 = razor leaf flake, 1 = leech seed orb
     std::int64_t kind        = 0;
     bool         consumed    = false;
@@ -135,6 +141,12 @@ struct PokemonProjectile
     float spinAxisZ = 0.0f;
     float spinSpeed = 0.0f;
     float spinAngle = 0.0f;
+    float flightTime = 0.0f;
+    float wavePhase = 0.0f;
+    bool grounded = false;
+    bool deflected = false;
+    std::int64_t struck = -1;
+    glm::vec3 groundNormal {0.0f, 1.0f, 0.0f};
 };
 
 /// 0 = player, 1 = wild (same-team entities do not target each other).

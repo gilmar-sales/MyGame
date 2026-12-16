@@ -4,6 +4,7 @@
 #include "components/StatusEffectComponents.hpp"
 #include "data/ElementType.hpp"
 #include "systems/MoveFxBus.hpp"
+#include "systems/MoveCharge.hpp"
 #include "systems/StatusEffectUtil.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/StatFormulas.hpp"
@@ -305,7 +306,7 @@ namespace PokemonCombat
     }
 
     inline void PushFxContact(fr::Registry &registry, fr::Entity attacker, fr::Entity defender,
-                              const MoveDef &move)
+                              const MoveDef &move, const glm::vec3 *contact = nullptr)
     {
         const glm::vec3 from = fg::TransformUtil::GetWorldPose(registry, attacker).position;
         const glm::vec3 to   = fg::TransformUtil::GetWorldPose(registry, defender).position;
@@ -319,7 +320,7 @@ namespace PokemonCombat
         event.target = defender;
         event.origin = from + glm::vec3 {0.0f, 0.6f, 0.0f};
         event.dir    = dir;
-        event.end    = to + glm::vec3 {0.0f, 0.6f, 0.0f};
+        event.end    = contact ? *contact : to + glm::vec3 {0.0f, 0.6f, 0.0f};
         event.normal = dir;
         MoveFxBus::Push(std::move(event));
     }
@@ -529,14 +530,17 @@ namespace PokemonCombat
     /// Starts a move slot if idle, off cooldown, and has stamina. Returns true on success.
     inline bool TryStartMove(fr::Registry &registry, fr::Entity entity, PokemonVitals &vitals,
                              PokemonMoveset &moves, PokemonCombatState &combat, int slot,
-                             const glm::vec3 &forwardOverride = {})
+                             const glm::vec3 &forwardOverride = {},
+                             float charge = MoveCharge::kCatalogCast)
     {
         if(CheckMove(registry, entity, vitals, moves, combat, slot) != MoveReject::None)
         {
             return false;
         }
         const std::string &moveId = MoveIdAt(moves, slot);
-        const MoveDef *    def    = FindMove(moveId);
+        combat.castCharge = charge;
+        const MoveDef charged = MoveCharge::Apply(*FindMove(moveId), charge);
+        const MoveDef *def = &charged;
 
         const auto pose = fg::TransformUtil::GetWorldPose(registry, entity);
         glm::vec3  forward =
@@ -672,7 +676,7 @@ namespace PokemonCombat
     inline bool ApplyDamage(fr::Registry &registry, const skr::Arc<fg::Physics> &physics,
                             const skr::Arc<fg::AnimationController> &animation, fr::Entity attacker,
                             fr::Entity defender, const MoveDef &move, float powerScale = 1.0f,
-                            bool applyKnockback = false)
+                            bool applyKnockback = false, const glm::vec3 *contact = nullptr)
     {
         if(!registry.HasComponent<PokemonVitals>(defender) ||
            !registry.HasComponent<PokemonStats>(attacker) ||
@@ -736,7 +740,7 @@ namespace PokemonCombat
                         const int dmg = CalcDamage(scaledPower, offense, defense, stab, typeMult,
                                                    RandomFactor());
                         defVitals.hp  = std::max(0.0f, defVitals.hp - static_cast<float>(dmg));
-                        PushFxContact(registry, attacker, defender, move);
+                        PushFxContact(registry, attacker, defender, move, contact);
                         if(defVitals.hp <= 0.0f)
                         {
                             defVitals.knockedOut = true;
@@ -867,11 +871,10 @@ namespace PokemonCombat
 
     inline void ResolveHit(fr::Registry &registry, const skr::Arc<fg::Physics> &physics,
                            const skr::Arc<fg::AnimationController> &animation, fr::Entity attacker,
-                           const MoveDef &move,
+                           const MoveDef &move, const glm::vec3 &forward,
                            const std::vector<std::pair<fr::Entity, glm::vec3>> &candidates)
     {
         const auto pose = fg::TransformUtil::GetWorldPose(registry, attacker);
-        const glm::vec3 forward = ForwardFlat(pose.rotation);
         const glm::vec3 origin  = pose.position + glm::vec3 {0.0f, 0.6f, 0.0f} + forward * 0.4f;
         const fr::Entity target =
             FindTarget(registry, physics, attacker, origin, forward, move, candidates);

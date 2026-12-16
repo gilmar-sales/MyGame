@@ -102,6 +102,8 @@ namespace
         bool                              fainted = false;
         std::vector<StatusEffectInstance> effects;
         PokemonMoveset                    moves;
+        int                               aimSlot = -1;
+        float                             aimCharge = 0.f;
     };
 
     /// One row of the party list, filled from the stored member or from the live field entity.
@@ -183,6 +185,10 @@ namespace
         });
         registry.TryGetComponents<PokemonMoveset>(entity,
                                                   [&](PokemonMoveset &moves) { view.moves = moves; });
+        registry.TryGetComponents<PokemonCombatState>(entity, [&](PokemonCombatState &combat) {
+            view.aimSlot = combat.aimSlot;
+            view.aimCharge = combat.aimCharge;
+        });
         registry.TryGetComponents<PokemonEffects>(entity, [&](PokemonEffects &effects) {
             view.effects = effects.active;
         });
@@ -598,6 +604,30 @@ void PokemonHudSystem::drawHud(float deltaTime)
         constexpr float kGap   = 8.f;
         constexpr int   kCount = 4;
         const float     barW   = kCount * kCell + (kCount - 1) * kGap + 24.f;
+        if(field.aimSlot >= 0)
+        {
+            const auto *move = FindMove(PokemonCombat::MoveIdAt(field.moves, field.aimSlot));
+            ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -178.f});
+            if(ui.BeginPanel("move_charge", {barW, 62.f}))
+            {
+                std::string label = move ? std::string(move->name) : std::string {};
+                label += "   " + std::to_string(static_cast<int>(field.aimCharge * 100.f)) + "%";
+                if(move && move->chargeSpeed > 0.f)
+                {
+                    char distance[32];
+                    std::snprintf(distance, sizeof(distance), "   %.2f m max",
+                                  MoveCharge::Apply(*move, field.aimCharge).lungeDistance);
+                    label += distance;
+                }
+                ui.Label(label, ui.Style().Var(fra::UiVar::FontSize));
+                ui.PushStyleColor(fra::UiCol::ProgressFill, field.aimCharge >= 1.f
+                    ? glm::vec4 {0.45f, 1.f, 0.25f, 1.f} : HudTheme::kBlue);
+                ui.ProgressBar(field.aimCharge, {barW - 24.f, 9.f});
+                ui.PopStyleColor(1);
+                ui.EndPanel();
+            }
+            ui.EndAnchor();
+        }
         ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -110.f});
         if(ui.BeginPanel("player_moves", {barW, kCell + 28.f}))
         {
@@ -621,8 +651,10 @@ void PokemonHudSystem::drawHud(float deltaTime)
                     mRegistry->TryGetComponents<PokemonVitals, PokemonMoveset, PokemonCombatState>(
                         field.entity, [&](PokemonVitals &vitals, PokemonMoveset &moves,
                                           PokemonCombatState &combat) {
+                            if(combat.aimSlot >= 0)
+                                return;
                             PokemonCombat::TryStartMove(*mRegistry, field.entity, vitals, moves,
-                                                        combat, slot);
+                                                        combat, slot, {}, 0.f);
                         });
                 }
 
