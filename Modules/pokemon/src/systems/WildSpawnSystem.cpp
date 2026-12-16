@@ -104,7 +104,8 @@ WildSpawnSystem::WildSpawnSystem(const skr::Arc<fr::Registry> &registry,
     }
 }
 
-bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const glm::vec3 &center)
+bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const glm::vec3 &center,
+                               std::vector<glm::vec3> &occupied)
 {
     // Pool = every known species in the area's list; one is picked uniformly per spawn.
     std::vector<const SpeciesDef *> pool;
@@ -133,15 +134,53 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
                                         ? std::string(species->id)
                                         : std::string(species->displayName);
 
-    const float angle = Rand01() * 6.2831853f;
-    const float dist  = std::sqrt(Rand01()) * std::max(0.5f, area.spawnRadius * 0.85f);
-    const glm::vec3 pos {center.x + std::cos(angle) * dist, center.y,
-                         center.z + std::sin(angle) * dist};
-
-    std::int64_t personality = area.personality;
-    if(personality < 0 || personality > 3)
+    // Free spot: clear of every living/reserved wild (sum of radii + margin) and of scenery.
+    constexpr int   kPlacementAttempts = 8;
+    constexpr float kSpawnMargin       = 0.2f;
+    const float     minSeparation      = WildPhysics::kRadius * 2.0f + kSpawnMargin;
+    glm::vec3       pos {};
+    bool            placed = false;
+    for(int attempt = 0; attempt < kPlacementAttempts && !placed; ++attempt)
     {
-        personality = species->defaultPersonality;
+        const float angle = Rand01() * 6.2831853f;
+        const float dist  = std::sqrt(Rand01()) * std::max(0.5f, area.spawnRadius * 0.85f);
+        const glm::vec3 candidate {center.x + std::cos(angle) * dist, center.y,
+                                   center.z + std::sin(angle) * dist};
+        bool free = true;
+        for(const glm::vec3 &other : occupied)
+        {
+            const float dx = other.x - candidate.x;
+            const float dz = other.z - candidate.z;
+            if(dx * dx + dz * dz < minSeparation * minSeparation)
+            {
+                free = false;
+                break;
+            }
+        }
+        if(free && mPhysics)
+        {
+            // Sample above the ground plane so the floor itself never counts as an obstacle.
+            const auto hits = mPhysics->OverlapSphere(
+                candidate + glm::vec3 {0.0f, WildPhysics::kRadius + 0.45f, 0.0f},
+                WildPhysics::kRadius - 0.1f);
+            free = hits.empty();
+        }
+        if(free)
+        {
+            pos    = candidate;
+            placed = true;
+        }
+    }
+    if(!placed)
+    {
+        return false;
+    }
+    occupied.push_back(pos);
+
+    std::int64_t personality = species->defaultPersonality;
+    if(!WildPersonality::IsValid(personality))
+    {
+        personality = WildPersonality::kPeaceful;
     }
 
     const std::int64_t level = RandLevel(area.levelMin, area.levelMax);
@@ -164,6 +203,12 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     ai.alertRadius = area.alertRadius;
     ai.spawnRadius = area.spawnRadius;
     ai.wanderTimer = 0.5f + Rand01();
+    ai.seed        = static_cast<std::int64_t>(rng() & 0x7fffffffu);
+    ai.sideSign    = Rand01() < 0.5f ? -1.0f : 1.0f;
+    ai.strafeSign  = ai.sideSign;
+    ai.activityTimer = Rand01() * 2.0f;
+    ai.probeTimer    = Rand01() * 0.2f;
+    ai.decisionTimer = Rand01() * 0.2f;
     {
         const float wanderAngle = Rand01() * 6.2831853f;
         ai.wanderDirX           = std::cos(wanderAngle);
@@ -231,7 +276,7 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     return true;
 }
 
-void WildSpawnSystem::Update(float)
+void WildSpawnSystem::Update(float deltaTime)
 {
     if(!mPrimitives)
     {
@@ -269,6 +314,18 @@ void WildSpawnSystem::Update(float)
         }
     });
 
+    for(auto it = mDeferred.begin(); it != mDeferred.end();)
+    {
+        it->second -= deltaTime;
+        it = it->second <= 0.0f ? mDeferred.erase(it) : std::next(it);
+    }
+
+    // Positions already taken, shared across the batch so one frame cannot stack spawns.
+    std::vector<glm::vec3> occupied;
+    mRegistry->CreateMutation()->Each([&](fr::Entity, WildPokemonAI &, fg::TransformComponent &t) {
+        occupied.push_back(t.position);
+    });
+
     int spawnedThisFrame = 0;
     for(AreaInfo &info : areas)
     {
@@ -283,6 +340,10 @@ void WildSpawnSystem::Update(float)
                 return;
             }
 
+            if(mDeferred.count(info.entity) != 0)
+            {
+                return;
+            }
             const int live = info.count;
             if(live >= static_cast<int>(area.lastLiveCount))
             {
@@ -299,10 +360,15 @@ void WildSpawnSystem::Update(float)
                 return;
             }
 
-            if(SpawnOne(info.entity, area, info.center))
+            if(SpawnOne(info.entity, area, info.center, occupied))
             {
                 ++area.pendingSpawns;
                 ++spawnedThisFrame;
+            }
+            else
+            {
+                // No vacancy (or no valid species): wait before trying this area again.
+                mDeferred[info.entity] = 1.0f;
             }
         });
     }

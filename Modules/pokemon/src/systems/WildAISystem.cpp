@@ -4,6 +4,7 @@
 #include "data/PokemonCatalog.hpp"
 #include "data/WildTypes.hpp"
 #include "systems/PokemonCombatUtil.hpp"
+#include "systems/WildBehavior.hpp"
 #include "systems/WildPhysicsUtil.hpp"
 
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
@@ -15,7 +16,10 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
 #include <random>
 #include <string>
 
@@ -25,16 +29,6 @@ namespace {
 
     /// How long a wild Pokémon stands still after spotting the player (Alert clip plays once).
     constexpr float kAlertSeconds = 0.9f;
-
-    [[nodiscard]] float RandomAngle() {
-        thread_local std::uniform_real_distribution<float> dist(0.0f, 6.2831853f);
-        return dist(rng);
-    }
-
-    [[nodiscard]] float RandomTimer() {
-        thread_local std::uniform_real_distribution<float> dist(1.2f, 3.5f);
-        return dist(rng);
-    }
 
     /// Skip physics facing writes when planar direction is unchanged (~cos 5°).
     constexpr float kFaceDotEps = 0.995f;
@@ -60,13 +54,14 @@ namespace {
 
     /// Parallel-safe locomotion: never AttachCharacter / ExecuteTasks (spawn owns that).
     void MoveFlat(const skr::Arc<fg::Physics> &physics, fr::Entity entity, WildPokemonAI &ai,
-                  fg::RigidBodyComponent &rb, const glm::vec3 &planarVel) {
+                  fg::RigidBodyComponent &rb, const glm::vec3 &planarVel,
+                  const glm::vec3 *faceOverride = nullptr) {
         FREYR_TRACE("APP", "WildAI.MoveFlat");
         if (!physics || !rb.body.IsValid()) {
             return;
         }
 
-        FaceFlat(physics, entity, ai, planarVel);
+        FaceFlat(physics, entity, ai, faceOverride != nullptr ? *faceOverride : planarVel);
 
         // Gameplay drives XZ only; Y stays with physics gravity.
         const glm::vec3 current = physics->GetCharacterVelocity(entity);
@@ -106,35 +101,106 @@ namespace {
         PokemonCombat::ZeroPlanarVelocity(physics, entity);
     }
 
-    [[nodiscard]] int PickMoveSlot(PokemonMoveset &moves, float distanceToTarget) {
-        int bestSlot = -1;
-        float bestScore = -1e9f;
+    /// Distance at which a move connects, derived from how the move actually resolves.
+    [[nodiscard]] float MoveReach(const MoveDef &def) {
+        float reach = def.range;
+        if (def.delivery == MoveDelivery::Projectile || def.projectileCount > 0) {
+            reach = std::max(reach, def.projectileSpeed * def.projectileLife * 0.6f);
+        }
+        if (def.lungeDistance > 0.0f) {
+            reach = std::max(reach, def.lungeDistance * 0.8f + def.radius);
+        }
+        return std::max(reach, 0.8f);
+    }
+
+    [[nodiscard]] bool NeedsLineOfSight(const MoveDef &def) {
+        return def.delivery != MoveDelivery::Melee || def.stopsAtObstacle;
+    }
+
+    struct MoveDecision {
+        int   execSlot    = -1;   ///< Usable right now (in reach, clear line).
+        int   desiredSlot = -1;   ///< Best viable move regardless of position.
+        float desiredReach = 1.5f;
+        float execReach   = 1.5f;
+        bool  desiredRanged = false;
+        int   viable      = 0;
+        PokemonCombat::MoveReject lastReject = PokemonCombat::MoveReject::None;
+    };
+
+    /// Scores every viable move: expected damage, stamina cost, exposure, repetition and a
+    /// reproducible jitter so equal options vary between individuals.
+    [[nodiscard]] MoveDecision DecideMove(fr::Registry &registry, fr::Entity entity,
+                                          const PokemonVitals &vitals, PokemonMoveset &moves,
+                                          const PokemonCombatState &combat,
+                                          const WildPokemonAI &ai, float dist, float time) {
+        MoveDecision out;
+        float bestExec = -1.0f;
+        float bestDesired = -1.0f;
+        int viableSlots = 0;
         for (int slot = 0; slot < 4; ++slot) {
-            const MoveDef *def = FindMove(PokemonCombat::MoveIdAt(moves, slot));
-            if (def == nullptr || PokemonCombat::CooldownAt(moves, slot) > 0.0f) {
+            if ((ai.slotBlockMask >> slot) & 1) {
                 continue;
             }
-            float score = def->power + 1.0f;
-            if (distanceToTarget <= def->range + 0.5f) {
-                score += 40.0f;
-            } else if (def->projectileCount > 0 || def->chargeSec > 0.0f) {
-                score += 10.0f;
-            } else {
-                score -= 20.0f;
+            const auto reject =
+                    PokemonCombat::CheckMove(registry, entity, vitals, moves, combat, slot);
+            if (reject != PokemonCombat::MoveReject::None) {
+                out.lastReject = reject;
+                continue;
             }
-            if (score > bestScore) {
-                bestScore = score;
-                bestSlot = slot;
+            ++viableSlots;
+        }
+        out.viable = viableSlots;
+        for (int slot = 0; slot < 4; ++slot) {
+            if ((ai.slotBlockMask >> slot) & 1) {
+                continue;
+            }
+            if (PokemonCombat::CheckMove(registry, entity, vitals, moves, combat, slot) !=
+                PokemonCombat::MoveReject::None) {
+                continue;
+            }
+            const MoveDef *def = FindMove(PokemonCombat::MoveIdAt(moves, slot));
+            const float reach = MoveReach(*def);
+            const float power = std::max(def->power, 5.0f);
+            const float cost = def->stamina / std::max(vitals.stamina, 1.0f);
+            float score = power / (1.0f + 0.6f * std::min(cost, 1.0f));
+            if (def->delivery == MoveDelivery::Melee) {
+                score *= 0.95f; // closer to the counter-attack
+            }
+            if (slot == ai.lastSlot && viableSlots > 1) {
+                score *= 0.75f;
+            }
+            if (slot == ai.chosenSlot) {
+                score *= 1.15f; // short-lived commitment
+            }
+            score *= 0.92f + 0.16f * WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed) + slot,
+                                                        static_cast<std::uint64_t>(time * 2.0f));
+
+            if (score > bestDesired) {
+                bestDesired = score;
+                out.desiredSlot = slot;
+                out.desiredReach = reach;
+                out.desiredRanged = def->delivery != MoveDelivery::Melee && reach > 3.0f;
+            }
+            const bool inReach = dist <= reach * 0.9f + 0.3f;
+            if (inReach && (!NeedsLineOfSight(*def) || ai.losClear) && score > bestExec) {
+                bestExec = score;
+                out.execSlot = slot;
+                out.execReach = reach;
             }
         }
-        return bestSlot;
+        return out;
+    }
+
+    [[nodiscard]] bool LogEnabled() {
+        const char *v = std::getenv("WILDAI_LOG");
+        return v != nullptr && v[0] != '0' && v[0] != '\0';
     }
 } // namespace
 
 WildAISystem::WildAISystem(const skr::Arc<fr::Registry> &registry,
                            const skr::Arc<fg::Physics> &physics,
                            const skr::Arc<fg::AnimationController> &animation)
-    : fr::System(registry), mPhysics(physics), mAnimation(animation) {
+    : fr::System(registry), mLog(LogEnabled()), mPhysics(physics), mAnimation(animation) {
 }
 
 void WildAISystem::drainPendingDestroys() {
@@ -149,11 +215,122 @@ void WildAISystem::drainPendingDestroys() {
     }
 }
 
+void WildAISystem::buildSnapshot(float deltaTime, bool hasPlayer, const glm::vec3 &playerPos) {
+    FREYR_TRACE("APP", "WildAI.Snapshot");
+    mGrid.Clear();
+    std::int64_t tried = 0;
+    std::int64_t started = 0;
+    float blocked = 0.0f;
+    int agents = 0;
+    const bool logNow = mLog && (mLogTimer - deltaTime) <= 0.0f;
+
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity entity, WildPokemonAI &ai, fg::TransformComponent &transform) {
+            const glm::vec3 pos = transform.position;
+            mGrid.Add({static_cast<std::uint64_t>(entity), pos, WildBehavior::kBodyRadius});
+            ++agents;
+            if (logNow && agents == 1) {
+                std::fprintf(stderr, "[WildAI] sample #%llu activity=%lld activityTimer=%f dt=%f hasDest=%d state=%lld pers=%lld alert=%f moveSpeed=%f\n",
+                             static_cast<unsigned long long>(entity), static_cast<long long>(ai.activity),
+                             ai.activityTimer, deltaTime, ai.hasDest ? 1 : 0, static_cast<long long>(ai.state),
+                             static_cast<long long>(ai.personality), ai.alertRadius, ai.moveSpeed);
+            }
+            tried += ai.attacksTried;
+            started += ai.attacksStarted;
+            blocked += ai.blockedTime;
+
+            if (ai.state == WildAIState::kFainted || !mPhysics) {
+                return;
+            }
+
+            // Obstacle probes along the last commanded heading (staggered per entity).
+            ai.probeTimer -= deltaTime;
+            if (ai.probeTimer <= 0.0f) {
+                ai.probeTimer = 0.2f + 0.05f * WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed),
+                                                               static_cast<std::uint64_t>(mTime * 5.0f));
+                fg::QueryFilter filter{};
+                filter.ignoreEntity = static_cast<std::uint64_t>(entity);
+                const glm::vec3 dir{ai.cmdDirX, 0.0f, ai.cmdDirZ};
+                if (glm::dot(dir, dir) < 0.25f) {
+                    ai.clearF = ai.clearL = ai.clearR = 9.0f;
+                } else {
+                    const glm::vec3 origin = pos + glm::vec3{0.0f, 0.7f, 0.0f};
+                    const std::uint64_t ignore =
+                            ai.state == WildAIState::kCombat && ai.target >= 0
+                                ? static_cast<std::uint64_t>(ai.target)
+                                : 0ull;
+                    const auto probe = [&](const glm::vec3 &d) {
+                        const auto hit = mPhysics->SphereCast(origin, d, 0.3f, 1.6f, filter);
+                        // Hits at ~0 start inside geometry (own body / ground contact): not a blocker.
+                        if (!hit.hit || hit.distance < 0.05f ||
+                            (ignore != 0 && hit.entityId == ignore)) {
+                            return 9.0f;
+                        }
+                        return hit.distance;
+                    };
+                    ai.clearF = probe(dir);
+                    ai.clearL = probe(WildBehavior::RotateY(dir, -0.785f));
+                    ai.clearR = probe(WildBehavior::RotateY(dir, 0.785f));
+                }
+            }
+
+            // Line of sight to the combat target (decides whether a move is executable).
+            if (ai.state == WildAIState::kCombat && ai.target >= 0) {
+                const auto target = static_cast<fr::Entity>(ai.target);
+                if (mRegistry->HasComponent<fg::TransformComponent>(target)) {
+                    glm::vec3 tpos = pos;
+                    mRegistry->TryGetComponents<fg::TransformComponent>(
+                        target, [&](fg::TransformComponent &t) { tpos = t.position; });
+                    const glm::vec3 from = pos + glm::vec3{0.0f, 0.6f, 0.0f};
+                    const glm::vec3 to = tpos + glm::vec3{0.0f, 0.6f, 0.0f};
+                    const float len = glm::length(to - from);
+                    if (len > 0.3f) {
+                        fg::QueryFilter filter{};
+                        filter.ignoreEntity = static_cast<std::uint64_t>(entity);
+                        const auto hit = mPhysics->Raycast(from, (to - from) / len, len, filter);
+                        ai.losClear = !hit.hit || hit.entityId == static_cast<std::uint64_t>(target);
+                    } else {
+                        ai.losClear = true;
+                    }
+                }
+            }
+        });
+
+    if (hasPlayer && mPlayer != fr::NullEntity) {
+        mGrid.Add({static_cast<std::uint64_t>(mPlayer), playerPos, WildBehavior::kBodyRadius});
+    }
+    mGrid.Build();
+
+    if (mLog) {
+        mLogTimer -= deltaTime;
+        if (mLogTimer <= 0.0f) {
+            mLogTimer = 5.0f;
+            std::fprintf(stderr,
+                         "[WildAI] t=%.1f agents=%d attacksTried=%lld started=%lld blockedTime=%.1fs\n",
+                         mTime, agents, static_cast<long long>(tried),
+                         static_cast<long long>(started), blocked);
+            std::fprintf(stderr,
+                         "[WildAI] ticks: total=%d fainted=%d stun=%d busy=%d flee=%d return=%d combat=%d passive=%d\n",
+                         mBranch[0].exchange(0), mBranch[1].exchange(0), mBranch[2].exchange(0),
+                         mBranch[3].exchange(0), mBranch[5].exchange(0), mBranch[6].exchange(0),
+                         mBranch[7].exchange(0), mBranch[8].exchange(0));
+            std::fprintf(stderr,
+                         "[WildAI] passive: chooser=%d rest=%d look=%d walk=%d observe=%d locomote=%d backoff=%d yield=%d ok=%d slow=%d\n",
+                         mBranch[9].exchange(0), mBranch[10].exchange(0), mBranch[11].exchange(0),
+                         mBranch[12].exchange(0), mBranch[13].exchange(0), mBranch[14].exchange(0),
+                         mBranch[15].exchange(0), mBranch[16].exchange(0), mBranch[17].exchange(0),
+                         mBranch[18].exchange(0));
+        }
+    }
+}
+
 void WildAISystem::Update(float deltaTime) {
     FREYR_TRACE("APP", "WildAI.Update");
     if (deltaTime <= 0.0f) {
         return;
     }
+    mTime += deltaTime;
+    const auto costStart = std::chrono::steady_clock::now();
 
     {
         FREYR_TRACE("APP", "WildAI.SnapshotPlayer");
@@ -177,17 +354,145 @@ void WildAISystem::Update(float deltaTime) {
     }
 
     const bool hasPlayer = playerAlive && mPlayer != fr::NullEntity;
+    buildSnapshot(deltaTime, mPlayer != fr::NullEntity, playerPos);
+
+    using WildBehavior::Flat;
+    using WildBehavior::SafeNormalize;
 
     mRegistry->CreateMutation()
             ->WithLabel("WildAI")
             .EachAsync(
-                [&](fr::Entity entity, WildPokemonAI &ai, PokemonVitals &vitals, PokemonMoveset &moves,
+                [&, deltaTime, hasPlayer, playerPos](fr::Entity entity, WildPokemonAI &ai, PokemonVitals &vitals, PokemonMoveset &moves,
                     PokemonCombatState &combat, PokemonStatus &status, fg::RigidBodyComponent &rb,
                     fg::TransformComponent &transform) {
                     const glm::vec3 &pos = transform.position;
+                    const float dt = deltaTime;
+                    const auto selfId = static_cast<std::uint64_t>(entity);
+                    const auto branch = [&](int i) { if (mLog) { mBranch[i].fetch_add(1, std::memory_order_relaxed); } };
+                    branch(0);
 
+                    const auto setState = [&](std::int64_t next, const char *why) {
+                        if (ai.state == next) {
+                            return;
+                        }
+                        if (mLog) {
+                            std::fprintf(stderr, "[WildAI] #%llu p=%lld state %lld->%lld (%s)\n",
+                                         static_cast<unsigned long long>(selfId),
+                                         static_cast<long long>(ai.personality),
+                                         static_cast<long long>(ai.state),
+                                         static_cast<long long>(next), why);
+                        }
+                        ai.state = next;
+                        ai.hasDest = false;
+                        ai.loseTimer = 0.0f;
+                        ai.safeTimer = 0.0f;
+                        ai.progressTimer = 0.0f;
+                        ai.progressExpected = 0.0f;
+                        ai.stuckCount = 0;
+                        ai.noMoveTime = 0.0f;
+                        ai.decisionTimer = 0.0f;
+                    };
+
+                    const auto stopMoving = [&](ClipRole clip) {
+                        ai.cmdDirX = ai.cmdDirZ = 0.0f;
+                        ai.progressTimer = 0.0f;
+                        ai.progressExpected = 0.0f;
+                        PlayLoco(*mRegistry, mAnimation, entity, ai,
+                                 PokemonCombat::ClipOf(*mRegistry, entity, clip));
+                        ZeroPlanar(mPhysics, entity);
+                    };
+
+                    // One locomotion path for wander, flee, return and combat: steering around
+                    // scenery and neighbours, braking on arrival, and a progress watchdog.
+                    // Returns true once within `arrive` of the destination.
+                    const auto locomote = [&](const glm::vec3 &dest, float speed, ClipRole clip,
+                                              std::uint64_t ignoreId, const glm::vec3 *face,
+                                              float arrive) -> bool {
+                        const glm::vec3 to = Flat(dest - pos);
+                        const float dist = glm::length(to);
+                        if (dist <= arrive) {
+                            stopMoving(ClipRole::Idle);
+                            return true;
+                        }
+                        const glm::vec3 desired = to / dist;
+                        const glm::vec3 perp{-desired.z, 0.0f, desired.x};
+
+                        branch(14);
+                        if (ai.backoffTimer > 0.0f) {
+                            branch(15);
+                            // Step back/aside, then re-plan with the opposite side preferred.
+                            ai.backoffTimer -= dt;
+                            const glm::vec3 dir =
+                                    SafeNormalize(desired * -0.5f + perp * ai.sideSign * 0.9f, desired);
+                            ai.cmdDirX = dir.x;
+                            ai.cmdDirZ = dir.z;
+                            ai.progressTimer = 0.0f;
+                            ai.progressExpected = 0.0f;
+                            PlayLoco(*mRegistry, mAnimation, entity, ai,
+                                     PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Walk));
+                            MoveFlat(mPhysics, entity, ai, rb, dir * (speed * 0.5f), face);
+                            return false;
+                        }
+
+                        WildBehavior::SteerInput in;
+                        in.pos = pos;
+                        in.desired = desired;
+                        in.selfId = selfId;
+                        in.ignoreId = ignoreId;
+                        in.clearForward = ai.clearF;
+                        in.clearLeft = ai.clearL;
+                        in.clearRight = ai.clearR;
+                        in.sideSign = ai.sideSign;
+                        in.distToGoal = dist;
+                        const WildBehavior::SteerOutput out = WildBehavior::Steer(in, mGrid);
+
+                        branch(out.yielding ? 16 : (out.speedScale >= 0.5f ? 17 : 18));
+                        const float moveSpeed = speed * out.speedScale;
+                        ai.cmdDirX = out.dir.x;
+                        ai.cmdDirZ = out.dir.z;
+
+                        // Progress window: deliberate waiting (yielding / braking) is excluded.
+                        if (out.speedScale >= 0.5f && !out.yielding) {
+                            if (ai.progressTimer <= 0.0f) {
+                                ai.progressX = pos.x;
+                                ai.progressZ = pos.z;
+                                ai.progressExpected = 0.0f;
+                            }
+                            ai.progressTimer += dt;
+                            ai.progressExpected += moveSpeed * dt;
+                            if (ai.progressTimer >= WildBehavior::kProgressWindow) {
+                                const float moved = std::sqrt((pos.x - ai.progressX) * (pos.x - ai.progressX) +
+                                                              (pos.z - ai.progressZ) * (pos.z - ai.progressZ));
+                                if (WildBehavior::IsStuck(moved, ai.progressExpected)) {
+                                    ++ai.stuckCount;
+                                    ai.blockedTime += ai.progressTimer;
+                                    ai.backoffTimer = 0.45f;
+                                    ai.sideSign = -ai.sideSign;
+                                    if (mLog) {
+                                        std::fprintf(stderr, "[WildAI] #%llu stuck moved=%.2f expected=%.2f n=%lld\n",
+                                                     static_cast<unsigned long long>(selfId), moved,
+                                                     ai.progressExpected,
+                                                     static_cast<long long>(ai.stuckCount));
+                                    }
+                                } else {
+                                    ai.stuckCount = 0;
+                                }
+                                ai.progressTimer = 0.0f;
+                            }
+                        } else {
+                            ai.progressTimer = 0.0f;
+                        }
+
+                        PlayLoco(*mRegistry, mAnimation, entity, ai,
+                                 PokemonCombat::ClipOf(*mRegistry, entity, clip));
+                        MoveFlat(mPhysics, entity, ai, rb, out.dir * moveSpeed, face);
+                        return false;
+                    };
+
+                    // --- Fainted -------------------------------------------------------------
                     if (ai.state == WildAIState::kFainted || vitals.knockedOut) {
                         FREYR_TRACE("APP", "WildAI.Fainted");
+                        branch(1);
                         if (ai.state != WildAIState::kFainted) {
                             ai.state = WildAIState::kFainted;
                             float delay = 30.0f;
@@ -216,59 +521,109 @@ void WildAISystem::Update(float deltaTime) {
 
                     if (status.stunTimer > 0.0f) {
                         // Let physics knockback resolve — do not zero velocity or steer.
+                        branch(2);
                         ai.locoClip.clear();
+                        ai.progressTimer = 0.0f;
                         return;
                     }
 
                     if (combat.phase != PokemonCombat::kPhaseIdle) {
                         // Fight anim owns the animator while a move is resolving.
+                        branch(3);
                         ai.locoClip.clear();
+                        ai.progressTimer = 0.0f;
                         return;
                     }
 
-                    const glm::vec3 toPlayer =
-                            hasPlayer
-                                ? glm::vec3{playerPos.x - pos.x, 0.0f, playerPos.z - pos.z}
-                                : glm::vec3{};
-                    const float distPlayer = hasPlayer ? glm::length(toPlayer) : 1e9f;
+                    // Sanitize timers that gate behaviour.
+                    ai.slotBlockTimer -= dt;
+                    if (ai.slotBlockTimer <= 0.0f) {
+                        ai.slotBlockMask = 0;
+                    }
+                    ai.safeTimer = std::max(ai.safeTimer, 0.0f);
 
+                    const glm::vec3 toPlayer =
+                            hasPlayer ? glm::vec3{playerPos.x - pos.x, 0.0f, playerPos.z - pos.z}
+                                      : glm::vec3{};
+                    const float distPlayer = hasPlayer ? glm::length(toPlayer) : 1e9f;
+                    const glm::vec3 home{ai.homeX, pos.y, ai.homeZ};
+                    const float homeDist = glm::length(Flat(pos - home));
+
+                    // --- Threat events: damage ------------------------------------------------
                     if (ai.lastAttacker >= 0) {
-                        if (ai.personality == WildPersonality::kCowardly) {
-                            ai.state = WildAIState::kFleeing;
-                            ai.target = ai.lastAttacker;
-                        } else if (ai.personality == WildPersonality::kPeaceful ||
-                                   ai.personality == WildPersonality::kAggressive) {
-                            ai.state = WildAIState::kCombat;
-                            ai.target = ai.lastAttacker;
+                        const auto attacker = static_cast<fr::Entity>(ai.lastAttacker);
+                        bool valid = mRegistry->HasComponent<PokemonVitals>(attacker) &&
+                                     mRegistry->HasComponent<fg::TransformComponent>(attacker);
+                        if (valid) {
+                            mRegistry->TryGetComponents<PokemonVitals>(
+                                attacker, [&](PokemonVitals &v) { valid = !v.knockedOut; });
                         }
+                        if (valid) {
+                            const WildBehavior::Reaction r = WildBehavior::OnDamage(ai.personality);
+                            if (r.change) {
+                                setState(r.state, "damage");
+                                ai.target = ai.lastAttacker;
+                                ai.reengageLocked = false;
+                            }
+                        }
+                        // An invalid attacker is simply dropped; nothing picks the player instead.
                         ai.lastAttacker = -1;
                     }
 
-                    if (ai.state == WildAIState::kPassive && hasPlayer && distPlayer <= ai.alertRadius) {
-                        if (ai.personality == WildPersonality::kAggressive) {
-                            ai.state = WildAIState::kCombat;
+                    // --- Threat events: proximity ---------------------------------------------
+                    if (ai.state == WildAIState::kPassive && hasPlayer && !ai.reengageLocked &&
+                        distPlayer <= ai.alertRadius) {
+                        const WildBehavior::Reaction r = WildBehavior::OnProximity(ai.personality);
+                        if (r.change) {
+                            setState(r.state, "proximity");
                             ai.target = static_cast<std::int64_t>(mPlayer);
-                            ai.alertTimer = kAlertSeconds;
-                        } else if (ai.personality == WildPersonality::kSkittish) {
-                            ai.state = WildAIState::kFleeing;
-                            ai.target = static_cast<std::int64_t>(mPlayer);
-                            ai.alertTimer = kAlertSeconds;
+                            if (r.alert) {
+                                ai.alertTimer = kAlertSeconds;
+                            }
                         }
                     }
 
                     // Spot reaction: stand still while the Alert clip plays once.
                     if (ai.alertTimer > 0.0f) {
-                        ai.alertTimer -= deltaTime;
+                        ai.alertTimer -= dt;
+                        if (toPlayer.x != 0.0f || toPlayer.z != 0.0f) {
+                            FaceFlat(mPhysics, entity, ai, toPlayer);
+                        }
                         PlayLoco(*mRegistry, mAnimation, entity, ai,
                                  PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Alert), false);
                         ZeroPlanar(mPhysics, entity);
                         return;
                     }
 
+                    // --- Fleeing --------------------------------------------------------------
                     if (ai.state == WildAIState::kFleeing) {
                         FREYR_TRACE("APP", "WildAI.Flee");
-                        glm::vec3 escapePos = {ai.homeX, pos.y, ai.homeZ};
-                        float escapeR = 2.0f;
+                        branch(5);
+                        const auto threat = static_cast<fr::Entity>(ai.target);
+                        glm::vec3 threatPos = pos;
+                        bool threatValid = ai.target >= 0 &&
+                                           mRegistry->HasComponent<fg::TransformComponent>(threat) &&
+                                           mRegistry->HasComponent<PokemonVitals>(threat);
+                        if (threatValid) {
+                            mRegistry->TryGetComponents<fg::TransformComponent>(
+                                threat, [&](fg::TransformComponent &t) { threatPos = t.position; });
+                            mRegistry->TryGetComponents<PokemonVitals>(
+                                threat, [&](PokemonVitals &v) { threatValid = !v.knockedOut; });
+                        }
+                        if (!threatValid) {
+                            ai.target = -1;
+                            setState(WildAIState::kReturning, "threat-gone");
+                            stopMoving(ClipRole::Idle);
+                            return;
+                        }
+
+                        const glm::vec3 toThreat = Flat(threatPos - pos);
+                        const float distThreat = glm::length(toThreat);
+                        const glm::vec3 away = SafeNormalize(-toThreat, glm::vec3{0.0f, 0.0f, 1.0f});
+
+                        bool hasShelter = false;
+                        glm::vec3 shelterPos{};
+                        float shelterR = 2.0f;
                         if (ai.spawnArea >= 0) {
                             const auto spawn = static_cast<fr::Entity>(ai.spawnArea);
                             if (mRegistry->HasComponent<WildSpawnArea>(spawn)) {
@@ -280,131 +635,406 @@ void WildAISystem::Update(float deltaTime) {
                                             !mRegistry->HasComponent<fg::TransformComponent>(escape)) {
                                             return;
                                         }
+                                        hasShelter = true;
                                         mRegistry->TryGetComponents<fg::TransformComponent>(
                                             escape, [&](fg::TransformComponent &t) {
-                                                escapePos = t.position;
+                                                shelterPos = t.position;
                                             });
                                         mRegistry->TryGetComponents<WildEscapeArea>(
-                                            escape, [&](WildEscapeArea &esc) { escapeR = esc.radius; });
+                                            escape, [&](WildEscapeArea &esc) { shelterR = esc.radius; });
                                     });
                             }
                         }
-                        glm::vec3 toEscape{escapePos.x - pos.x, 0.0f, escapePos.z - pos.z};
-                        const float distEsc = glm::length(toEscape);
-                        if (distEsc <= escapeR) {
-                            mPendingDestroy.emplace(entity);
-                            return;
-                        }
-                        if (distEsc > 1e-4f) {
-                            toEscape = glm::normalize(toEscape);
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
-                            MoveFlat(mPhysics, entity, ai, rb, toEscape * (ai.moveSpeed * 1.85f));
-                        } else {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
-                        }
-                        return;
-                    }
 
-                    if (ai.state == WildAIState::kCombat) {
-                        FREYR_TRACE("APP", "WildAI.Combat");
-                        fr::Entity target = static_cast<fr::Entity>(ai.target);
-                        if (ai.target < 0 || !mRegistry->HasComponent<PokemonVitals>(target)) {
-                            if (hasPlayer) {
-                                target = mPlayer;
-                                ai.target = static_cast<std::int64_t>(mPlayer);
-                            } else {
-                                ai.state = WildAIState::kPassive;
-                                ai.target = -1;
-                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
+                        if (hasShelter) {
+                            const glm::vec3 toShelter = Flat(shelterPos - pos);
+                            const float distShelter = glm::length(toShelter);
+                            if (distShelter <= shelterR) {
+                                mPendingDestroy.emplace(entity);
+                                return;
+                            }
+                            // The first stretch must not run into the threat.
+                            const bool blocked =
+                                    glm::dot(SafeNormalize(toShelter), SafeNormalize(toThreat)) > 0.5f &&
+                                    distThreat < distShelter;
+                            if (!blocked) {
+                                // Spread arrivals around the shelter instead of one point.
+                                const float a = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), 77) * 6.2831853f;
+                                const glm::vec3 spot = shelterPos + glm::vec3{std::cos(a), 0.0f, std::sin(a)} *
+                                                                           (shelterR * 0.5f);
+                                locomote(spot, ai.moveSpeed * 1.85f, ClipRole::Run, 0, nullptr, 0.3f);
                                 return;
                             }
                         }
 
-                        bool targetKo = false;
-                        mRegistry->TryGetComponents<PokemonVitals>(
-                            target, [&](PokemonVitals &tv) { targetKo = tv.knockedOut; });
-                        if (targetKo) {
-                            ai.state = WildAIState::kPassive;
+                        // No (usable) shelter: get distance, then wait and re-evaluate.
+                        const float safeDist = ai.alertRadius * WildBehavior::kExitAlertFactor;
+                        if (distThreat >= safeDist) {
+                            stopMoving(ClipRole::Idle);
+                            FaceFlat(mPhysics, entity, ai, toThreat);
+                            ai.safeTimer += dt;
+                            if (ai.safeTimer >= WildBehavior::SafeWaitSeconds(ai.personality)) {
+                                ai.target = -1;
+                                setState(WildAIState::kReturning, "safe");
+                            }
+                            return;
+                        }
+                        ai.safeTimer = 0.0f;
+                        glm::vec3 dest = pos + away * 4.0f;
+                        const glm::vec3 fromHome = Flat(dest - home);
+                        const float maxFromHome = ai.spawnRadius + ai.alertRadius;
+                        if (glm::length(fromHome) > maxFromHome) {
+                            // Slide along the leash circle rather than into the wall of it.
+                            const glm::vec3 tangent{-fromHome.z, 0.0f, fromHome.x};
+                            const float side = ai.sideSign;
+                            dest = home + SafeNormalize(fromHome) * maxFromHome + SafeNormalize(tangent) * side * 2.0f;
+                        }
+                        locomote(dest, ai.moveSpeed * 1.85f, ClipRole::Run, 0, nullptr, 0.2f);
+                        return;
+                    }
+
+                    // --- Returning ------------------------------------------------------------
+                    if (ai.state == WildAIState::kReturning) {
+                        ai.reengageLocked = true;
+                        branch(6);
+                        const float arrive = ai.spawnRadius * 0.7f;
+                        if (homeDist <= arrive) {
+                            ai.reengageLocked = false;
                             ai.target = -1;
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
+                            setState(WildAIState::kPassive, "back-in-territory");
+                            stopMoving(ClipRole::Idle);
+                            return;
+                        }
+                        if (ai.stuckCount >= 4) {
+                            // Cannot get home: give up the lock rather than stand forever.
+                            ai.reengageLocked = false;
+                            setState(WildAIState::kPassive, "return-blocked");
+                            return;
+                        }
+                        locomote(home, ai.moveSpeed * 1.2f, ClipRole::Walk, 0, nullptr, arrive);
+                        return;
+                    }
+
+                    // --- Combat ---------------------------------------------------------------
+                    if (ai.state == WildAIState::kCombat) {
+                        FREYR_TRACE("APP", "WildAI.Combat");
+                        branch(7);
+                        const auto target = static_cast<fr::Entity>(ai.target);
+                        bool targetOk = ai.target >= 0 &&
+                                        mRegistry->HasComponent<PokemonVitals>(target) &&
+                                        mRegistry->HasComponent<fg::TransformComponent>(target);
+                        if (targetOk) {
+                            mRegistry->TryGetComponents<PokemonVitals>(
+                                target, [&](PokemonVitals &tv) { targetOk = !tv.knockedOut; });
+                        }
+                        if (!targetOk) {
+                            // Removed or knocked out: lose the target, never swap to the player.
+                            ai.target = -1;
+                            setState(WildAIState::kReturning, "target-invalid");
+                            stopMoving(ClipRole::Idle);
                             return;
                         }
 
                         glm::vec3 tpos = pos;
-                        if (mRegistry->HasComponent<fg::TransformComponent>(target)) {
-                            mRegistry->TryGetComponents<fg::TransformComponent>(
-                                target, [&](fg::TransformComponent &t) { tpos = t.position; });
-                        }
-                        glm::vec3 toT{tpos.x - pos.x, 0.0f, tpos.z - pos.z};
+                        mRegistry->TryGetComponents<fg::TransformComponent>(
+                            target, [&](fg::TransformComponent &t) { tpos = t.position; });
+                        glm::vec3 toT = Flat(tpos - pos);
                         const float dist = glm::length(toT);
-                        if (dist > 1e-4f) {
-                            toT = glm::normalize(toT);
-                            FaceFlat(mPhysics, entity, ai, toT);
+                        toT = SafeNormalize(toT, glm::vec3{0.0f, 0.0f, 1.0f});
+
+                        // Territory leash and contact loss (with hysteresis).
+                        const float leash = ai.spawnRadius +
+                                            ai.alertRadius * WildBehavior::LeashAlertFactor(ai.personality);
+                        const float targetHome = glm::length(Flat(tpos - home));
+                        if (targetHome > leash || homeDist > leash + 2.0f) {
+                            ai.target = -1;
+                            setState(WildAIState::kReturning, "leash");
+                            return;
+                        }
+                        if (dist > ai.alertRadius * WildBehavior::kExitAlertFactor) {
+                            ai.loseTimer += dt;
+                            if (ai.loseTimer >= WildBehavior::LoseContactSeconds(ai.personality)) {
+                                ai.target = -1;
+                                setState(WildAIState::kReturning, "lost-contact");
+                                return;
+                            }
+                        } else {
+                            ai.loseTimer = 0.0f;
                         }
 
-                        const float combatRunSpeed = ai.moveSpeed * 1.75f;
-                        const int slot = PickMoveSlot(moves, dist);
-                        if (slot >= 0) {
-                            const MoveDef *def = FindMove(PokemonCombat::MoveIdAt(moves, slot));
-                            if (def != nullptr && dist > def->range * 0.85f && def->projectileCount == 0 &&
-                                def->chargeSec <= 0.0f) {
-                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
-                                MoveFlat(mPhysics, entity, ai, rb, toT * combatRunSpeed);
+                        const auto targetId = static_cast<std::uint64_t>(target);
+                        if (combat.busyTimer > 0.0f) {
+                            // Recovery from the previous move: hold position, face the target.
+                            FaceFlat(mPhysics, entity, ai, toT);
+                            stopMoving(ClipRole::BattleIdle);
+                            return;
+                        }
+
+                        const float runSpeed = ai.moveSpeed * 1.75f;
+                        ai.decisionTimer -= dt;
+                        if (ai.decisionTimer <= 0.0f) {
+                            const MoveDecision d = DecideMove(*mRegistry, entity, vitals, moves, combat,
+                                                              ai, dist, mTime);
+                            ai.decisionTimer = 0.15f + 0.1f * WildBehavior::Unit(
+                                                                  static_cast<std::uint64_t>(ai.seed),
+                                                                  static_cast<std::uint64_t>(mTime * 4.0f));
+                            std::int64_t intent;
+                            if (d.execSlot >= 0) {
+                                intent = 0;
+                                ai.chosenSlot = d.execSlot;
+                                ai.desiredReach = d.execReach;
+                            } else if (d.desiredSlot >= 0) {
+                                intent = 1;
+                                ai.chosenSlot = d.desiredSlot;
+                                ai.desiredReach = d.desiredReach;
+                                if (d.desiredRanged && dist < 1.6f && ai.stuckCount == 0) {
+                                    intent = 3; // shooter under pressure opens distance
+                                }
                             } else {
-                                PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::BattleIdle));
-                                ZeroPlanar(mPhysics, entity);
-                                {
-                                    FREYR_TRACE("APP", "WildAI.TryStartMove");
-                                    PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat,
-                                                                slot, toT);
+                                intent = 2; // nothing usable: recover stamina / wait out cooldowns
+                                ai.chosenSlot = -1;
+                            }
+                            if (mLog && intent != ai.intent) {
+                                std::fprintf(stderr,
+                                             "[WildAI] #%llu intent %lld->%lld slot=%lld dist=%.1f los=%d viable=%d reject=%s\n",
+                                             static_cast<unsigned long long>(selfId),
+                                             static_cast<long long>(ai.intent),
+                                             static_cast<long long>(intent),
+                                             static_cast<long long>(ai.chosenSlot), dist,
+                                             ai.losClear ? 1 : 0, d.viable,
+                                             PokemonCombat::MoveRejectName(d.lastReject));
+                            }
+                            ai.intent = intent;
+                        }
+
+                        if (ai.intent == 2) {
+                            ai.noMoveTime += dt;
+                            if (ai.noMoveTime > 8.0f) {
+                                ai.target = -1;
+                                setState(WildAIState::kReturning, "no-usable-moves");
+                                return;
+                            }
+                        } else {
+                            ai.noMoveTime = 0.0f;
+                        }
+
+                        // Keep the in-reach check fresh: decisions can be up to 0.25 s old.
+                        const bool inReachNow = dist <= ai.desiredReach * 0.9f + 0.3f;
+                        if (ai.intent == 0 && ai.chosenSlot >= 0 && inReachNow) {
+                            FaceFlat(mPhysics, entity, ai, toT);
+                            stopMoving(ClipRole::BattleIdle);
+                            FREYR_TRACE("APP", "WildAI.TryStartMove");
+                            ++ai.attacksTried;
+                            const int slot = static_cast<int>(ai.chosenSlot);
+                            if (PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat,
+                                                            slot, toT)) {
+                                ++ai.attacksStarted;
+                                ai.lastSlot = slot;
+                                ai.decisionTimer = 0.3f; // re-position before chaining
+                            } else {
+                                // Do not retry the same slot every frame.
+                                ai.slotBlockMask |= (1ll << slot);
+                                ai.slotBlockTimer = 1.0f;
+                                ai.decisionTimer = 0.0f;
+                            }
+                            return;
+                        }
+
+                        if (ai.intent == 3) {
+                            locomote(pos - toT * 2.5f, ai.moveSpeed * 1.2f, ClipRole::Walk, targetId, &toT, 0.2f);
+                            return;
+                        }
+
+                        if (ai.intent == 2) {
+                            // Hold a comfortable gap; strafe instead of standing still.
+                            if (dist < 2.5f) {
+                                locomote(pos - toT * 2.0f, ai.moveSpeed, ClipRole::Walk, targetId, &toT, 0.2f);
+                            } else if (dist > 4.5f) {
+                                locomote(tpos, runSpeed, ClipRole::Run, targetId, nullptr, 3.5f);
+                            } else {
+                                const glm::vec3 side{-toT.z * ai.strafeSign, 0.0f, toT.x * ai.strafeSign};
+                                locomote(pos + side * 2.0f, ai.moveSpeed * 0.6f, ClipRole::Walk, targetId, &toT, 0.1f);
+                                if (ai.stuckCount > 0) {
+                                    ai.strafeSign = -ai.strafeSign;
                                 }
                             }
-                        } else if (dist > 1.2f) {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Run));
-                            MoveFlat(mPhysics, entity, ai, rb, toT * combatRunSpeed);
-                        } else {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::BattleIdle));
-                            ZeroPlanar(mPhysics, entity);
+                            return;
+                        }
+
+                        // Approach (or an attack whose reach is not met yet): take a personal
+                        // slot on the perimeter so several attackers do not stack on one point.
+                        const float standOff = std::max(0.9f, ai.desiredReach * 0.8f);
+                        const float slotAngle = (static_cast<float>(ai.seed % 5) - 2.0f) * 0.3f;
+                        const glm::vec3 fromTarget = WildBehavior::RotateY(-toT, slotAngle);
+                        const glm::vec3 spot = tpos + fromTarget * standOff;
+                        if (locomote(spot, runSpeed, ClipRole::Run, targetId, nullptr, 0.25f)) {
+                            FaceFlat(mPhysics, entity, ai, toT);
+                            ai.decisionTimer = 0.0f; // arrived: decide immediately
+                        } else if (inReachNow && ai.losClear) {
+                            ai.decisionTimer = std::min(ai.decisionTimer, 0.0f);
                         }
                         return;
                     }
 
+                    // --- Passive: purposeful activity ----------------------------------------
                     {
                         FREYR_TRACE("APP", "WildAI.Wander");
-                        ai.wanderTimer -= deltaTime;
-                        if (ai.wanderTimer <= 0.0f) {
-                            const float angle = RandomAngle();
-                            ai.wanderDirX = std::cos(angle);
-                            ai.wanderDirZ = std::sin(angle);
-                            ai.wanderTimer = RandomTimer();
+                        branch(8);
+                        constexpr std::int64_t kRest = 0, kLook = 1, kWalk = 2, kObserve = 3;
+                        ai.safeTimer = std::max(0.0f, ai.safeTimer - dt); // observe cooldown
+
+                        const bool playerNear = hasPlayer && distPlayer <= ai.alertRadius;
+                        if (playerNear && ai.personality == WildPersonality::kCowardly) {
+                            // Give space, then keep watching.
+                            if (distPlayer < ai.alertRadius * 0.85f) {
+                                const glm::vec3 away = SafeNormalize(-toPlayer);
+                                locomote(pos + away * 3.0f, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.2f);
+                            } else {
+                                FaceFlat(mPhysics, entity, ai, toPlayer);
+                                stopMoving(ClipRole::Idle);
+                            }
+                            return;
+                        }
+                        if (playerNear && ai.personality == WildPersonality::kPeaceful &&
+                            ai.activity != kObserve && ai.safeTimer <= 0.0f) {
+                            ai.activity = kObserve;
+                            ai.activityTimer = 1.5f;
+                            ai.safeTimer = 8.0f; // observe, then resume; do not re-trigger at once
+                            ai.hasDest = false;
                         }
 
-                        const glm::vec3 wanderVel{
-                            ai.wanderDirX * ai.moveSpeed, 0.0f,
-                            ai.wanderDirZ * ai.moveSpeed
-                        };
-                        glm::vec3 next = pos + wanderVel * deltaTime;
-                        const glm::vec3 home{ai.homeX, 0.0f, ai.homeZ};
-                        glm::vec3 fromHome{next.x - home.x, 0.0f, next.z - home.z};
-                        const float homeDist = glm::length(fromHome);
-                        if (homeDist > ai.spawnRadius) {
-                            fromHome = glm::normalize(fromHome);
-                            ai.wanderDirX = -fromHome.x;
-                            ai.wanderDirZ = -fromHome.z;
+                        ai.activityTimer -= dt;
+                        if (ai.activity == kObserve) {
+                            if (ai.activityTimer > 0.0f && playerNear) {
+                                FaceFlat(mPhysics, entity, ai, toPlayer);
+                                stopMoving(ClipRole::Idle);
+                                return;
+                            }
+                            ai.activity = kRest;
+                            ai.activityTimer = 0.0f;
                         }
-                        const glm::vec3 vel{
-                            ai.wanderDirX * ai.moveSpeed, 0.0f,
-                            ai.wanderDirZ * ai.moveSpeed
-                        };
-                        if (vel.x * vel.x + vel.z * vel.z > 1e-8f) {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Walk));
-                            MoveFlat(mPhysics, entity, ai, rb, vel);
-                        } else {
-                            PlayLoco(*mRegistry, mAnimation, entity, ai, PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Idle));
-                            ZeroPlanar(mPhysics, entity);
+
+                        if (ai.activityTimer <= 0.0f) {
+                        branch(9);
+                            // Choose the next activity; weights depend on personality.
+                            float wWalk = 0.55f, wRest = 0.25f;
+                            switch (ai.personality) {
+                                case WildPersonality::kAggressive: wWalk = 0.65f; wRest = 0.15f; break;
+                                case WildPersonality::kSkittish: wWalk = 0.6f; wRest = 0.15f; break;
+                                case WildPersonality::kCowardly: wWalk = 0.5f; wRest = 0.3f; break;
+                                default: break;
+                            }
+                            const std::uint64_t n = static_cast<std::uint64_t>(ai.wanderTimer * 1000.0f) +
+                                                    static_cast<std::uint64_t>(mTime * 10.0f);
+                            const float roll = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n);
+                            if (roll < wWalk) {
+                                ai.activity = kWalk;
+                            } else if (roll < wWalk + wRest) {
+                                ai.activity = kRest;
+                            } else {
+                                ai.activity = kLook;
+                            }
+                            ai.hasDest = false;
+                            if (mLog) {
+                                std::fprintf(stderr, "[WildAI] #%llu activity=%lld roll=%.2f pos=(%.1f,%.1f) clearF=%.1f\n",
+                                             static_cast<unsigned long long>(selfId),
+                                             static_cast<long long>(ai.activity), roll, pos.x, pos.z, ai.clearF);
+                            }
+                            ai.wanderTimer += 1.0f; // advances the deterministic sequence
+                            const float u = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n + 1);
+                            if (ai.activity == kRest) {
+                                ai.activityTimer = 1.0f + 2.5f * u;
+                            } else if (ai.activity == kLook) {
+                                ai.activityTimer = 1.0f + 1.5f * u;
+                                const float a = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n + 2) * 6.2831853f;
+                                ai.wanderDirX = std::cos(a);
+                                ai.wanderDirZ = std::sin(a);
+                            } else {
+                                ai.activityTimer = 20.0f; // upper bound; arrival ends it sooner
+                            }
+                        }
+
+                        branch(10 + static_cast<int>(ai.activity));
+                        if (ai.activity == kRest) {
+                            stopMoving(ClipRole::Idle);
+                            return;
+                        }
+                        if (ai.activity == kLook) {
+                            FaceFlat(mPhysics, entity, ai, glm::vec3{ai.wanderDirX, 0.0f, ai.wanderDirZ});
+                            stopMoving(ClipRole::Idle);
+                            return;
+                        }
+
+                        // Walk: pick a reachable, uncrowded, internal point.
+                        if (!ai.hasDest) {
+                            const std::uint64_t n = static_cast<std::uint64_t>(mTime * 10.0f);
+                            float bestScore = -1e9f;
+                            glm::vec3 best = pos;
+                            const float minStep = 2.0f;
+                            const float maxStep = 3.0f + ai.spawnRadius * 0.6f;
+                            for (int i = 0; i < 6; ++i) {
+                                const std::uint64_t k = n * 8 + static_cast<std::uint64_t>(i) * 3;
+                                const float ang = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), k) * 6.2831853f;
+                                const float len = minStep + (maxStep - minStep) *
+                                                  WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), k + 1);
+                                glm::vec3 cand = pos + glm::vec3{std::cos(ang), 0.0f, std::sin(ang)} * len;
+                                // Soft edge: pull candidates back inside 90% of the territory.
+                                const glm::vec3 fromHome = Flat(cand - home);
+                                const float limit = std::max(1.0f, ai.spawnRadius * 0.9f);
+                                const float fh = glm::length(fromHome);
+                                if (fh > limit) {
+                                    cand = home + fromHome / fh * limit;
+                                }
+                                float score = 0.0f;
+                                mGrid.ForEachNear(cand, 3.0f, [&](const WildBehavior::Agent &o) {
+                                    if (o.id == selfId) {
+                                        return;
+                                    }
+                                    const float d = glm::length(Flat(o.pos - cand));
+                                    score -= std::max(0.0f, 3.0f - d);
+                                });
+                                // Prefer places away from the previous goal (fewer repeats).
+                                if (ai.destX != 0.0f || ai.destZ != 0.0f) {
+                                    score += 0.3f * std::min(glm::length(Flat(cand - glm::vec3{ai.destX, 0.0f, ai.destZ})), 6.0f);
+                                }
+                                score += WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), k + 2) * 0.5f;
+                                if (score > bestScore) {
+                                    bestScore = score;
+                                    best = cand;
+                                }
+                            }
+                            ai.destX = best.x;
+                            ai.destZ = best.z;
+                            ai.hasDest = true;
+                            ai.stuckCount = 0;
+                            const float travel = glm::length(Flat(best - pos));
+                            ai.activityTimer = travel / std::max(ai.moveSpeed, 0.1f) * 1.8f + 1.0f;
+                        }
+
+                        const glm::vec3 dest{ai.destX, pos.y, ai.destZ};
+                        if (locomote(dest, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.4f)) {
+                            ai.activity = kRest;
+                            ai.activityTimer = 0.5f + 1.5f * WildBehavior::Unit(
+                                                                static_cast<std::uint64_t>(ai.seed),
+                                                                static_cast<std::uint64_t>(mTime * 10.0f));
+                            ai.hasDest = false;
+                        } else if (ai.stuckCount >= 3) {
+                            // Blocked path: abandon this goal and choose another later.
+                            ai.hasDest = false;
+                            ai.stuckCount = 0;
+                            ai.activity = kRest;
+                            ai.activityTimer = 0.8f;
                         }
                     }
                 });
+
+    if (mLog) {
+        const float ms = std::chrono::duration<float, std::milli>(
+                                 std::chrono::steady_clock::now() - costStart).count();
+        if (ms > 2.0f) {
+            std::fprintf(stderr, "[WildAI] update cost %.2f ms\n", ms);
+        }
+    }
 }
 
 void WildAISystem::PostUpdate(float /*deltaTime*/) {

@@ -248,20 +248,11 @@
               "vec": null
             },
             {
-              "name": "personality",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
               "name": "spawnRadius",
               "kind": "Float",
               "boolValue": null,
               "intValue": null,
-              "floatValue": 30.5,
+              "floatValue": 12.300000190734863,
               "stringValue": null,
               "vec": null
             },
@@ -873,15 +864,6 @@
               "intValue": null,
               "floatValue": null,
               "stringValue": "bulbasaur",
-              "vec": null
-            },
-            {
-              "name": "personality",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 1,
-              "floatValue": null,
-              "stringValue": null,
               "vec": null
             },
             {

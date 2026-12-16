@@ -16,13 +16,18 @@
       "name": "AI",
       "hz": 10.0,
       "enabled": true,
-      "systems": []
+      "systems": [
+        "WildAISystem"
+      ]
     },
     {
       "name": "Timed",
       "hz": 20.0,
       "enabled": true,
-      "systems": []
+      "systems": [
+        "StatusEffectSystem",
+        "StaminaRegenSystem"
+      ]
     },
     {
       "name": "Simulation",
@@ -30,11 +35,8 @@
       "enabled": true,
       "systems": [
         "PokemonStatsSystem",
-        "StaminaRegenSystem",
-        "StatusEffectSystem",
         "LeechSeedFxSystem",
         "WildSpawnSystem",
-        "WildAISystem",
         "PokemonPartySystem",
         "ReleasePokemonSystem",
         "MoveInputSystem",

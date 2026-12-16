@@ -461,26 +461,82 @@ namespace PokemonCombat
         physics->AddImpulse(defender, {dir.x * speed * mass, 0.0f, dir.z * speed * mass});
     }
 
+    enum class MoveReject : std::uint8_t
+    {
+        None,
+        KnockedOut,
+        Busy,
+        Stunned,
+        BadSlot,
+        UnknownMove,
+        Cooldown,
+        Stamina,
+    };
+
+    [[nodiscard]] inline const char *MoveRejectName(MoveReject reason)
+    {
+        switch(reason)
+        {
+            case MoveReject::None: return "ok";
+            case MoveReject::KnockedOut: return "knocked-out";
+            case MoveReject::Busy: return "busy";
+            case MoveReject::Stunned: return "stunned";
+            case MoveReject::BadSlot: return "bad-slot";
+            case MoveReject::UnknownMove: return "unknown-move";
+            case MoveReject::Cooldown: return "cooldown";
+            case MoveReject::Stamina: return "stamina";
+        }
+        return "?";
+    }
+
+    /// Side-effect free: can this slot start right now? TryStartMove re-checks it.
+    [[nodiscard]] inline MoveReject CheckMove(fr::Registry &registry, fr::Entity entity,
+                                              const PokemonVitals &vitals, PokemonMoveset &moves,
+                                              const PokemonCombatState &combat, int slot)
+    {
+        if(vitals.knockedOut)
+        {
+            return MoveReject::KnockedOut;
+        }
+        if(combat.phase != kPhaseIdle || combat.busyTimer > 0.0f)
+        {
+            return MoveReject::Busy;
+        }
+        if(IsStunned(registry, entity))
+        {
+            return MoveReject::Stunned;
+        }
+        if(slot < 0 || slot > 3)
+        {
+            return MoveReject::BadSlot;
+        }
+        const MoveDef *def = FindMove(MoveIdAt(moves, slot));
+        if(def == nullptr)
+        {
+            return MoveReject::UnknownMove;
+        }
+        if(CooldownAt(moves, slot) > 0.0f)
+        {
+            return MoveReject::Cooldown;
+        }
+        if(vitals.stamina < def->stamina)
+        {
+            return MoveReject::Stamina;
+        }
+        return MoveReject::None;
+    }
+
     /// Starts a move slot if idle, off cooldown, and has stamina. Returns true on success.
     inline bool TryStartMove(fr::Registry &registry, fr::Entity entity, PokemonVitals &vitals,
                              PokemonMoveset &moves, PokemonCombatState &combat, int slot,
                              const glm::vec3 &forwardOverride = {})
     {
-        if(vitals.knockedOut || combat.phase != kPhaseIdle || combat.busyTimer > 0.0f ||
-           IsStunned(registry, entity))
-        {
-            return false;
-        }
-        if(slot < 0 || slot > 3)
+        if(CheckMove(registry, entity, vitals, moves, combat, slot) != MoveReject::None)
         {
             return false;
         }
         const std::string &moveId = MoveIdAt(moves, slot);
         const MoveDef *    def    = FindMove(moveId);
-        if(def == nullptr || CooldownAt(moves, slot) > 0.0f || vitals.stamina < def->stamina)
-        {
-            return false;
-        }
 
         const auto pose = fg::TransformUtil::GetWorldPose(registry, entity);
         glm::vec3  forward =

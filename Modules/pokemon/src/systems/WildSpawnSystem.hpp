@@ -11,6 +11,11 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
+#include <glm/glm.hpp>
+
+#include <unordered_map>
+#include <vector>
+
 class WildSpawnSystem: public fr::System
 {
   public:
@@ -22,7 +27,11 @@ class WildSpawnSystem: public fr::System
     void Update(float deltaTime) override;
 
   private:
-    [[nodiscard]] bool SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const glm::vec3 &center);
+    [[nodiscard]] bool SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const glm::vec3 &center,
+                                std::vector<glm::vec3> &occupied);
+
+    /// Areas whose last attempt found no free spot; retried after the interval elapses.
+    std::unordered_map<fr::Entity, float> mDeferred;
 
     skr::Arc<fg::PrimitiveMeshFactory> mPrimitives;
     skr::Arc<fg::AssetRegistry>        mAssets;

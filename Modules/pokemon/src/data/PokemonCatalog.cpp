@@ -1,4 +1,5 @@
 #include "data/PokemonCatalog.hpp"
+#include "data/WildTypes.hpp"
 
 #include <simdjson.h>
 
@@ -117,6 +118,29 @@ namespace
         return true;
     }
 
+    bool ReadPersonality(const simdjson::dom::element &obj, std::string_view key, int &out,
+                         std::string &error)
+    {
+        std::string name;
+        if(!ReadString(obj, key, name, error))
+        {
+            return false;
+        }
+        if(name.empty())
+        {
+            return true;
+        }
+        std::int64_t value = 0;
+        if(!WildPersonality::Parse(name, value))
+        {
+            error = "unknown personality '" + name + "' in '" + std::string(key) +
+                    "' (Aggressive, Peaceful, Skittish, Cowardly)";
+            return false;
+        }
+        out = static_cast<int>(value);
+        return true;
+    }
+
     // "clips" is an optional object of role -> clip name. Unknown keys are rejected so a typo
     // like "wlak" does not silently fall back to idle.
     bool ReadClips(const simdjson::dom::element &entry, SpeciesClips &clips, std::string &error)
@@ -230,7 +254,7 @@ namespace
                ReadInt(entry, "baseSpDef", def.baseSpDef, error) &&
                ReadInt(entry, "baseSpeed", def.baseSpeed, error) &&
                ReadFloat(entry, "baseStamina", def.baseStamina, error) &&
-               ReadInt(entry, "defaultPersonality", def.defaultPersonality, error) &&
+               ReadPersonality(entry, "defaultPersonality", def.defaultPersonality, error) &&
                ReadString(entry, "displayName", def.displayName, error) &&
                ReadString(entry, "prefab", def.prefab, error) &&
                ReadString(entry, "portrait", def.portrait, error) &&

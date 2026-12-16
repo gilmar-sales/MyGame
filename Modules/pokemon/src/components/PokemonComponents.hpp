@@ -149,7 +149,7 @@ struct PlayerTag
 };
 
 /// Personality: 0 aggressive, 1 peaceful, 2 skittish, 3 cowardly
-/// AI state: 0 passive, 1 combat, 2 fleeing, 3 fainted
+/// AI state: 0 passive, 1 combat, 2 fleeing, 3 fainted, 4 returning
 struct WildPokemonAI
 {
     std::int64_t spawnArea   = -1;
@@ -175,6 +175,61 @@ struct WildPokemonAI
     /// Last applied planar facing (unit XZ); skip SetCharacterFacing when unchanged.
     float        faceDirX = 0.0f;
     float        faceDirZ = 0.0f;
+
+    // --- Runtime decision state (not authored; safe to reset) ---
+    /// Per-entity seed so tie-breaks and noise are reproducible.
+    std::int64_t seed        = 0;
+    /// Seconds since the threat was last inside the exit-alert radius.
+    float        loseTimer   = 0.0f;
+    /// True after leaving combat until the agent is back inside its territory.
+    bool         reengageLocked = false;
+    /// 0 rest, 1 look around, 2 walk (passive activity).
+    std::int64_t activity    = 0;
+    float        activityTimer = 0.0f;
+    float        destX       = 0.0f;
+    float        destZ       = 0.0f;
+    bool         hasDest     = false;
+    /// Last planar direction commanded (unit XZ), used by the obstacle probes.
+    float        cmdDirX     = 0.0f;
+    float        cmdDirZ     = 0.0f;
+    /// Free distance ahead / 45° left / 45° right (filled by the serial probe pass).
+    float        clearF      = 9.0f;
+    float        clearL      = 9.0f;
+    float        clearR      = 9.0f;
+    float        probeTimer  = 0.0f;
+    /// +1 / -1: lateral side kept while avoiding; flips only after detourTimer expires.
+    float        sideSign    = 1.0f;
+    float        detourTimer = 0.0f;
+    float        backoffTimer = 0.0f;
+    /// Progress window (0.8 s): where it started and how far it should have moved.
+    float        progressTimer = 0.0f;
+    float        progressX   = 0.0f;
+    float        progressZ   = 0.0f;
+    float        progressExpected = 0.0f;
+    float        blockedTime = 0.0f;
+    std::int64_t stuckCount  = 0;
+    /// Combat decision cadence / commitment.
+    float        decisionTimer = 0.0f;
+    float        commitTimer = 0.0f;
+    std::int64_t chosenSlot  = -1;
+    std::int64_t lastSlot    = -1;
+    /// Bit per slot: move failed to start; cleared when slotBlockTimer expires.
+    std::int64_t slotBlockMask = 0;
+    float        slotBlockTimer = 0.0f;
+    /// Line of sight to the target (filled by the serial probe pass).
+    bool         losClear    = true;
+    float        strafeSign  = 1.0f;
+    /// 0 attack, 1 approach, 2 hold/strafe (recover), 3 retreat from pressure.
+    std::int64_t intent      = 1;
+    /// Distance at which the preferred move connects (approach target).
+    float        desiredReach = 1.5f;
+    /// Seconds with no usable move; abandons the fight when it grows long.
+    float        noMoveTime  = 0.0f;
+    /// Seconds spent waiting safely after fleeing without a shelter.
+    float        safeTimer   = 0.0f;
+    /// Counters for the optional WILDAI_LOG diagnostics.
+    std::int64_t attacksTried   = 0;
+    std::int64_t attacksStarted = 0;
 };
 
 struct WildSpawnArea
@@ -182,8 +237,6 @@ struct WildSpawnArea
     /// Comma-separated species pool ("bulbasaur,charmander"); each spawn picks one at random.
     /// Edited through the multi-select in the inspector (see DrawSpeciesPicker).
     std::string  speciesId         = "bulbasaur";
-    /// 0 aggressive, 1 peaceful, 2 skittish, 3 cowardly
-    std::int64_t personality       = 1;
     float        spawnRadius       = 8.0f;
     std::int64_t maxCount          = 8;
     float        faintRespawnDelay = 30.0f;

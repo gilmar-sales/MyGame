@@ -18,6 +18,7 @@
 
 #include "components/MoveFxComponents.hpp"
 #include "components/PokemonComponents.hpp"
+#include "data/WildTypes.hpp"
 #include "components/PokemonParty.hpp"
 #include "components/StatusEffectComponents.hpp"
 #include "components/TrainerComponents.hpp"
@@ -183,19 +184,11 @@ namespace
             }
             speciesList = JoinSpeciesList(selected);
         }
-        std::string raw = "Raw: " + speciesList;
-        ui.TextDisabled(raw.c_str());
     }
 
     void DrawWildSpawn(WildSpawnArea &c, fg::FriComponentInspector &ui)
     {
         DrawSpeciesPicker(c.speciesId, ui);
-        int personality = static_cast<int>(c.personality);
-        if(ui.SliderInt("Personality", personality, 0, 3))
-        {
-            c.personality = personality;
-        }
-        ui.TextDisabled("0 agg, 1 peaceful, 2 skittish, 3 cowardly");
         ui.DragFloat("Spawn Radius", c.spawnRadius, 0.1f, 1.0f, 100.0f);
         ui.DragFloat("Alert Radius", c.alertRadius, 0.1f, 0.5f, 50.0f);
         int maxCount = static_cast<int>(c.maxCount);
