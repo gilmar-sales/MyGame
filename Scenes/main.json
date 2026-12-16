@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        5.674661159515381,
-        2.8438117504119873,
-        3.638953924179077
+        -2.7740590572357178,
+        3.3130154609680176,
+        3.0268168449401855
       ],
       "scale": [
         1.0,
@@ -13,13 +13,13 @@
         1.0
       ],
       "rotation": [
-        0.9387726783752441,
-        -0.0771707221865654,
-        0.3346548080444336,
-        0.027509914711117744
+        0.6902213096618652,
+        -0.30412691831588745,
+        -0.6008424758911133,
+        -0.2647446095943451
       ]
     },
-    "fovDegrees": 95.41848754882812,
+    "fovDegrees": 97.08293151855469,
     "nearPlane": 0.10000000149011612,
     "farPlane": 1000.0
   },
@@ -606,6 +606,42 @@
               "boolValue": null,
               "intValue": null,
               "floatValue": 14.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "shoulderRatio",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "aimShoulderRatio",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.15000000596046448,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "aiming",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "aimBlend",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0,
               "stringValue": null,
               "vec": null
             },

@@ -7,6 +7,8 @@ static void DrawThirdPersonCamera(ThirdPersonCameraComponent &c, fg::FriComponen
 {
     ui.EntityField("Target", c.target);
     ui.DragFloat3("Pivot Offset", c.pivotOffset, 0.01f);
+    ui.DragFloat("Shoulder Ratio", c.shoulderRatio, 0.005f, -0.5f, 0.5f);
+    ui.DragFloat("Aim Shoulder Ratio", c.aimShoulderRatio, 0.005f, -0.5f, 0.5f);
     ui.DragFloat("Distance", c.distance, 0.05f, c.minDistance, c.maxDistance);
     ui.DragFloat("Min Distance", c.minDistance, 0.05f, 0.1f, 50.0f);
     ui.DragFloat("Max Distance", c.maxDistance, 0.05f, 0.1f, 50.0f);

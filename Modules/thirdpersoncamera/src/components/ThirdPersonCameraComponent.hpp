@@ -14,6 +14,11 @@ struct ThirdPersonCameraComponent
     float distance    = 6.0f;
     float minDistance = 1.5f;
     float maxDistance = 14.0f;
+    /// Signed fraction of zoom distance. Positive places the camera on the right.
+    float shoulderRatio    = 0.0f;
+    float aimShoulderRatio = 0.15f;
+    bool  aiming           = false;
+    float aimBlend         = 0.0f;
 
     float yaw      = 0.0f;
     float pitch    = 18.0f;

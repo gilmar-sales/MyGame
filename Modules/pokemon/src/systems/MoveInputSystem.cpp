@@ -1,4 +1,5 @@
 #include "systems/MoveInputSystem.hpp"
+#include "ThirdPersonCameraComponent.hpp"
 
 #include "components/PokemonComponents.hpp"
 #include "systems/PokemonCombatUtil.hpp"
@@ -59,6 +60,7 @@ void MoveInputSystem::Update(float deltaTime)
             }
         });
 
+    fr::Entity aimingPlayer = fr::NullEntity;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::NameComponent &name, PokemonVitals &vitals,
             PokemonMoveset &moves, PokemonCombatState &combat, fg::TransformComponent &) {
@@ -103,6 +105,7 @@ void MoveInputSystem::Update(float deltaTime)
             }
             if(mHeld[slot])
             {
+                aimingPlayer = entity;
                 // Count the intervals after the first sample. Full charge never auto-casts.
                 if(!pressed[slot])
                     combat.aimCharge = MoveCharge::Advance(combat.aimCharge, deltaTime);
@@ -112,5 +115,10 @@ void MoveInputSystem::Update(float deltaTime)
                                         direction, combat.aimCharge);
             combat.aimCharge = 0.f;
             slot = -1;
+        });
+
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity, ThirdPersonCameraComponent &camera) {
+            camera.aiming = aimingPlayer != fr::NullEntity && camera.target.id == aimingPlayer;
         });
 }

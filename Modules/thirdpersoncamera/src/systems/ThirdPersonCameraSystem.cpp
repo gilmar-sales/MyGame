@@ -18,7 +18,7 @@ ThirdPersonCameraSystem::ThirdPersonCameraSystem(const skr::Arc<fr::Registry> &r
 {
 }
 
-void ThirdPersonCameraSystem::Update(float)
+void ThirdPersonCameraSystem::Update(float deltaTime)
 {
     if(mInput->WasPressed("ToggleCursorLock"))
     {
@@ -26,7 +26,7 @@ void ThirdPersonCameraSystem::Update(float)
     }
 
     mRegistry->CreateMutation()->EachAsync(
-        [this](fr::Entity entity, fg::TransformComponent &, ThirdPersonCameraComponent &orbit) {
+        [this, deltaTime](fr::Entity entity, fg::TransformComponent &, ThirdPersonCameraComponent &orbit) {
             orbit.yaw -= mInput->GetAxis(orbit.lookXAxis);
             orbit.pitch += mInput->GetAxis(orbit.lookYAxis);
             orbit.pitch = std::clamp(orbit.pitch, orbit.minPitch, orbit.maxPitch);
@@ -48,10 +48,21 @@ void ThirdPersonCameraSystem::Update(float)
             const float pitchRad  = glm::radians(orbit.pitch);
             const float cosPitch  = std::cos(pitchRad);
 
-            const glm::vec3 offsetDir = glm::normalize(glm::vec3 {
+            const glm::vec3 backward = glm::normalize(glm::vec3 {
                 cosPitch * std::sin(yawRad), std::sin(pitchRad), cosPitch * std::cos(yawRad)});
+            const glm::vec3 right {std::cos(yawRad), 0.0f, -std::sin(yawRad)};
+            constexpr float transitionSeconds = 0.2f;
+            const float step = deltaTime / transitionSeconds;
+            orbit.aimBlend = std::clamp(orbit.aimBlend + (orbit.aiming ? step : -step), 0.f, 1.f);
+            const float shoulder = glm::mix(orbit.shoulderRatio, orbit.aimShoulderRatio,
+                                            glm::smoothstep(0.f, 1.f, orbit.aimBlend));
 
-            float cameraDistance = orbit.distance;
+            // Sweep the full diagonal from the target, keeping aim independent of the shoulder.
+            const glm::vec3 arm = backward + right * shoulder;
+            const float armLength = glm::length(arm);
+            const glm::vec3 offsetDir = arm / armLength;
+
+            float cameraDistance = orbit.distance * armLength;
             if(orbit.collideWithWorld && mPhysics && cameraDistance > 1e-4f)
             {
                 fg::QueryFilter filter {};
@@ -67,20 +78,12 @@ void ThirdPersonCameraSystem::Update(float)
                 {
                     constexpr float kSkin = 0.05f;
                     cameraDistance =
-                        std::clamp(hit.distance - kSkin, 0.05f, orbit.distance);
+                        std::clamp(hit.distance - kSkin, std::min(kSkin, cameraDistance), cameraDistance);
                 }
             }
 
             const glm::vec3 worldPos = pivot + offsetDir * cameraDistance;
-            const glm::vec3 toPivot  = pivot - worldPos;
-            if(glm::dot(toPivot, toPivot) < 1e-8f)
-            {
-                fg::TransformUtil::SetWorldPose(*mRegistry, entity, worldPos,
-                                                glm::quat(1.0f, 0.0f, 0.0f, 0.0f));
-                return;
-            }
             fg::TransformUtil::SetWorldPose(*mRegistry, entity, worldPos,
-                                            glm::quatLookAt(glm::normalize(toPivot),
-                                                            {0.0f, 1.0f, 0.0f}));
+                                            glm::quatLookAt(-backward, {0.0f, 1.0f, 0.0f}));
         });
 }
