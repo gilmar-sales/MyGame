@@ -71,6 +71,32 @@ namespace
         return id;
     }
 
+    /// How far above the area centre the floor probe starts, and how far below it may reach.
+    constexpr float kGroundProbeUp    = 2.0f;
+    constexpr float kGroundProbeDepth = 4.0f;
+
+    /// Walkable height under @p spot, probed down from just above @p fromY. Keeps @p outY at
+    /// @p fromY when nothing is hit. Returns false when the first body below is another character
+    /// (a Pokémon or the player): that spot is occupied and must not be used.
+    [[nodiscard]] bool GroundUnder(fr::Registry &registry, const skr::Arc<fg::Physics> &physics,
+                                   const glm::vec3 &spot, float fromY, float &outY)
+    {
+        outY = fromY;
+        const glm::vec3 origin {spot.x, fromY + kGroundProbeUp, spot.z};
+        const fg::RaycastHit hit =
+            physics->Raycast(origin, glm::vec3 {0.0f, -1.0f, 0.0f}, kGroundProbeUp + kGroundProbeDepth);
+        if(!hit.hit)
+        {
+            return true;
+        }
+        if(registry.HasComponent<CharacterControllerComponent>(static_cast<fr::Entity>(hit.entityId)))
+        {
+            return false;
+        }
+        outY = hit.point.y;
+        return true;
+    }
+
     void ResetLocalTransform(fr::Registry &registry, fr::Entity entity)
     {
         if(!registry.HasComponent<fg::TransformComponent>(entity))
@@ -157,17 +183,23 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
                 break;
             }
         }
+        float groundY = center.y;
+        if(free && mPhysics)
+        {
+            free = GroundUnder(*mRegistry, mPhysics, candidate, center.y, groundY);
+        }
         if(free && mPhysics)
         {
             // Sample above the ground plane so the floor itself never counts as an obstacle.
             const auto hits = mPhysics->OverlapSphere(
-                candidate + glm::vec3 {0.0f, WildPhysics::kRadius + 0.45f, 0.0f},
+                glm::vec3 {candidate.x, groundY, candidate.z} +
+                    glm::vec3 {0.0f, WildPhysics::kRadius + 0.45f, 0.0f},
                 WildPhysics::kRadius - 0.1f);
             free = hits.empty();
         }
         if(free)
         {
-            pos    = candidate;
+            pos    = glm::vec3 {candidate.x, groundY, candidate.z};
             placed = true;
         }
     }
@@ -280,6 +312,11 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     }
 
     WildPhysics::AttachCharacter(*mRegistry, mPhysics, root);
+
+    // WorldTransformComponent is only propagated in PostUpdate. Without this, the new body and
+    // its visual are drawn at the identity world (0,0,0) for a frame before snapping to the spawn.
+    mRegistry->ExecuteTasks();
+    fg::TransformUtil::RefreshWorld(*mRegistry, root);
     return true;
 }
 
