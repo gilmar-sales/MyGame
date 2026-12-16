@@ -32,3 +32,4 @@ target_include_directories(pokemon PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/../charactermovement/src/components"
   "${CMAKE_CURRENT_SOURCE_DIR}/../thirdpersoncamera/src/components"
 )
+frigga_add_module_tests(pokemon HEADER_ONLY)

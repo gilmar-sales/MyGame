@@ -18,6 +18,7 @@ if(NOT EXISTS "${FRIGGA_SDK}/cmake/FriggaSdk.cmake")
   message(FATAL_ERROR "Invalid Frigga SDK: ${FRIGGA_SDK}/cmake/FriggaSdk.cmake not found")
 endif()
 include("${FRIGGA_SDK}/cmake/FriggaSdk.cmake")
+enable_testing()
 
 frigga_add_game(MyGame
   NAME "MyGame"

@@ -9,7 +9,19 @@
       "systems": [
         "fg::AudioSystem",
         "CharacterMovementSystem",
-        "PokemonStatsSystem"
+        "PokemonStatsSystem",
+        "ThirdPersonCameraSystem",
+        "fg::AnimationSystem",
+        "StatusEffectSystem",
+        "WildSpawnSystem",
+        "WildLocomotionSystem",
+        "PokemonPartySystem",
+        "ReleasePokemonSystem",
+        "MoveInputSystem",
+        "MoveCombatSystem",
+        "ProjectileSystem",
+        "ItemUseSystem",
+        "PokemonHudSystem"
       ]
     },
     {
@@ -24,25 +36,16 @@
       "name": "Timed",
       "hz": 20.0,
       "enabled": true,
-      "systems": []
+      "systems": [
+        "StaminaRegenSystem"
+      ]
     },
     {
       "name": "Simulation",
       "hz": 60.0,
       "enabled": true,
       "systems": [
-        "fg::PhysicsSystem",
-        "StaminaRegenSystem",
-        "StatusEffectSystem",
-        "WildSpawnSystem",
-        "WildLocomotionSystem",
-        "PokemonPartySystem",
-        "ReleasePokemonSystem",
-        "MoveInputSystem",
-        "MoveCombatSystem",
-        "ProjectileSystem",
-        "ItemUseSystem",
-        "PokemonHudSystem"
+        "fg::PhysicsSystem"
       ]
     },
     {
@@ -58,8 +61,6 @@
       "hz": 0.0,
       "enabled": true,
       "systems": [
-        "ThirdPersonCameraSystem",
-        "fg::AnimationSystem",
         "MoveFxRenderSystem",
         "LeechSeedRenderSystem",
         "MoveFxSystem",
