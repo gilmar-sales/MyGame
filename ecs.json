@@ -5,7 +5,7 @@
     {
       "name": "Main",
       "hz": 0.0,
-      "enabled": false,
+      "enabled": true,
       "systems": [
         "fg::AudioSystem",
         "ThirdPersonCameraSystem",
