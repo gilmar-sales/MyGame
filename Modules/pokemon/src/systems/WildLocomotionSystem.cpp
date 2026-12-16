@@ -1,18 +1,59 @@
 #include "systems/WildLocomotionSystem.hpp"
 
 #include "Locomotion.hpp"
+#include "LocomotionAnim.hpp"
 #include "components/PokemonComponents.hpp"
 
+#include <Frigga/ECS/Components/AnimatorComponent.hpp>
 #include <Frigga/ECS/Components/RigidBodyComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 
 #include <cmath>
 
 WildLocomotionSystem::WildLocomotionSystem(const skr::Arc<fr::Registry> &registry,
-                                           const skr::Arc<fg::Physics>  &physics)
-    : fr::System(registry), mPhysics(physics)
+                                           const skr::Arc<fg::Physics>  &physics,
+                                           const skr::Arc<fg::AnimationController> &animation)
+    : fr::System(registry), mPhysics(physics), mAnimation(animation)
 {
 }
+
+namespace
+{
+    /// Stride sync for the wild's walk/run cycle: playback rate = speed / reference, clamped.
+    /// Any other clip (attack, alert, KO...) and any clip the AI did not start as a cycle plays
+    /// at the authored rate; a rate we set earlier is restored the frame the clip changes.
+    void SyncPlaybackRate(fr::Registry &registry, fg::AnimationController &animation,
+                          WildPokemonAI &ai)
+    {
+        if(ai.animatorEntity < 0 || (!(ai.locoRefSpeed > 0.0f) && !ai.locoRateOn))
+        {
+            return;
+        }
+        const auto animator = static_cast<fr::Entity>(ai.animatorEntity);
+        if(!registry.HasComponent<fg::AnimatorComponent>(animator))
+        {
+            return;
+        }
+        bool  sameClip = false;
+        float current  = 1.0f;
+        registry.TryGetComponents<fg::AnimatorComponent>(animator, [&](fg::AnimatorComponent &a) {
+            sameClip = a.clipName == ai.locoClip;
+            current  = a.speed;
+        });
+        float rate = 1.0f;
+        if(sameClip && ai.locoRefSpeed > 0.0f)
+        {
+            rate = LocomotionAnim::PlaybackRate(std::sqrt(ai.locoVelX * ai.locoVelX +
+                                                          ai.locoVelZ * ai.locoVelZ),
+                                                ai.locoRefSpeed);
+        }
+        if(std::abs(current - rate) > 0.01f)
+        {
+            animation.SetSpeed(animator, rate);
+        }
+        ai.locoRateOn = std::abs(rate - 1.0f) > 0.01f;
+    }
+} // namespace
 
 void WildLocomotionSystem::Update(float deltaTime)
 {
@@ -25,6 +66,10 @@ void WildLocomotionSystem::Update(float deltaTime)
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, WildPokemonAI &ai, fg::RigidBodyComponent &rb,
             fg::TransformComponent &transform) {
+            if(mAnimation)
+            {
+                SyncPlaybackRate(*mRegistry, *mAnimation, ai);
+            }
             if(!ai.cmdActive || !rb.body.IsValid())
             {
                 return;

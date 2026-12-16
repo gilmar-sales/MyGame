@@ -170,6 +170,11 @@ struct WildPokemonAI
     float        moveSpeed   = 2.2f;
     /// Last locomotion clip name (avoids restarting CrossFade every frame).
     std::string  locoClip;
+    /// Stride reference speed (units/s) of `locoClip` when it is a Walk/Run cycle, else 0. The
+    /// per-frame WildLocomotionSystem scales the playback rate by speed / reference.
+    float        locoRefSpeed = 0.0f;
+    /// True while the animator runs at a non-authored rate set by that system.
+    bool         locoRateOn = false;
     /// Cached animator entity for loco CrossFade (-1 = unresolved).
     std::int64_t animatorEntity = -1;
     /// Last applied planar facing (unit XZ); skip SetCharacterFacing when unchanged.

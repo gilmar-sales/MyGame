@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        0.6795165538787842,
-        2.041436195373535,
-        2.944934129714966
+        2.0063867568969727,
+        0.3522544205188751,
+        1.8598263263702393
       ],
       "scale": [
         1.0,
@@ -13,10 +13,10 @@
         1.0
       ],
       "rotation": [
-        0.962683916091919,
-        -0.21393974125385284,
-        0.16179193556308746,
-        0.035955436527729034
+        0.730894923210144,
+        0.04343119263648987,
+        0.6799073815345764,
+        -0.04040141403675079
       ]
     },
     "fovDegrees": 95.41848754882812,
@@ -252,7 +252,7 @@
               "kind": "Float",
               "boolValue": null,
               "intValue": null,
-              "floatValue": 12.300000190734863,
+              "floatValue": 100.0,
               "stringValue": null,
               "vec": null
             },
@@ -260,7 +260,7 @@
               "name": "maxCount",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 12,
+              "intValue": 64,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -660,14 +660,14 @@
       "light": null,
       "rigidBody": {
         "motion": "Dynamic",
-        "shape": "Sphere",
+        "shape": "Capsule",
         "halfExtents": [
           0.5,
           0.5,
           0.5
         ],
-        "radius": 0.5,
-        "height": 0.05000000074505806,
+        "radius": 0.6700000166893005,
+        "height": 1.2899999618530273,
         "mass": 70.0,
         "friction": 0.5,
         "restitution": 0.0,
@@ -676,7 +676,7 @@
         "isSensor": false,
         "centerOffset": [
           0.0,
-          0.5,
+          1.3300000429153442,
           0.0
         ]
       },

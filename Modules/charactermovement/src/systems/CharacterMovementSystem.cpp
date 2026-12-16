@@ -2,6 +2,7 @@
 
 #include "components/CharacterControllerComponent.hpp"
 #include "components/Locomotion.hpp"
+#include "components/LocomotionAnim.hpp"
 #include "components/LocomotionTuning.hpp"
 
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
@@ -70,6 +71,13 @@ namespace
         case LocoState::JumpApex: return {"Jump_Apex", false};
         case LocoState::JumpFall: return {"Jump_Fall", true};
         case LocoState::JumpLand: return {"Jump_Land", false};
+        // CharacterRed.glb has no transition clips; they come from LocomotionClips only.
+        case LocoState::TurnLeft:
+        case LocoState::TurnRight:
+        case LocoState::StartWalk:
+        case LocoState::StartRun:
+        case LocoState::StopWalk:
+        case LocoState::StopRun: return {"", false};
         }
         return {"Idle", true};
     }
@@ -78,6 +86,11 @@ namespace
     {
         return state == LocoState::JumpStart || state == LocoState::JumpRise ||
                state == LocoState::JumpApex || state == LocoState::JumpFall;
+    }
+
+    [[nodiscard]] constexpr bool IsTransitionState(LocoState state)
+    {
+        return state >= LocoState::TurnLeft && state <= LocoState::StopRun;
     }
 
     /// Clip to play for @p state. Without an override this is the CharacterRed default; with
@@ -114,6 +127,13 @@ namespace
         case LocoState::JumpApex:    return orIdle(clips->jumpApex);
         case LocoState::JumpFall:    return orIdle(clips->jumpFall);
         case LocoState::JumpLand:    return orIdle(clips->jumpLand);
+        // Optional: empty means "not available", never an idle fallback.
+        case LocoState::TurnLeft:    return clips->invertTurn ? clips->turnRight : clips->turnLeft;
+        case LocoState::TurnRight:   return clips->invertTurn ? clips->turnLeft : clips->turnRight;
+        case LocoState::StartWalk:   return clips->startWalk;
+        case LocoState::StartRun:    return clips->startRun;
+        case LocoState::StopWalk:    return clips->stopWalk;
+        case LocoState::StopRun:     return clips->stopRun;
         }
         return fallback;
     }
@@ -189,6 +209,32 @@ float CharacterMovementSystem::RollIdleBreakerDelay()
     return dist(mRng);
 }
 
+bool CharacterMovementSystem::TransitionAvailable(LocoState state,
+                                                  const LocomotionClips *clips) const
+{
+    if(clips == nullptr)
+    {
+        return false;
+    }
+    const std::string_view name = ResolveClipName(state, clips);
+    if(name.empty())
+    {
+        return false;
+    }
+    return std::find(mFailedClips.begin(), mFailedClips.end(), name) == mFailedClips.end();
+}
+
+void CharacterMovementSystem::ResetAnimationState()
+{
+    mCurrentClip.clear();
+    mState        = LocoState::Idle;
+    mJumpStartTimer = 0.0f;
+    mIntentTime   = 0.0f;
+    mNoIntentTime = 0.0f;
+    mFailedClips.clear();
+    mIdleTimer    = RollIdleBreakerDelay();
+}
+
 LocoState CharacterMovementSystem::PickGroundedState(const Frame &frame,
                                                      const LocomotionClips *clips) const
 {
@@ -198,13 +244,89 @@ LocoState CharacterMovementSystem::PickGroundedState(const Frame &frame,
     }
     if(frame.moving)
     {
+        const bool atRest = mState == LocoState::Idle || mState == LocoState::IdleBreaker ||
+                            mState == LocoState::TurnLeft || mState == LocoState::TurnRight;
+        if(atRest && frame.intentTime >= LocomotionAnim::kStartIntentSeconds)
+        {
+            const LocoState start = frame.running ? LocoState::StartRun : LocoState::StartWalk;
+            if(TransitionAvailable(start, clips))
+            {
+                return start;
+            }
+        }
+        // Command released while still carrying speed: play the stop, not on every short
+        // direction change (the release must last).
+        if((mState == LocoState::Walk || mState == LocoState::Run) && !frame.hasIntent &&
+           frame.noIntentTime >= LocomotionAnim::kStopReleaseSeconds)
+        {
+            const LocoState stop =
+                mState == LocoState::Run ? LocoState::StopRun : LocoState::StopWalk;
+            if(TransitionAvailable(stop, clips))
+            {
+                return stop;
+            }
+        }
         return frame.running ? LocoState::Run : LocoState::Walk;
+    }
+    if(frame.turnSide != 0)
+    {
+        return frame.turnSide > 0 ? LocoState::TurnLeft : LocoState::TurnRight;
     }
     if(mState == LocoState::Idle && mIdleTimer <= 0.0f && IdleBreakerEnabled(clips))
     {
         return LocoState::IdleBreaker;
     }
     return LocoState::Idle;
+}
+
+LocoState CharacterMovementSystem::ContinueTransition(const Frame &frame, bool finished,
+                                                      const LocomotionClips *clips) const
+{
+    if(frame.crouch)
+    {
+        return PickGroundedState(frame, clips);
+    }
+    switch(mState)
+    {
+    case LocoState::TurnLeft:
+    case LocoState::TurnRight:
+    {
+        // Leaves when the body is aligned (turnSide drops to 0), starts moving, or the clip ends.
+        if(frame.moving || finished || frame.turnSide == 0)
+        {
+            Frame f = frame;
+            f.turnSide = 0; // never chain straight into another turn clip
+            return PickGroundedState(f, clips);
+        }
+        return mState;
+    }
+    case LocoState::StartWalk:
+    case LocoState::StartRun:
+    {
+        if(!frame.moving)
+        {
+            return PickGroundedState(frame, clips);
+        }
+        const float ref = mState == LocoState::StartRun ? kRunSpeed : kMoveSpeed;
+        const bool  atRhythm = frame.planarSpeed >= ref * 0.85f;
+        if(finished || atRhythm)
+        {
+            return frame.running ? LocoState::Run : LocoState::Walk;
+        }
+        return mState;
+    }
+    case LocoState::StopWalk:
+    case LocoState::StopRun:
+    {
+        // New input interrupts; otherwise run until the clip ends or the body has stopped.
+        if((frame.hasIntent && frame.moving) || finished || !frame.moving)
+        {
+            return PickGroundedState(frame, clips);
+        }
+        return mState;
+    }
+    default: return PickGroundedState(frame, clips);
+    }
 }
 
 void CharacterMovementSystem::EnterState(fr::Entity animator, LocoState next,
@@ -225,15 +347,45 @@ void CharacterMovementSystem::EnterState(fr::Entity animator, LocoState next,
     if(name.empty() || !mAnimation->CrossFade(animator, name, fade))
     {
         mCurrentClip.clear();
+        if(IsTransitionState(next))
+        {
+            // Optional clip missing or refused: remember it and take the plain cycle in the
+            // same step, so the next frame does not retry.
+            if(!name.empty())
+            {
+                mFailedClips.emplace_back(name);
+            }
+            const LocoState fallback =
+                (next == LocoState::StartRun || next == LocoState::StopRun)    ? LocoState::Run
+                : (next == LocoState::StartWalk || next == LocoState::StopWalk) ? LocoState::Walk
+                                                                                : LocoState::Idle;
+            EnterState(animator, fallback, clips);
+        }
         return;
     }
     mAnimation->SetLoop(animator, loop);
     mCurrentClip = std::string(name);
 }
 
-void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &frame,
+void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &input,
                                               float deltaTime, const LocomotionClips *clips)
 {
+    Frame frame = input;
+    {
+        // Turn in place: only from rest on the ground, nearly stopped, with the clip available.
+        const int  active = mState == LocoState::TurnLeft ? 1 : (mState == LocoState::TurnRight ? -1 : 0);
+        const bool rest   = mState == LocoState::Idle || mState == LocoState::IdleBreaker ||
+                            active != 0;
+        const bool eligible = rest && !frame.airborne && !frame.crouch && !frame.moving;
+        int side = LocomotionAnim::TurnSide(active, frame.turnError, eligible);
+        if(side != 0 && !TransitionAvailable(side > 0 ? LocoState::TurnLeft : LocoState::TurnRight,
+                                             clips))
+        {
+            side = 0;
+        }
+        frame.turnSide = side;
+    }
+
     bool clipMismatch   = false;
     bool externalOneShot = false;
     bool finished       = false;
@@ -299,8 +451,12 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
     else if(mState == LocoState::IdleBreaker)
     {
         // Any movement or crouch cancels the breaker; otherwise let it finish.
-        const bool interrupted = frame.moving || frame.crouch;
+        const bool interrupted = frame.moving || frame.crouch || frame.turnSide != 0;
         next = (interrupted || finished) ? PickGroundedState(frame, clips) : LocoState::IdleBreaker;
+    }
+    else if(IsTransitionState(mState))
+    {
+        next = ContinueTransition(frame, finished, clips);
     }
     else
     {
@@ -313,12 +469,16 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
         EnterState(animator, next, clips);
     }
 
+    // Stride sync: only the cycles follow speed (clamped, see LocomotionAnim); every other
+    // state (attack, jump, rest, KO, transitions) plays at the authored rate.
     float speed = 1.0f;
     switch(mState)
     {
-    case LocoState::Walk: speed = frame.planarSpeed / kMoveSpeed; break;
-    case LocoState::Run: speed = frame.planarSpeed / kRunSpeed; break;
-    case LocoState::CrouchWalk: speed = frame.planarSpeed / kCrouchSpeed; break;
+    case LocoState::Walk: speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, kMoveSpeed); break;
+    case LocoState::Run: speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, kRunSpeed); break;
+    case LocoState::CrouchWalk:
+        speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, kCrouchSpeed);
+        break;
     default: break;
     }
     mAnimation->SetSpeed(animator, speed);
@@ -383,9 +543,7 @@ void CharacterMovementSystem::Update(float deltaTime)
             if(controller.locomotionLocked)
             {
                 // Combat / stun / KO own velocity — do not zero here or physics knockback dies.
-                mCurrentClip.clear();
-                mState         = LocoState::Idle;
-                mJumpStartTimer = 0.0f;
+                ResetAnimationState();
                 mLoco.initialized = false; // re-seed from the real pose when control returns
                 mMoving = mRunning = false;
                 return;
@@ -437,6 +595,8 @@ void CharacterMovementSystem::Update(float deltaTime)
             if(!mLoco.initialized || entity != mLocoEntity || teleported)
             {
                 Locomotion::Reset(mLoco, Locomotion::QuatToYaw(pose.rotation));
+                // New model / control owner: no timers, clip names or failures carry over.
+                ResetAnimationState();
                 mLocoEntity = entity;
                 mMoving = mRunning = false;
             }
@@ -467,7 +627,17 @@ void CharacterMovementSystem::Update(float deltaTime)
             mRegistry->TryGetComponents<LocomotionTuning>(
                 entity, [&](LocomotionTuning &t) { profile = t.Profile(); });
             const Locomotion::Settings settings = Locomotion::Scale(mLocomotion, profile);
+            const float yawBefore = mLoco.yaw;
             const Locomotion::Output step = Locomotion::Step(settings, mLoco, in, deltaTime);
+            const bool hasIntent  = Locomotion::HasLength(intent);
+            // Heading error from the yaw before this step, so a fast physical turn still shows
+            // its full size on the first frame.
+            const float turnError =
+                hasIntent ? Locomotion::SignedAngle(yawBefore, Locomotion::YawOf(intent),
+                                                    mLoco.turnSign)
+                          : 0.0f;
+            mIntentTime   = hasIntent ? mIntentTime + deltaTime : 0.0f;
+            mNoIntentTime = hasIntent ? 0.0f : mNoIntentTime + deltaTime;
 
             const glm::vec3 desired3 {step.velocity.x, desiredY, step.velocity.y};
             const float     planarSpeed = glm::length(step.velocity);
@@ -495,6 +665,10 @@ void CharacterMovementSystem::Update(float deltaTime)
             frame.running       = mRunning;
             frame.planarSpeed   = planarSpeed;
             frame.verticalSpeed = verticalSpeed;
+            frame.hasIntent     = hasIntent;
+            frame.intentTime    = mIntentTime;
+            frame.noIntentTime  = mNoIntentTime;
+            frame.turnError     = turnError;
 
             std::optional<LocomotionClips> clipOverride;
             mRegistry->TryGetComponents<LocomotionClips>(

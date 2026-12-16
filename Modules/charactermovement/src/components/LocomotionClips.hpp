@@ -19,4 +19,17 @@ struct LocomotionClips
     std::string jumpApex;
     std::string jumpFall;
     std::string jumpLand;
+
+    /// Optional ground transitions. Empty = not available: the state machine skips the
+    /// transition and keeps the plain Idle/Walk/Run behaviour (physics never waits for them).
+    /// Without this component (CharacterRed defaults) they are all disabled: that model has
+    /// no such clips. Turn clips are played in place; the physical turn is not delayed.
+    std::string turnLeft;   ///< Played while the heading error is positive (yaw increasing).
+    std::string turnRight;
+    std::string startWalk;
+    std::string startRun;
+    std::string stopWalk;
+    std::string stopRun;
+    /// Swaps which turn clip plays for which side, for rigs authored mirrored.
+    bool invertTurn = false;
 };

@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <random>
 #include <string>
+#include <vector>
 
 /// Player locomotion states. Each one maps to a clip on Models/CharacterRed.glb.
 enum class LocoState : std::uint8_t
@@ -30,6 +31,13 @@ enum class LocoState : std::uint8_t
     JumpApex,
     JumpFall,
     JumpLand,
+    // Optional ground transitions: only entered when the model has the clip (LocomotionClips).
+    TurnLeft,  ///< Positive heading error (yaw increasing).
+    TurnRight,
+    StartWalk,
+    StartRun,
+    StopWalk,
+    StopRun,
 };
 
 class CharacterMovementSystem: public fr::System
@@ -54,6 +62,13 @@ class CharacterMovementSystem: public fr::System
         bool  running       = false;
         float planarSpeed   = 0.0f;
         float verticalSpeed = 0.0f;
+        /// Movement command is non-zero this frame, and for how long it has been held / released.
+        bool  hasIntent     = false;
+        float intentTime    = 0.0f;
+        float noIntentTime  = 0.0f;
+        /// Signed heading error (rad) from the body yaw before this frame's step to the intent.
+        float turnError     = 0.0f;
+        int   turnSide      = 0; ///< Resolved in UpdateAnimation: 0 none, +1 positive error, -1 negative.
     };
 
     [[nodiscard]] fr::Entity FindAnimator(fr::Entity player) const;
@@ -66,6 +81,13 @@ class CharacterMovementSystem: public fr::System
     void UpdateAnimation(fr::Entity animator, const Frame &frame, float deltaTime,
                          const LocomotionClips *clips);
     void EnterState(fr::Entity animator, LocoState next, const LocomotionClips *clips);
+    /// True if the optional transition @p state has a clip that has not failed to start.
+    [[nodiscard]] bool TransitionAvailable(LocoState state, const LocomotionClips *clips) const;
+    /// Where a running Turn/Start/Stop transition goes this frame (self = keep playing).
+    [[nodiscard]] LocoState ContinueTransition(const Frame &frame, bool finished,
+                                               const LocomotionClips *clips) const;
+    /// Drops every timer / cached clip tied to the previous model or control owner.
+    void ResetAnimationState();
 
     skr::Arc<fg::Input>               mInput;
     skr::Arc<fg::Physics>             mPhysics;
@@ -78,6 +100,10 @@ class CharacterMovementSystem: public fr::System
     std::string mCurrentClip;
     float       mJumpStartTimer  = 0.0f;
     float       mIdleTimer       = 0.0f;
+    float       mIntentTime      = 0.0f;
+    float       mNoIntentTime    = 0.0f;
+    /// Optional clips that failed to start on the current model; never retried.
+    std::vector<std::string> mFailedClips;
 
     // Smooth locomotion (shared math in components/Locomotion.hpp).
     Locomotion::Settings mLocomotion {};

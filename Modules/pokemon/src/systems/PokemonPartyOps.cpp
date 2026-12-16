@@ -43,6 +43,12 @@ namespace
         clips.jumpApex  = std::string(ClipFor(speciesId, ClipRole::JumpApex));
         clips.jumpFall  = std::string(ClipFor(speciesId, ClipRole::JumpFall));
         clips.jumpLand  = std::string(ClipFor(speciesId, ClipRole::JumpLand));
+        clips.turnLeft  = std::string(ClipFor(speciesId, ClipRole::TurnLeft));
+        clips.turnRight = std::string(ClipFor(speciesId, ClipRole::TurnRight));
+        clips.startWalk = std::string(ClipFor(speciesId, ClipRole::StartWalk));
+        clips.startRun  = std::string(ClipFor(speciesId, ClipRole::StartRun));
+        clips.stopWalk  = std::string(ClipFor(speciesId, ClipRole::StopWalk));
+        clips.stopRun   = std::string(ClipFor(speciesId, ClipRole::StopRun));
         return clips;
     }
 

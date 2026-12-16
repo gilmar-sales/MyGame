@@ -184,6 +184,12 @@ namespace
             else if(name == "jumpApex")   target = &clips.jumpApex;
             else if(name == "jumpFall")   target = &clips.jumpFall;
             else if(name == "jumpLand")   target = &clips.jumpLand;
+            else if(name == "turnLeft")   target = &clips.turnLeft;
+            else if(name == "turnRight")  target = &clips.turnRight;
+            else if(name == "startWalk")  target = &clips.startWalk;
+            else if(name == "startRun")   target = &clips.startRun;
+            else if(name == "stopWalk")   target = &clips.stopWalk;
+            else if(name == "stopRun")    target = &clips.stopRun;
             if(target == nullptr)
             {
                 error = "unknown clip role '" + std::string(name) + "'";
@@ -668,6 +674,12 @@ std::string_view ClipFor(std::string_view speciesId, ClipRole role)
     case ClipRole::JumpApex:   clip = &clips.jumpApex;   break;
     case ClipRole::JumpFall:   clip = &clips.jumpFall;   break;
     case ClipRole::JumpLand:   clip = &clips.jumpLand;   break;
+    case ClipRole::TurnLeft:   return clips.turnLeft;
+    case ClipRole::TurnRight:  return clips.turnRight;
+    case ClipRole::StartWalk:  return clips.startWalk;
+    case ClipRole::StartRun:   return clips.startRun;
+    case ClipRole::StopWalk:   return clips.stopWalk;
+    case ClipRole::StopRun:    return clips.stopRun;
     }
     if(clip != nullptr && !clip->empty())
     {

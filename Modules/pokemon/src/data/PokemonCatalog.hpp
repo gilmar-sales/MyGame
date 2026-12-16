@@ -87,6 +87,14 @@ enum class ClipRole : std::uint8_t
     JumpApex,
     JumpFall,
     JumpLand,
+    // Optional transitions (phase 3). Unlike the roles above they never fall back to idle:
+    // an empty clip means the transition is simply not played.
+    TurnLeft,
+    TurnRight,
+    StartWalk,
+    StartRun,
+    StopWalk,
+    StopRun,
 };
 
 /// Default animation clip names (the Gen1 GLB naming). A species' "clips" object in
@@ -108,6 +116,13 @@ struct SpeciesClips
     std::string jumpApex   = "Jump Apex";
     std::string jumpFall   = "Jump Fall";
     std::string jumpLand   = "Jump Land";
+    // Optional transitions; empty (no such clip in the Gen1 GLBs) disables them.
+    std::string turnLeft;
+    std::string turnRight;
+    std::string startWalk;
+    std::string startRun;
+    std::string stopWalk;
+    std::string stopRun;
 };
 
 /// Optional "locomotion" block of a species. Defaults reproduce the shared phase-1 values, so
@@ -169,7 +184,8 @@ struct SpeciesDef
 [[nodiscard]] const SpeciesDef *SpeciesAt(std::size_t index);
 
 /// Clip name for @p role on species @p speciesId. A missing role falls back to the species'
-/// idle clip. Returns empty if the species is unknown or has no idle clip.
+/// idle clip, except the optional transition roles (TurnLeft..StopRun), which return empty
+/// when not configured. Returns empty if the species is unknown or has no idle clip.
 [[nodiscard]] std::string_view ClipFor(std::string_view speciesId, ClipRole role);
 /// Attack role for a move's category (physical / special / status animation).
 [[nodiscard]] ClipRole ClipRoleForMove(MoveCategory category);

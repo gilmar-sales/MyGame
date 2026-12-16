@@ -48,7 +48,11 @@ namespace {
     };
 
     void PlayLoco(fr::Registry &registry, const skr::Arc<fg::AnimationController> &animation,
-                  fr::Entity entity, WildPokemonAI &ai, std::string_view clip, bool loop = true) {
+                  fr::Entity entity, WildPokemonAI &ai, std::string_view clip, bool loop = true,
+                  float refSpeed = 0.0f) {
+        // Reference speed follows the request even when the clip is unchanged (target speed
+        // can change within the same cycle); WildLocomotionSystem applies the rate per frame.
+        ai.locoRefSpeed = refSpeed;
         if (!animation || clip.empty() || ai.locoClip == clip) {
             return;
         }
@@ -415,7 +419,8 @@ void WildAISystem::Update(float deltaTime) {
                             ai.progressTimer = 0.0f;
                             ai.progressExpected = 0.0f;
                             PlayLoco(*mRegistry, mAnimation, entity, ai,
-                                     PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Walk));
+                                     PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Walk),
+                                     true, ai.moveSpeed);
                             moveFlat(dir * (speed * 0.5f), face);
                             return false;
                         }
@@ -476,8 +481,13 @@ void WildAISystem::Update(float deltaTime) {
                             ai.progressTimer = 0.0f;
                         }
 
+                        // Walk is authored for moveSpeed and Run for 1.85x that (the AI's own
+                        // run multiplier), so a cycle plays at ~1x at its nominal speed.
+                        const float ref = clip == ClipRole::Walk  ? ai.moveSpeed
+                                          : clip == ClipRole::Run ? ai.moveSpeed * 1.85f
+                                                                  : 0.0f;
                         PlayLoco(*mRegistry, mAnimation, entity, ai,
-                                 PokemonCombat::ClipOf(*mRegistry, entity, clip));
+                                 PokemonCombat::ClipOf(*mRegistry, entity, clip), true, ref);
                         moveFlat(out.dir * moveSpeed, face);
                         return false;
                     };
