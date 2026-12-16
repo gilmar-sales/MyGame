@@ -206,7 +206,6 @@ struct WildPokemonAI
     float        progressX   = 0.0f;
     float        progressZ   = 0.0f;
     float        progressExpected = 0.0f;
-    float        blockedTime = 0.0f;
     std::int64_t stuckCount  = 0;
     /// Combat decision cadence / commitment.
     float        decisionTimer = 0.0f;
@@ -227,9 +226,6 @@ struct WildPokemonAI
     float        noMoveTime  = 0.0f;
     /// Seconds spent waiting safely after fleeing without a shelter.
     float        safeTimer   = 0.0f;
-    /// Counters for the optional WILDAI_LOG diagnostics.
-    std::int64_t attacksTried   = 0;
-    std::int64_t attacksStarted = 0;
 };
 
 struct WildSpawnArea

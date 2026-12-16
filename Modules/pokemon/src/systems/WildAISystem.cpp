@@ -16,10 +16,7 @@
 #include <glm/gtc/quaternion.hpp>
 
 #include <algorithm>
-#include <chrono>
 #include <cmath>
-#include <cstdio>
-#include <cstdlib>
 #include <random>
 #include <string>
 
@@ -191,16 +188,12 @@ namespace {
         return out;
     }
 
-    [[nodiscard]] bool LogEnabled() {
-        const char *v = std::getenv("WILDAI_LOG");
-        return v != nullptr && v[0] != '0' && v[0] != '\0';
-    }
 } // namespace
 
 WildAISystem::WildAISystem(const skr::Arc<fr::Registry> &registry,
                            const skr::Arc<fg::Physics> &physics,
                            const skr::Arc<fg::AnimationController> &animation)
-    : fr::System(registry), mLog(LogEnabled()), mPhysics(physics), mAnimation(animation) {
+    : fr::System(registry), mPhysics(physics), mAnimation(animation) {
 }
 
 void WildAISystem::drainPendingDestroys() {
@@ -218,26 +211,11 @@ void WildAISystem::drainPendingDestroys() {
 void WildAISystem::buildSnapshot(float deltaTime, bool hasPlayer, const glm::vec3 &playerPos) {
     FREYR_TRACE("APP", "WildAI.Snapshot");
     mGrid.Clear();
-    std::int64_t tried = 0;
-    std::int64_t started = 0;
-    float blocked = 0.0f;
-    int agents = 0;
-    const bool logNow = mLog && (mLogTimer - deltaTime) <= 0.0f;
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, WildPokemonAI &ai, fg::TransformComponent &transform) {
             const glm::vec3 pos = transform.position;
             mGrid.Add({static_cast<std::uint64_t>(entity), pos, WildBehavior::kBodyRadius});
-            ++agents;
-            if (logNow && agents == 1) {
-                std::fprintf(stderr, "[WildAI] sample #%llu activity=%lld activityTimer=%f dt=%f hasDest=%d state=%lld pers=%lld alert=%f moveSpeed=%f\n",
-                             static_cast<unsigned long long>(entity), static_cast<long long>(ai.activity),
-                             ai.activityTimer, deltaTime, ai.hasDest ? 1 : 0, static_cast<long long>(ai.state),
-                             static_cast<long long>(ai.personality), ai.alertRadius, ai.moveSpeed);
-            }
-            tried += ai.attacksTried;
-            started += ai.attacksStarted;
-            blocked += ai.blockedTime;
 
             if (ai.state == WildAIState::kFainted || !mPhysics) {
                 return;
@@ -301,27 +279,6 @@ void WildAISystem::buildSnapshot(float deltaTime, bool hasPlayer, const glm::vec
     }
     mGrid.Build();
 
-    if (mLog) {
-        mLogTimer -= deltaTime;
-        if (mLogTimer <= 0.0f) {
-            mLogTimer = 5.0f;
-            std::fprintf(stderr,
-                         "[WildAI] t=%.1f agents=%d attacksTried=%lld started=%lld blockedTime=%.1fs\n",
-                         mTime, agents, static_cast<long long>(tried),
-                         static_cast<long long>(started), blocked);
-            std::fprintf(stderr,
-                         "[WildAI] ticks: total=%d fainted=%d stun=%d busy=%d flee=%d return=%d combat=%d passive=%d\n",
-                         mBranch[0].exchange(0), mBranch[1].exchange(0), mBranch[2].exchange(0),
-                         mBranch[3].exchange(0), mBranch[5].exchange(0), mBranch[6].exchange(0),
-                         mBranch[7].exchange(0), mBranch[8].exchange(0));
-            std::fprintf(stderr,
-                         "[WildAI] passive: chooser=%d rest=%d look=%d walk=%d observe=%d locomote=%d backoff=%d yield=%d ok=%d slow=%d\n",
-                         mBranch[9].exchange(0), mBranch[10].exchange(0), mBranch[11].exchange(0),
-                         mBranch[12].exchange(0), mBranch[13].exchange(0), mBranch[14].exchange(0),
-                         mBranch[15].exchange(0), mBranch[16].exchange(0), mBranch[17].exchange(0),
-                         mBranch[18].exchange(0));
-        }
-    }
 }
 
 void WildAISystem::Update(float deltaTime) {
@@ -330,7 +287,6 @@ void WildAISystem::Update(float deltaTime) {
         return;
     }
     mTime += deltaTime;
-    const auto costStart = std::chrono::steady_clock::now();
 
     {
         FREYR_TRACE("APP", "WildAI.SnapshotPlayer");
@@ -368,19 +324,10 @@ void WildAISystem::Update(float deltaTime) {
                     const glm::vec3 &pos = transform.position;
                     const float dt = deltaTime;
                     const auto selfId = static_cast<std::uint64_t>(entity);
-                    const auto branch = [&](int i) { if (mLog) { mBranch[i].fetch_add(1, std::memory_order_relaxed); } };
-                    branch(0);
 
-                    const auto setState = [&](std::int64_t next, const char *why) {
+                    const auto setState = [&](std::int64_t next, const char *) {
                         if (ai.state == next) {
                             return;
-                        }
-                        if (mLog) {
-                            std::fprintf(stderr, "[WildAI] #%llu p=%lld state %lld->%lld (%s)\n",
-                                         static_cast<unsigned long long>(selfId),
-                                         static_cast<long long>(ai.personality),
-                                         static_cast<long long>(ai.state),
-                                         static_cast<long long>(next), why);
                         }
                         ai.state = next;
                         ai.hasDest = false;
@@ -417,9 +364,7 @@ void WildAISystem::Update(float deltaTime) {
                         const glm::vec3 desired = to / dist;
                         const glm::vec3 perp{-desired.z, 0.0f, desired.x};
 
-                        branch(14);
                         if (ai.backoffTimer > 0.0f) {
-                            branch(15);
                             // Step back/aside, then re-plan with the opposite side preferred.
                             ai.backoffTimer -= dt;
                             const glm::vec3 dir =
@@ -446,7 +391,6 @@ void WildAISystem::Update(float deltaTime) {
                         in.distToGoal = dist;
                         const WildBehavior::SteerOutput out = WildBehavior::Steer(in, mGrid);
 
-                        branch(out.yielding ? 16 : (out.speedScale >= 0.5f ? 17 : 18));
                         const float moveSpeed = speed * out.speedScale;
                         ai.cmdDirX = out.dir.x;
                         ai.cmdDirZ = out.dir.z;
@@ -465,15 +409,8 @@ void WildAISystem::Update(float deltaTime) {
                                                               (pos.z - ai.progressZ) * (pos.z - ai.progressZ));
                                 if (WildBehavior::IsStuck(moved, ai.progressExpected)) {
                                     ++ai.stuckCount;
-                                    ai.blockedTime += ai.progressTimer;
                                     ai.backoffTimer = 0.45f;
                                     ai.sideSign = -ai.sideSign;
-                                    if (mLog) {
-                                        std::fprintf(stderr, "[WildAI] #%llu stuck moved=%.2f expected=%.2f n=%lld\n",
-                                                     static_cast<unsigned long long>(selfId), moved,
-                                                     ai.progressExpected,
-                                                     static_cast<long long>(ai.stuckCount));
-                                    }
                                 } else {
                                     ai.stuckCount = 0;
                                 }
@@ -492,7 +429,6 @@ void WildAISystem::Update(float deltaTime) {
                     // --- Fainted -------------------------------------------------------------
                     if (ai.state == WildAIState::kFainted || vitals.knockedOut) {
                         FREYR_TRACE("APP", "WildAI.Fainted");
-                        branch(1);
                         if (ai.state != WildAIState::kFainted) {
                             ai.state = WildAIState::kFainted;
                             float delay = 30.0f;
@@ -521,7 +457,6 @@ void WildAISystem::Update(float deltaTime) {
 
                     if (status.stunTimer > 0.0f) {
                         // Let physics knockback resolve — do not zero velocity or steer.
-                        branch(2);
                         ai.locoClip.clear();
                         ai.progressTimer = 0.0f;
                         return;
@@ -529,7 +464,6 @@ void WildAISystem::Update(float deltaTime) {
 
                     if (combat.phase != PokemonCombat::kPhaseIdle) {
                         // Fight anim owns the animator while a move is resolving.
-                        branch(3);
                         ai.locoClip.clear();
                         ai.progressTimer = 0.0f;
                         return;
@@ -598,7 +532,6 @@ void WildAISystem::Update(float deltaTime) {
                     // --- Fleeing --------------------------------------------------------------
                     if (ai.state == WildAIState::kFleeing) {
                         FREYR_TRACE("APP", "WildAI.Flee");
-                        branch(5);
                         const auto threat = static_cast<fr::Entity>(ai.target);
                         glm::vec3 threatPos = pos;
                         bool threatValid = ai.target >= 0 &&
@@ -696,7 +629,6 @@ void WildAISystem::Update(float deltaTime) {
                     // --- Returning ------------------------------------------------------------
                     if (ai.state == WildAIState::kReturning) {
                         ai.reengageLocked = true;
-                        branch(6);
                         const float arrive = ai.spawnRadius * 0.7f;
                         if (homeDist <= arrive) {
                             ai.reengageLocked = false;
@@ -718,7 +650,6 @@ void WildAISystem::Update(float deltaTime) {
                     // --- Combat ---------------------------------------------------------------
                     if (ai.state == WildAIState::kCombat) {
                         FREYR_TRACE("APP", "WildAI.Combat");
-                        branch(7);
                         const auto target = static_cast<fr::Entity>(ai.target);
                         bool targetOk = ai.target >= 0 &&
                                         mRegistry->HasComponent<PokemonVitals>(target) &&
@@ -794,16 +725,6 @@ void WildAISystem::Update(float deltaTime) {
                                 intent = 2; // nothing usable: recover stamina / wait out cooldowns
                                 ai.chosenSlot = -1;
                             }
-                            if (mLog && intent != ai.intent) {
-                                std::fprintf(stderr,
-                                             "[WildAI] #%llu intent %lld->%lld slot=%lld dist=%.1f los=%d viable=%d reject=%s\n",
-                                             static_cast<unsigned long long>(selfId),
-                                             static_cast<long long>(ai.intent),
-                                             static_cast<long long>(intent),
-                                             static_cast<long long>(ai.chosenSlot), dist,
-                                             ai.losClear ? 1 : 0, d.viable,
-                                             PokemonCombat::MoveRejectName(d.lastReject));
-                            }
                             ai.intent = intent;
                         }
 
@@ -824,11 +745,9 @@ void WildAISystem::Update(float deltaTime) {
                             FaceFlat(mPhysics, entity, ai, toT);
                             stopMoving(ClipRole::BattleIdle);
                             FREYR_TRACE("APP", "WildAI.TryStartMove");
-                            ++ai.attacksTried;
                             const int slot = static_cast<int>(ai.chosenSlot);
                             if (PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat,
                                                             slot, toT)) {
-                                ++ai.attacksStarted;
                                 ai.lastSlot = slot;
                                 ai.decisionTimer = 0.3f; // re-position before chaining
                             } else {
@@ -879,7 +798,6 @@ void WildAISystem::Update(float deltaTime) {
                     // --- Passive: purposeful activity ----------------------------------------
                     {
                         FREYR_TRACE("APP", "WildAI.Wander");
-                        branch(8);
                         constexpr std::int64_t kRest = 0, kLook = 1, kWalk = 2, kObserve = 3;
                         ai.safeTimer = std::max(0.0f, ai.safeTimer - dt); // observe cooldown
 
@@ -915,7 +833,6 @@ void WildAISystem::Update(float deltaTime) {
                         }
 
                         if (ai.activityTimer <= 0.0f) {
-                        branch(9);
                             // Choose the next activity; weights depend on personality.
                             float wWalk = 0.55f, wRest = 0.25f;
                             switch (ai.personality) {
@@ -935,11 +852,6 @@ void WildAISystem::Update(float deltaTime) {
                                 ai.activity = kLook;
                             }
                             ai.hasDest = false;
-                            if (mLog) {
-                                std::fprintf(stderr, "[WildAI] #%llu activity=%lld roll=%.2f pos=(%.1f,%.1f) clearF=%.1f\n",
-                                             static_cast<unsigned long long>(selfId),
-                                             static_cast<long long>(ai.activity), roll, pos.x, pos.z, ai.clearF);
-                            }
                             ai.wanderTimer += 1.0f; // advances the deterministic sequence
                             const float u = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n + 1);
                             if (ai.activity == kRest) {
@@ -954,7 +866,6 @@ void WildAISystem::Update(float deltaTime) {
                             }
                         }
 
-                        branch(10 + static_cast<int>(ai.activity));
                         if (ai.activity == kRest) {
                             stopMoving(ClipRole::Idle);
                             return;
@@ -1028,13 +939,6 @@ void WildAISystem::Update(float deltaTime) {
                     }
                 });
 
-    if (mLog) {
-        const float ms = std::chrono::duration<float, std::milli>(
-                                 std::chrono::steady_clock::now() - costStart).count();
-        if (ms > 2.0f) {
-            std::fprintf(stderr, "[WildAI] update cost %.2f ms\n", ms);
-        }
-    }
 }
 
 void WildAISystem::PostUpdate(float /*deltaTime*/) {
