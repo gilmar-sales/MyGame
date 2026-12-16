@@ -296,6 +296,7 @@ namespace PokemonCombat
     {
         MoveFxEvent event;
         event.phase  = MoveFxPhase::Miss;
+        event.beamWidth = 2.f * move.radius;
         event.moveId = std::string(move.id);
         event.author = caster;
         event.origin = origin;
@@ -315,6 +316,7 @@ namespace PokemonCombat
 
         MoveFxEvent event;
         event.phase  = MoveFxPhase::Contact;
+        event.beamWidth = 2.f * move.radius;
         event.moveId = std::string(move.id);
         event.author = attacker;
         event.target = defender;

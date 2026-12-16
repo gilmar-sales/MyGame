@@ -27,6 +27,9 @@ namespace MoveCharge
         const float t = std::clamp(fraction, 0.f, 1.f);
         const float reach = kMinReach + t * (kMaxReach - kMinReach);
         const float power = kMinPower + t * (kMaxPower - kMinPower);
+        // Keep the widest sweep below the 0.6 m launch height on level ground.
+        if(move.id == "water_gun")
+            move.radius += 0.15f * t;
         move.range *= reach;
         move.lungeDistance *= reach;
         move.chargeSpeed *= reach;

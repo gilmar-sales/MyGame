@@ -74,6 +74,7 @@ struct MoveFxInstance
     glm::vec3  normal {0.0f, 1.0f, 0.0f};
     /// Beam length from origin along dir (beams only).
     float      length     = 0.0f;
+    float      beamWidth  = 0.0f;
     float      age        = 0.0f;
     float      duration   = 0.3f;
     float      emitUntil  = 0.0f;

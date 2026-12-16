@@ -33,6 +33,7 @@ struct MoveFxEvent
     glm::vec3   end {};
     glm::vec3   normal {0.0f, 1.0f, 0.0f};
     float       value = 0.0f;
+    float       beamWidth = 0.0f;
 };
 
 /// Thread-safe FIFO between the combat simulation and the combat FX system.

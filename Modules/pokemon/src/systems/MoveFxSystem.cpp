@@ -35,6 +35,7 @@ namespace
         bool          follow    = false;
         glm::vec3     followOffset {0.0f};
         float         length    = 0.0f;
+        float         beamWidth = 0.0f;
         bool          hit       = false;
         bool          hasEmitter = false;
         fra::ParticleEmitter emitter {};
@@ -77,6 +78,7 @@ namespace
         instance.end        = v.end;
         instance.normal     = v.normal;
         instance.length     = v.length;
+        instance.beamWidth  = v.beamWidth;
         instance.duration   = v.duration;
         instance.emitUntil  = v.emitUntil;
         instance.hit        = v.hit;
@@ -168,6 +170,7 @@ namespace
         v.origin    = e.origin;
         v.dir       = e.dir;
         v.length    = length;
+        v.beamWidth = e.beamWidth;
         v.hit       = hit;
         v.duration  = v.kind == MoveFxKind::FlameBeam ? 0.5f : 0.3f;
         return v;

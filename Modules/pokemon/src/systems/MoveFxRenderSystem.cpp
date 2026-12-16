@@ -191,7 +191,18 @@ namespace
                     break;
             }
             if(glm::distance(start, path.back().pos) > 0.001f)
+            {
                 bb.Strip(path, style, right, up);
+                if(move.id == "water_gun")
+                {
+                    for(auto &point : path)
+                    {
+                        point.width = 2.f * radius;
+                        point.color.a = 0.18f;
+                    }
+                    bb.Strip(path, style, right, up);
+                }
+            }
             if(central || ember || bubble)
             {
                 const auto tint = contact ? glm::vec4 {1.f, 0.75f, 0.2f, color.a} : color;
@@ -238,7 +249,7 @@ namespace
     void DrawBeam(fra::BillboardDraw &bb, const glm::vec3 &origin,
                   const glm::vec3 &dir, float length, bool hit, float age, float duration,
                   const glm::vec4 &core, const glm::vec4 &outer, const glm::vec3 &right,
-                  const glm::vec3 &up)
+                  const glm::vec3 &up, float widthScale = 1.f)
     {
         const float alpha = 1.0f - Clamp01(age / duration);
         if(alpha <= 0.0f || length <= 0.0f)
@@ -254,10 +265,10 @@ namespace
         auto sample = [&](int k, float lateral, float width, const glm::vec4 &color) {
             const float s = static_cast<float>(k) / static_cast<float>(kSamples);
             fra::StripPoint p;
-            p.pos = origin + dir * (reach * s) + side * lateral;
+            p.pos = origin + dir * (reach * s) + side * (lateral * widthScale);
             // Taper the tip when the beam met nothing, so it fades out instead of ending square.
             const bool tip = k == kSamples && !hit;
-            p.width = tip ? width * 0.2f : width;
+            p.width = widthScale * width * (tip ? 0.2f : 1.f);
             p.color = color;
             p.u     = s;
             return p;
@@ -535,15 +546,16 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 if(mJet)
                 {
                     const auto tip = inst.origin + inst.dir * (inst.length * Smooth(inst.age / 0.05f));
-                    DrawStream(bb, mJet, inst.origin, tip, 0.34f + 0.04f * std::sin(life * 26),
+                    DrawStream(bb, mJet, inst.origin, tip, inst.beamWidth * (1.f + 0.06f * std::sin(life * 26)),
                                Smooth(alpha * 2), right, up);
                     if(inst.hit && inst.age >= 0.05f)
-                        Sprite(bb, mSplash, tip, 0.62f + life * 0.5f, Smooth(alpha * 2), life);
+                        Sprite(bb, mSplash, tip, inst.beamWidth * (1.f + life * 0.6f),
+                               Smooth(alpha * 2), life);
                     break;
                 }
                 DrawBeam(bb, inst.origin, inst.dir, inst.length, inst.hit, inst.age,
                          inst.duration, {0.85f, 0.97f, 1.0f, 1.0f}, {0.2f, 0.55f, 1.0f, 1.0f},
-                         right, up);
+                         right, up, inst.beamWidth / 0.22f);
                 break;
             case MoveFxKind::FlameBeam:
                 if(mFlameTexture != 0)
