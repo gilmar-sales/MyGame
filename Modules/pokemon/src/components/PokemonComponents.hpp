@@ -175,6 +175,22 @@ struct WildPokemonAI
     /// Last applied planar facing (unit XZ); skip SetCharacterFacing when unchanged.
     float        faceDirX = 0.0f;
     float        faceDirZ = 0.0f;
+    /// Smooth locomotion state (see Locomotion.hpp): commanded XZ velocity, applied yaw and
+    /// last turn sign. `locoInit` false = re-seed from the real pose on the next drive.
+    float        locoVelX = 0.0f;
+    float        locoVelZ = 0.0f;
+    float        locoCmdSpeed = 0.0f;
+    float        locoYaw  = 0.0f;
+    float        locoTurnSign = 1.0f;
+    bool         locoInit = false;
+    /// Latest AI command (written at AI rate, integrated every frame by WildLocomotionSystem).
+    bool         cmdActive  = false;
+    bool         cmdHasVel  = false;
+    float        cmdVelX    = 0.0f;
+    float        cmdVelZ    = 0.0f;
+    bool         cmdHasFace = false;
+    float        cmdFaceX   = 0.0f;
+    float        cmdFaceZ   = 0.0f;
 
     // --- Runtime decision state (not authored; safe to reset) ---
     /// Per-entity seed so tie-breaks and noise are reproducible.

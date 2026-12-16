@@ -1,6 +1,7 @@
 #include "systems/CharacterMovementSystem.hpp"
 
 #include "components/CharacterControllerComponent.hpp"
+#include "components/Locomotion.hpp"
 
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
 #include <Frigga/ECS/Components/NameComponent.hpp>
@@ -23,8 +24,14 @@ namespace
     constexpr float kRunSpeed      = 7.0f;
     constexpr float kCrouchSpeed   = 2.0f;
     constexpr float kJumpSpeed     = 5.0f;
-    constexpr float kIdleThreshold = 0.15f;
-    constexpr float kRunThreshold  = 5.0f;
+    /// Hysteresis: separate enter/exit thresholds so Idle<->Walk<->Run do not flicker while
+    /// accelerating or braking.
+    constexpr float kMoveEnter = 0.30f;
+    constexpr float kMoveExit  = 0.15f;
+    constexpr float kRunEnter  = 5.0f;
+    constexpr float kRunExit   = 4.5f;
+    /// A one-frame displacement above this (units, beyond what speed allows) is a teleport.
+    constexpr float kTeleportDistance = 2.0f;
 
     /// Vertical speed (m/s) inside which the jump reads as Apex.
     constexpr float kApexBand = 1.0f;
@@ -190,7 +197,7 @@ LocoState CharacterMovementSystem::PickGroundedState(const Frame &frame,
     }
     if(frame.moving)
     {
-        return frame.planarSpeed >= kRunThreshold ? LocoState::Run : LocoState::Walk;
+        return frame.running ? LocoState::Run : LocoState::Walk;
     }
     if(mState == LocoState::Idle && mIdleTimer <= 0.0f && IdleBreakerEnabled(clips))
     {
@@ -378,6 +385,8 @@ void CharacterMovementSystem::Update(float deltaTime)
                 mCurrentClip.clear();
                 mState         = LocoState::Idle;
                 mJumpStartTimer = 0.0f;
+                mLoco.initialized = false; // re-seed from the real pose when control returns
+                mMoving = mRunning = false;
                 return;
             }
 
@@ -405,27 +414,39 @@ void CharacterMovementSystem::Update(float deltaTime)
 
             const glm::vec3 planarInput {desired.x, 0.0f, desired.z};
             const float     planarLenSq = glm::dot(planarInput, planarInput);
+            glm::vec2       intent {0.0f};
             if(planarLenSq > 1e-8f)
             {
-                desired = glm::normalize(planarInput) * speed;
-            }
-            else
-            {
-                desired = {};
+                const glm::vec3 n = glm::normalize(planarInput) * speed;
+                intent            = {n.x, n.z};
             }
 
             const auto  ground      = mPhysics->GetCharacterGroundInfo(entity);
             const bool  grounded    = ground.grounded;
-            const float planarSpeed =
-                std::sqrt(desired.x * desired.x + desired.z * desired.z);
-            const float verticalSpeed = mPhysics->GetCharacterVelocity(entity).y;
+            const glm::vec3 measured = mPhysics->GetCharacterVelocity(entity);
+            const float verticalSpeed = measured.y;
+
+            // Seed from the real pose on spawn, control switch, teleport or after a lock.
+            const auto  pose = fg::TransformUtil::GetWorldPose(*mRegistry, entity);
+            const glm::vec2 posXZ {pose.position.x, pose.position.z};
+            const bool  teleported =
+                mLoco.initialized && entity == mLocoEntity &&
+                glm::length(posXZ - mLastPosXZ) >
+                    kTeleportDistance + kRunSpeed * deltaTime * 2.0f;
+            if(!mLoco.initialized || entity != mLocoEntity || teleported)
+            {
+                Locomotion::Reset(mLoco, Locomotion::QuatToYaw(pose.rotation));
+                mLocoEntity = entity;
+                mMoving = mRunning = false;
+            }
+            mLastPosXZ = posXZ;
 
             // Only touch Y on jump — leave gravity / fall velocity to the Dynamic body.
-            desired.y = verticalSpeed;
+            float desiredY = verticalSpeed;
             const bool takeoff = jump && grounded && !IsAirState(mState);
             if(takeoff)
             {
-                desired.y       = kJumpSpeed;
+                desiredY        = kJumpSpeed;
                 mJumpStartTimer = kTakeoffGrace;
             }
             else if(grounded)
@@ -433,16 +454,25 @@ void CharacterMovementSystem::Update(float deltaTime)
                 mJumpStartTimer = 0.0f;
             }
 
-            const glm::vec3 planar {desired.x, 0.0f, desired.z};
-            if(glm::dot(planar, planar) > 1e-6f)
+            Locomotion::Input in;
+            in.intent      = intent;
+            in.mode        = (!grounded || mJumpStartTimer > 0.0f) ? Locomotion::Mode::Air
+                             : crouch                               ? Locomotion::Mode::Crouch
+                                                                    : Locomotion::Mode::Ground;
+            in.hasMeasured = true;
+            in.measured    = {measured.x, measured.z};
+            const Locomotion::Output step = Locomotion::Step(mLocomotion, mLoco, in, deltaTime);
+
+            const glm::vec3 desired3 {step.velocity.x, desiredY, step.velocity.y};
+            const float     planarSpeed = glm::length(step.velocity);
+
+            // Face only while there is input or the body is still turning (keeps last facing).
+            if(Locomotion::HasLength(intent) || step.turning)
             {
-                // quatLookAt aims local -Z; Bulbasaur's mesh forward is +Z, so flip.
-                const glm::vec3 dir = glm::normalize(-planar);
-                mPhysics->SetCharacterFacing(
-                    entity, glm::quatLookAt(dir, glm::vec3 {0.0f, 1.0f, 0.0f}));
+                mPhysics->SetCharacterFacing(entity, Locomotion::YawToQuat(step.yaw));
             }
 
-            mPhysics->MoveCharacter(entity, desired);
+            mPhysics->MoveCharacter(entity, desired3);
 
             const fr::Entity animator = FindAnimator(entity);
             if(animator == fr::NullEntity || !mAnimation)
@@ -453,7 +483,10 @@ void CharacterMovementSystem::Update(float deltaTime)
             Frame frame;
             frame.airborne      = !grounded || mJumpStartTimer > 0.0f;
             frame.crouch        = crouch;
-            frame.moving        = planarSpeed >= kIdleThreshold;
+            mMoving  = planarSpeed >= (mMoving ? kMoveExit : kMoveEnter);
+            mRunning = planarSpeed >= (mRunning ? kRunExit : kRunEnter);
+            frame.moving        = mMoving;
+            frame.running       = mRunning;
             frame.planarSpeed   = planarSpeed;
             frame.verticalSpeed = verticalSpeed;
 

@@ -9,6 +9,7 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
+#include "components/Locomotion.hpp"
 #include "components/LocomotionClips.hpp"
 
 #include <cstdint>
@@ -50,6 +51,7 @@ class CharacterMovementSystem: public fr::System
         bool  airborne      = false;
         bool  crouch        = false;
         bool  moving        = false;
+        bool  running       = false;
         float planarSpeed   = 0.0f;
         float verticalSpeed = 0.0f;
     };
@@ -76,5 +78,13 @@ class CharacterMovementSystem: public fr::System
     std::string mCurrentClip;
     float       mJumpStartTimer  = 0.0f;
     float       mIdleTimer       = 0.0f;
+
+    // Smooth locomotion (shared math in components/Locomotion.hpp).
+    Locomotion::Settings mLocomotion {};
+    Locomotion::State    mLoco {};
+    fr::Entity           mLocoEntity = fr::NullEntity;
+    glm::vec2            mLastPosXZ {0.0f};
+    bool                 mMoving  = false;
+    bool                 mRunning = false;
     std::mt19937 mRng;
 };

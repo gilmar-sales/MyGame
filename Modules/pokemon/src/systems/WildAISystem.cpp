@@ -1,5 +1,6 @@
 #include "systems/WildAISystem.hpp"
 
+#include "Locomotion.hpp"
 #include "components/PokemonComponents.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/WildTypes.hpp"
@@ -27,43 +28,16 @@ namespace {
     /// How long a wild Pokémon stands still after spotting the player (Alert clip plays once).
     constexpr float kAlertSeconds = 0.9f;
 
-    /// Skip physics facing writes when planar direction is unchanged (~cos 5°).
-    constexpr float kFaceDotEps = 0.995f;
-
-    void FaceFlat(const skr::Arc<fg::Physics> &physics, fr::Entity entity, WildPokemonAI &ai,
-                  const glm::vec3 &dirFlat) {
-        if (!physics || glm::dot(dirFlat, dirFlat) < 1e-6f) {
-            return;
-        }
-        const glm::vec3 n = glm::normalize(glm::vec3{dirFlat.x, 0.0f, dirFlat.z});
-        const float facingLen2 = ai.faceDirX * ai.faceDirX + ai.faceDirZ * ai.faceDirZ;
-        if (facingLen2 > 0.5f &&
-            (ai.faceDirX * n.x + ai.faceDirZ * n.z) > kFaceDotEps) {
-            return;
-        }
-
-        FREYR_TRACE("APP", "WildAI.FaceFlat");
-        ai.faceDirX = n.x;
-        ai.faceDirZ = n.z;
-        const glm::quat rot = glm::quatLookAt(-n, glm::vec3{0.0f, 1.0f, 0.0f});
-        physics->SetCharacterFacing(entity, rot);
-    }
-
-    /// Parallel-safe locomotion: never AttachCharacter / ExecuteTasks (spawn owns that).
-    void MoveFlat(const skr::Arc<fg::Physics> &physics, fr::Entity entity, WildPokemonAI &ai,
-                  fg::RigidBodyComponent &rb, const glm::vec3 &planarVel,
-                  const glm::vec3 *faceOverride = nullptr) {
-        FREYR_TRACE("APP", "WildAI.MoveFlat");
-        if (!physics || !rb.body.IsValid()) {
-            return;
-        }
-
-        FaceFlat(physics, entity, ai, faceOverride != nullptr ? *faceOverride : planarVel);
-
-        // Gameplay drives XZ only; Y stays with physics gravity.
-        const glm::vec3 current = physics->GetCharacterVelocity(entity);
-        physics->MoveCharacter(entity, {planarVel.x, current.y, planarVel.z});
-    }
+    /// Locomotion request gathered during one AI tick. Every path (stop, walk, look) only
+    /// fills this; a single Locomotion::Step then limits turn rate / acceleration and applies
+    /// the result, so turning and moving never consume the angular limit twice.
+    struct LocoCmd {
+        bool active = false;
+        bool hasVel = false;
+        glm::vec3 vel{};
+        bool hasFace = false;
+        glm::vec3 face{};
+    };
 
     void PlayLoco(fr::Registry &registry, const skr::Arc<fg::AnimationController> &animation,
                   fr::Entity entity, WildPokemonAI &ai, std::string_view clip, bool loop = true) {
@@ -93,6 +67,7 @@ namespace {
         ai.locoClip.assign(clip.data(), clip.size());
     }
 
+    /// Immediate stop (KO). Normal stops go through LocoCmd and brake.
     void ZeroPlanar(const skr::Arc<fg::Physics> &physics, fr::Entity entity) {
         FREYR_TRACE("APP", "WildAI.ZeroPlanar");
         PokemonCombat::ZeroPlanarVelocity(physics, entity);
@@ -325,6 +300,54 @@ void WildAISystem::Update(float deltaTime) {
                     const float dt = deltaTime;
                     const auto selfId = static_cast<std::uint64_t>(entity);
 
+                    LocoCmd cmd;
+                    const auto faceFlat = [&](const glm::vec3 &dir) {
+                        if (glm::dot(dir, dir) < 1e-6f) {
+                            return;
+                        }
+                        cmd.active = true;
+                        cmd.hasFace = true;
+                        cmd.face = glm::vec3{dir.x, 0.0f, dir.z};
+                    };
+                    const auto moveFlat = [&](const glm::vec3 &vel, const glm::vec3 *face) {
+                        cmd.active = true;
+                        cmd.hasVel = true;
+                        cmd.vel = glm::vec3{vel.x, 0.0f, vel.z};
+                        if (face != nullptr) {
+                            faceFlat(*face);
+                        }
+                    };
+                    const auto haltPlanar = [&]() {
+                        cmd.active = true;
+                        cmd.hasVel = true;
+                        cmd.vel = glm::vec3{};
+                    };
+                    // Drop stale commands when something else (KO, knockback, combat) owned
+                    // the body; the next drive re-seeds from the real pose.
+                    const auto releaseControl = [&]() {
+                        ai.locoInit = false;
+                        ai.cmdActive = false;
+                    };
+
+                    // Publishes the tick's command when it ends (any return path). The per-frame
+                    // WildLocomotionSystem integrates it, so 10 Hz decisions give smooth motion.
+                    const auto applyLoco = [&]() {
+                        if (!cmd.active) {
+                            return;
+                        }
+                        ai.cmdActive = true;
+                        ai.cmdHasVel = cmd.hasVel;
+                        ai.cmdVelX = cmd.vel.x;
+                        ai.cmdVelZ = cmd.vel.z;
+                        ai.cmdHasFace = cmd.hasFace;
+                        ai.cmdFaceX = cmd.face.x;
+                        ai.cmdFaceZ = cmd.face.z;
+                    };
+                    struct TickEnd {
+                        decltype(applyLoco) &fn;
+                        ~TickEnd() { fn(); }
+                    } tickEnd{applyLoco};
+
                     const auto setState = [&](std::int64_t next, const char *) {
                         if (ai.state == next) {
                             return;
@@ -346,7 +369,7 @@ void WildAISystem::Update(float deltaTime) {
                         ai.progressExpected = 0.0f;
                         PlayLoco(*mRegistry, mAnimation, entity, ai,
                                  PokemonCombat::ClipOf(*mRegistry, entity, clip));
-                        ZeroPlanar(mPhysics, entity);
+                        haltPlanar();
                     };
 
                     // One locomotion path for wander, flee, return and combat: steering around
@@ -375,7 +398,7 @@ void WildAISystem::Update(float deltaTime) {
                             ai.progressExpected = 0.0f;
                             PlayLoco(*mRegistry, mAnimation, entity, ai,
                                      PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Walk));
-                            MoveFlat(mPhysics, entity, ai, rb, dir * (speed * 0.5f), face);
+                            moveFlat(dir * (speed * 0.5f), face);
                             return false;
                         }
 
@@ -403,7 +426,8 @@ void WildAISystem::Update(float deltaTime) {
                                 ai.progressExpected = 0.0f;
                             }
                             ai.progressTimer += dt;
-                            ai.progressExpected += moveSpeed * dt;
+                            // Expected progress follows the commanded speed after turn/accel limits (not measured).
+                            ai.progressExpected += std::min(moveSpeed, ai.locoCmdSpeed) * dt;
                             if (ai.progressTimer >= WildBehavior::kProgressWindow) {
                                 const float moved = std::sqrt((pos.x - ai.progressX) * (pos.x - ai.progressX) +
                                                               (pos.z - ai.progressZ) * (pos.z - ai.progressZ));
@@ -422,7 +446,7 @@ void WildAISystem::Update(float deltaTime) {
 
                         PlayLoco(*mRegistry, mAnimation, entity, ai,
                                  PokemonCombat::ClipOf(*mRegistry, entity, clip));
-                        MoveFlat(mPhysics, entity, ai, rb, out.dir * moveSpeed, face);
+                        moveFlat(out.dir * moveSpeed, face);
                         return false;
                     };
 
@@ -443,6 +467,7 @@ void WildAISystem::Update(float deltaTime) {
                             ai.faintTimer = delay;
                             PokemonCombat::PlayKoAnim(*mRegistry, mAnimation, entity);
                             ZeroPlanar(mPhysics, entity);
+                            releaseControl();
                             combat.phase = PokemonCombat::kPhaseIdle;
                             combat.activeMove.clear();
                         }
@@ -457,6 +482,7 @@ void WildAISystem::Update(float deltaTime) {
 
                     if (status.stunTimer > 0.0f) {
                         // Let physics knockback resolve — do not zero velocity or steer.
+                        releaseControl();
                         ai.locoClip.clear();
                         ai.progressTimer = 0.0f;
                         return;
@@ -464,6 +490,7 @@ void WildAISystem::Update(float deltaTime) {
 
                     if (combat.phase != PokemonCombat::kPhaseIdle) {
                         // Fight anim owns the animator while a move is resolving.
+                        releaseControl();
                         ai.locoClip.clear();
                         ai.progressTimer = 0.0f;
                         return;
@@ -521,11 +548,11 @@ void WildAISystem::Update(float deltaTime) {
                     if (ai.alertTimer > 0.0f) {
                         ai.alertTimer -= dt;
                         if (toPlayer.x != 0.0f || toPlayer.z != 0.0f) {
-                            FaceFlat(mPhysics, entity, ai, toPlayer);
+                            faceFlat(toPlayer);
                         }
                         PlayLoco(*mRegistry, mAnimation, entity, ai,
                                  PokemonCombat::ClipOf(*mRegistry, entity, ClipRole::Alert), false);
-                        ZeroPlanar(mPhysics, entity);
+                        haltPlanar();
                         return;
                     }
 
@@ -604,7 +631,7 @@ void WildAISystem::Update(float deltaTime) {
                         const float safeDist = ai.alertRadius * WildBehavior::kExitAlertFactor;
                         if (distThreat >= safeDist) {
                             stopMoving(ClipRole::Idle);
-                            FaceFlat(mPhysics, entity, ai, toThreat);
+                            faceFlat(toThreat);
                             ai.safeTimer += dt;
                             if (ai.safeTimer >= WildBehavior::SafeWaitSeconds(ai.personality)) {
                                 ai.target = -1;
@@ -696,7 +723,7 @@ void WildAISystem::Update(float deltaTime) {
                         const auto targetId = static_cast<std::uint64_t>(target);
                         if (combat.busyTimer > 0.0f) {
                             // Recovery from the previous move: hold position, face the target.
-                            FaceFlat(mPhysics, entity, ai, toT);
+                            faceFlat(toT);
                             stopMoving(ClipRole::BattleIdle);
                             return;
                         }
@@ -742,7 +769,7 @@ void WildAISystem::Update(float deltaTime) {
                         // Keep the in-reach check fresh: decisions can be up to 0.25 s old.
                         const bool inReachNow = dist <= ai.desiredReach * 0.9f + 0.3f;
                         if (ai.intent == 0 && ai.chosenSlot >= 0 && inReachNow) {
-                            FaceFlat(mPhysics, entity, ai, toT);
+                            faceFlat(toT);
                             stopMoving(ClipRole::BattleIdle);
                             FREYR_TRACE("APP", "WildAI.TryStartMove");
                             const int slot = static_cast<int>(ai.chosenSlot);
@@ -787,7 +814,7 @@ void WildAISystem::Update(float deltaTime) {
                         const glm::vec3 fromTarget = WildBehavior::RotateY(-toT, slotAngle);
                         const glm::vec3 spot = tpos + fromTarget * standOff;
                         if (locomote(spot, runSpeed, ClipRole::Run, targetId, nullptr, 0.25f)) {
-                            FaceFlat(mPhysics, entity, ai, toT);
+                            faceFlat(toT);
                             ai.decisionTimer = 0.0f; // arrived: decide immediately
                         } else if (inReachNow && ai.losClear) {
                             ai.decisionTimer = std::min(ai.decisionTimer, 0.0f);
@@ -808,7 +835,7 @@ void WildAISystem::Update(float deltaTime) {
                                 const glm::vec3 away = SafeNormalize(-toPlayer);
                                 locomote(pos + away * 3.0f, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.2f);
                             } else {
-                                FaceFlat(mPhysics, entity, ai, toPlayer);
+                                faceFlat(toPlayer);
                                 stopMoving(ClipRole::Idle);
                             }
                             return;
@@ -824,7 +851,7 @@ void WildAISystem::Update(float deltaTime) {
                         ai.activityTimer -= dt;
                         if (ai.activity == kObserve) {
                             if (ai.activityTimer > 0.0f && playerNear) {
-                                FaceFlat(mPhysics, entity, ai, toPlayer);
+                                faceFlat(toPlayer);
                                 stopMoving(ClipRole::Idle);
                                 return;
                             }
@@ -871,7 +898,7 @@ void WildAISystem::Update(float deltaTime) {
                             return;
                         }
                         if (ai.activity == kLook) {
-                            FaceFlat(mPhysics, entity, ai, glm::vec3{ai.wanderDirX, 0.0f, ai.wanderDirZ});
+                            faceFlat(glm::vec3{ai.wanderDirX, 0.0f, ai.wanderDirZ});
                             stopMoving(ClipRole::Idle);
                             return;
                         }

@@ -5,7 +5,7 @@
     {
       "name": "Main",
       "hz": 0.0,
-      "enabled": true,
+      "enabled": false,
       "systems": [
         "fg::AudioSystem",
         "ThirdPersonCameraSystem",
@@ -47,7 +47,8 @@
         "ItemUseSystem",
         "LeechSeedRenderSystem",
         "MoveFxRenderSystem",
-        "fg::PhysicsSystem"
+        "fg::PhysicsSystem",
+        "WildLocomotionSystem"
       ]
     },
     {

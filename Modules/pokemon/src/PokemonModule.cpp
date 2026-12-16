@@ -8,6 +8,7 @@
 #include "systems/StatusFxSystem.hpp"
 #include "systems/WildSpawnSystem.hpp"
 #include "systems/WildAISystem.hpp"
+#include "systems/WildLocomotionSystem.hpp"
 #include "systems/MoveInputSystem.hpp"
 #include "systems/ReleasePokemonSystem.hpp"
 #include "systems/MoveCombatSystem.hpp"
@@ -264,6 +265,7 @@ FRI_MODULE(module)
           .System<LeechSeedFxSystem>()
           .System<WildSpawnSystem>()
           .System<WildAISystem>()
+          .System<WildLocomotionSystem>()
           .System<PokemonPartySystem>()
           .System<ReleasePokemonSystem>()
           .System<MoveInputSystem>()

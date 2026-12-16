@@ -14,6 +14,7 @@ frigga_add_module(pokemon
   src/systems/StatusFxSystem.cpp
   src/systems/WildSpawnSystem.cpp
   src/systems/WildAISystem.cpp
+  src/systems/WildLocomotionSystem.cpp
   src/systems/ReleasePokemonSystem.cpp
   src/systems/MoveInputSystem.cpp
   src/systems/MoveCombatSystem.cpp
