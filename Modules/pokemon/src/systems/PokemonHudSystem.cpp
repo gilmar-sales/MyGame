@@ -1,4 +1,6 @@
 #include "systems/PokemonHudSystem.hpp"
+#include <Frigga/ECS/Components/CameraComponent.hpp>
+#include <Frigga/ECS/TransformUtil.hpp>
 
 #include "components/PokemonComponents.hpp"
 #include "components/PokemonParty.hpp"
@@ -402,8 +404,98 @@ namespace
         Text(draw, style, {134, 89, 218, 26}, "HP   " + Vitals(trainer.hp, trainer.maxHp), 17, kInk);
     }
 
+    void DrawWheel(fra::UiContext &ui, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
+                   const PartyThrow &shot)
+    {
+        auto &draw = *ui.GetDraw();
+        const auto size = ui.LogicalSize();
+        const auto c = size * .5f;
+        const float radius = std::min(285.f, std::min(c.x, c.y) * .78f);
+        const auto radial = [](float angle) { return glm::vec2(std::sin(angle), -std::cos(angle)); };
+        draw.Rect({0, 0, size.x, size.y}, {0.02f, .04f, .09f, .52f});
+        draw.Rect({c.x-radius, c.y-radius, 2*radius, 2*radius}, kPanel, radius, 3, kInk);
+        for(int i = 0; i < int(slots.size()); ++i)
+        {
+            const auto &slot = slots[i];
+            const bool selected = shot.slot == i;
+            const bool empty = slot.state == PartySlotState::Empty;
+            const float a = i * PartyThrow::sector;
+            const float start = a - PartyThrow::sector * .5f;
+            const auto accent = selected ? kGold : slot.state == PartySlotState::Active ? kBlue : kGrey;
+            draw.Line(c, c + radius * radial(start), 5, kInk);
+            for(int j = 0; j < 20; ++j)
+            {
+                const auto point = [&](int n) {
+                    return c + radius * radial(start + .04f + (PartyThrow::sector - .08f) * n / 20.f);
+                };
+                draw.Line(point(j), point(j+1), selected ? 12 : 4, accent);
+            }
+            const auto p = c + radial(a) * radius * .72f;
+            const float r = radius * (selected ? .185f : .15f);
+            if(selected) draw.Rect({p.x-r-5, p.y-r-5, 2*r+10, 2*r+10}, kGold, r+5);
+            if(empty)
+            {
+                draw.Rect({p.x-r, p.y-r, 2*r, 2*r}, kInk, r);
+                Text(draw, ui.Style(), {p.x-7, p.y-16, 24, 32}, "+", 24, kMuted);
+            }
+            else
+            {
+                Portrait(draw, p.x-r, p.y-r, 2*r, slot.image, slot.color, slot.fainted);
+                const float hp = Fraction(slot.hp, slot.maxHp);
+                Meter(draw, {p.x-r, p.y+r-4, 2*r, 12}, hp, HealthColor(hp));
+            }
+        }
+        const float hub = radius * .42f;
+        draw.Rect({c.x-hub, c.y-hub, 2*hub, 2*hub}, kInk, hub, 3, kMuted);
+        const auto *slot = shot.slot >= 0 ? &slots[shot.slot] : nullptr;
+        const bool empty = slot && slot->state == PartySlotState::Empty;
+        const float w = hub * 1.56f;
+        Text(draw, ui.Style(), {c.x-w/2, c.y-30, w, 32},
+             !slot ? "Equipe" : empty ? "Vazio" : slot->title, 23, kWhite);
+        Text(draw, ui.Style(), {c.x-w/2, c.y+4, w, 30},
+             !slot ? "Mova o mouse" : empty ? "Indisponível" : slot->fainted ? "K.O." :
+             slot->state == PartySlotState::Active ? "Recolher" : "Mirar", 18, kGold);
+        const auto pointer = c + shot.cursor * hub;
+        if(slot) draw.Rect({pointer.x-6, pointer.y-6, 12, 12}, kGold, 6);
+        Text(draw, ui.Style(), {c.x-155, c.y+radius+18, 330, 30},
+             "Solte TAB para confirmar a seleção", 18, kWhite);
+    }
+
+    void DrawThrow(fra::UiContext &ui, fr::Registry &registry, const PartyThrow &shot,
+                   const SlotView &slot)
+    {
+        auto &draw = *ui.GetDraw();
+        const auto c = ui.LogicalSize() * .5f;
+        if(!shot.aiming()) return;
+        const auto color = !shot.valid ? kRed : shot.power >= 1.f ? kGold : kBlue;
+        registry.CreateMutation()->Each([&](fr::Entity entity, fg::CameraComponent &camera) {
+            if(!camera.primary) return;
+            const auto pose = fg::TransformUtil::GetWorldPose(registry, entity);
+            const float focal = c.y / std::tan(glm::radians(camera.fovDegrees) * .5f);
+            constexpr int count = 40;
+            for(int i = 1; i <= count; ++i)
+            {
+                const float t = float(i) / count;
+                const auto v = glm::inverse(pose.rotation) * (shot.position(t) - pose.position);
+                if(v.z >= -.05f) continue;
+                const auto p = c + glm::vec2(v.x, -v.y) * (focal / -v.z);
+                const float r = i == count ? 10.f : 3.5f;
+                draw.Rect({p.x-r, p.y-r, 2*r, 2*r}, color, r, 1, kInk);
+            }
+        });
+        const float y = 2*c.y - 232;
+        Card(draw, {c.x-210, y, 420, 104}, kPanel, kInk);
+        Text(draw, ui.Style(), {c.x-192, y+7, 384, 30},
+             slot.title + "    " + std::to_string(int(shot.power*100)) + "%", 21, kWhite);
+        Meter(draw, {c.x-192, y+41, 384, 17}, shot.power, color);
+        Text(draw, ui.Style(), {c.x-192, y+66, 384, 28},
+             !shot.valid ? "Alvo bloqueado • Direito cancela" :
+             shot.phase == PartyThrow::Phase::Charge ? "Solte para lançar • Direito cancela" :
+             "Segure o botão esquerdo • Direito cancela", 17, kMuted);
+    }
+
     void DrawPartyList(fra::UiContext &ui, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
-                       const PokemonParty &party, bool ctrlHeld)
+                       const PokemonParty &party, bool launching)
     {
         auto &draw = *ui.GetDraw();
         const auto &style = ui.Style();
@@ -417,9 +509,9 @@ namespace
             const float height = empty ? 42 : 82;
             Card(draw, {x, y, 332, height}, active ? kPaper : kPanel, active ? kGold : kInk);
             const float keyY = y + height / 2 - 15;
-            draw.Rect({x + 9, keyY, 30, 30}, ctrlHeld ? kGold : kInk, 10);
+            draw.Rect({x + 9, keyY, 30, 30}, launching ? kGold : kInk, 10);
             Text(draw, style, {x + 19, keyY + 3, 18, 25}, std::to_string(i + 1), 17,
-                 ctrlHeld ? kInk : kWhite);
+                 launching ? kInk : kWhite);
             if(empty)
             {
                 Text(draw, style, {x + 52, y + 8, 180, 26}, "+  Vazio", 17, kMuted);
@@ -646,15 +738,15 @@ void PokemonHudSystem::drawHud(float deltaTime)
 
     ui.Begin(deltaTime, {fbW, fbH});
 
-    const bool ctrlHeld = mInput && mInput->IsDown("ReleaseModifier");
+    const bool launching = party.launch.busy();
     DrawTrainerPanel(ui, trainerView);
-    DrawPartyList(ui, slots, party, ctrlHeld);
+    DrawPartyList(ui, slots, party, launching);
 
     if(field.present)
     {
         DrawFieldInfo(ui, mPortraits, field);
 
-        // Ability bar: four slots, bottom centre. Ctrl held blocks ability use (party keys).
+        // Ability bar: four slots, bottom centre. Party selection blocks ability use.
         constexpr glm::vec2 cell {212, 86};
         constexpr float kGap = 10;
         constexpr int kCount = 4;
@@ -692,7 +784,7 @@ void PokemonHudSystem::drawHud(float deltaTime)
                 const auto id = std::string("move_") + std::to_string(slot);
 
                 const char *hotkey = slot == 0 ? "1" : slot == 1 ? "2" : slot == 2 ? "3" : "4";
-                const bool blocked = field.fainted || ctrlHeld || !def;
+                const bool blocked = field.fainted || launching || !def;
                 auto previousPainter = std::move(ui.Style().painter);
                 ui.Style().painter = [&](const fra::UiPaintContext &paint) {
                     return PaintMove(paint, def, remaining, field.aimSlot == slot, blocked);
@@ -750,6 +842,10 @@ void PokemonHudSystem::drawHud(float deltaTime)
             bag.pointer.pending = true;
         }
     });
+    if(party.launch.phase == PartyThrow::Phase::Wheel)
+        DrawWheel(ui, slots, party.launch);
+    else if(launching && party.launch.slot >= 0 && party.launch.slot < int(slots.size()))
+        DrawThrow(ui, *mRegistry, party.launch, slots[party.launch.slot]);
     ui.End();
     ui.Style().font = previousFont;
 }

@@ -27,7 +27,6 @@
 
 namespace
 {
-    constexpr float kSummonDistance = 2.0f;
     constexpr float kNoticeSeconds  = 2.5f;
 
     /// Locomotion clip overrides for a species, taken from its catalog clips. Crouch falls back
@@ -241,7 +240,7 @@ namespace
     }
 
     bool Summon(const PartyServices &svc, PokemonParty &party, fr::Entity trainer, int slot,
-                std::string &error)
+                const glm::vec3 &pos, std::string &error)
     {
         PartyMember &member = party.slots[static_cast<std::size_t>(slot)];
         if(member.state != PartySlotState::Available)
@@ -251,7 +250,6 @@ namespace
         }
 
         const auto       pose = fg::TransformUtil::GetWorldPose(svc.registry, trainer);
-        const glm::vec3  pos  = pose.position + pose.rotation * glm::vec3(0.0f, 0.0f, kSummonDistance);
         fr::Entity       pokemon = fr::NullEntity;
         member.state           = PartySlotState::Switching;
         if(!SpawnPokemon(svc, member, pos, pose.rotation, PartyOps::kPendingName, pokemon, error))
@@ -267,7 +265,7 @@ namespace
         return true;
     }
 
-    bool Switch(const PartyServices &svc, PokemonParty &party, int slot, std::string &error)
+    bool Switch(const PartyServices &svc, PokemonParty &party, int slot, const glm::vec3 &pos, std::string &error)
     {
         const fr::Entity outgoing = PartyOps::FindActive(svc.registry);
         if(outgoing == fr::NullEntity)
@@ -287,7 +285,7 @@ namespace
         const auto      pose = fg::TransformUtil::GetWorldPose(svc.registry, outgoing);
         fr::Entity      incoming = fr::NullEntity;
         member.state             = PartySlotState::Switching;
-        if(!SpawnPokemon(svc, member, pose.position, pose.rotation, PartyOps::kPendingName, incoming,
+        if(!SpawnPokemon(svc, member, pos, pose.rotation, PartyOps::kPendingName, incoming,
                          error))
         {
             member.state = PartySlotState::Available;
@@ -393,7 +391,7 @@ namespace PartyOps
     }
 
     void HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
-                           int slot)
+                           int slot, const glm::vec3 &landing)
     {
         if(slot < 0 || slot >= static_cast<int>(PokemonParty::kSlotCount))
         {
@@ -432,12 +430,12 @@ namespace PartyOps
         }
         else if(party.activeSlot < 0)
         {
-            ok      = Summon(svc, party, trainer, slot, error);
+            ok      = Summon(svc, party, trainer, slot, landing, error);
             message = "Liberado: " + name;
         }
         else
         {
-            ok      = Switch(svc, party, slot, error);
+            ok      = Switch(svc, party, slot, landing, error);
             message = "Trocado por: " + name;
         }
 

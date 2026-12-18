@@ -19,7 +19,7 @@ void ItemUseSystem::Update(float)
     const auto trainer = PartyOps::FindTrainer(*mRegistry);
     if(trainer == fr::NullEntity) return;
 
-    const bool modifier = mInput->IsDown("ReleaseModifier");
+    const bool modifier = mInput->IsDown("PartyWheel");
     mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
         Bag::Request request = Bag::Request::None;
         if(bag.pointer.pending)
@@ -46,7 +46,7 @@ void ItemUseSystem::Update(float)
         {
             if(request == Bag::Request::Use)
                 item = &bag.slots[bag.pocket][bag.cursor];
-            else if(modifier || bag.pointer.pressed.control != Bag::Control::None) return;
+            else if(bag.pointer.pressed.control != Bag::Control::None) return;
             else
             {
                 if(mInput->WasPressed("BagOptions"))

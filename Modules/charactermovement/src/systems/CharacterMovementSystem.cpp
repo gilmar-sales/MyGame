@@ -71,6 +71,10 @@ namespace
         case LocoState::JumpApex: return {"Jump_Apex", false};
         case LocoState::JumpFall: return {"Jump_Fall", true};
         case LocoState::JumpLand: return {"Jump_Land", false};
+        case LocoState::ThrowAim: return {"Throw_Aim", false};
+        case LocoState::ThrowAimCrouch: return {"Throw_Aim_Crouch", false};
+        case LocoState::ThrowRelease: return {"Throw_Release", false};
+        case LocoState::ThrowReleaseCrouch: return {"Throw_Release_Crouch", false};
         // CharacterRed.glb has no transition clips; they come from LocomotionClips only.
         case LocoState::TurnLeft:
         case LocoState::TurnRight:
@@ -127,6 +131,10 @@ namespace
         case LocoState::JumpApex:    return orIdle(clips->jumpApex);
         case LocoState::JumpFall:    return orIdle(clips->jumpFall);
         case LocoState::JumpLand:    return orIdle(clips->jumpLand);
+        case LocoState::ThrowAim:
+        case LocoState::ThrowAimCrouch:
+        case LocoState::ThrowRelease:
+        case LocoState::ThrowReleaseCrouch: return fallback;
         // Optional: empty means "not available", never an idle fallback.
         case LocoState::TurnLeft:    return clips->invertTurn ? clips->turnRight : clips->turnLeft;
         case LocoState::TurnRight:   return clips->invertTurn ? clips->turnLeft : clips->turnRight;
@@ -394,7 +402,11 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
         clipMismatch    = anim.clipName != mCurrentClip;
         // A one-shot we did not start (KO/faint from another system) owns the animator
         // until it hands it back. Our own one-shots match mCurrentClip and are not external.
-        externalOneShot = !anim.loop && clipMismatch;
+        // Returning from party control clears mCurrentClip while Red can still be
+        // holding the last frame of our release. Let locomotion reclaim that clip.
+        const bool throwClip = anim.clipName == "Throw_Aim" || anim.clipName == "Throw_Aim_Crouch" ||
+                               anim.clipName == "Throw_Release" || anim.clipName == "Throw_Release_Crouch";
+        externalOneShot = !anim.loop && clipMismatch && !throwClip;
         if(!anim.loop)
         {
             const float duration = ClipDuration(anim.modelSource, anim.clipName);
@@ -414,7 +426,16 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
     }
 
     LocoState next = mState;
-    if(frame.airborne)
+    if(frame.throwAiming)
+    {
+        next = frame.crouch ? LocoState::ThrowAimCrouch : LocoState::ThrowAim;
+    }
+    else if(frame.throwReleasing)
+    {
+        const bool low = mState == LocoState::ThrowAimCrouch || mState == LocoState::ThrowReleaseCrouch;
+        next = low ? LocoState::ThrowReleaseCrouch : LocoState::ThrowRelease;
+    }
+    else if(frame.airborne)
     {
         const bool tookOff = !IsAirState(mState) && mJumpStartTimer > 0.0f;
         if(tookOff)
@@ -500,24 +521,7 @@ void CharacterMovementSystem::Update(float deltaTime)
     const float vertical   = mInput->GetAxis("Vertical");
     const bool  jump       = mInput->WasPressed("Jump");
 
-    // Ctrl + 1..6 selects a party member; that press must not also crouch the trainer. The
-    // block lasts until Crouch is released.
-    static constexpr const char *kPartySlots[] = {"PartySlot1", "PartySlot2", "PartySlot3",
-                                                  "PartySlot4", "PartySlot5", "PartySlot6"};
-    bool partyPressed = false;
-    for(const char *slot : kPartySlots)
-    {
-        partyPressed = partyPressed || mInput->WasPressed(slot);
-    }
-    if(partyPressed && mInput->IsDown("ReleaseModifier"))
-    {
-        mCrouchBlockedByCombo = true;
-    }
-    if(!mInput->IsDown("Crouch"))
-    {
-        mCrouchBlockedByCombo = false;
-    }
-    const bool  crouch     = mInput->IsDown("Crouch") && !mCrouchBlockedByCombo;
+    const bool crouch = mInput->IsDown("Crouch");
     // Sample once per press even when several simulation ticks share a frame.
     const bool sprintButton = mInput->IsDown("SprintToggle");
     if(crouch || (horizontal == 0.f && vertical == 0.f))
@@ -636,6 +640,12 @@ void CharacterMovementSystem::Update(float deltaTime)
 
             Locomotion::Input in;
             in.intent      = intent;
+            if(controller.throwAiming && hasCamera)
+            {
+                const auto forward = cameraRotation * glm::vec3(0, 0, -1);
+                in.facing = {forward.x, forward.z};
+                in.hasFacing = Locomotion::HasLength(in.facing);
+            }
             in.mode        = (!grounded || mJumpStartTimer > 0.0f) ? Locomotion::Mode::Air
                              : crouch                               ? Locomotion::Mode::Crouch
                                                                     : Locomotion::Mode::Ground;
@@ -669,7 +679,7 @@ void CharacterMovementSystem::Update(float deltaTime)
             const float     planarSpeed = glm::length(velocity);
 
             // Face only while there is input or the body is still turning (keeps last facing).
-            if(Locomotion::HasLength(intent) || step.turning)
+            if(in.hasFacing || Locomotion::HasLength(intent) || step.turning)
             {
                 mPhysics->SetCharacterFacing(entity, Locomotion::YawToQuat(step.yaw));
             }
@@ -685,6 +695,8 @@ void CharacterMovementSystem::Update(float deltaTime)
             Frame frame;
             frame.airborne      = !grounded || mJumpStartTimer > 0.0f;
             frame.crouch        = crouch;
+            frame.throwAiming   = controller.throwAiming;
+            frame.throwReleasing = controller.throwReleasing;
             mMoving  = planarSpeed >= (mMoving ? kMoveExit : kMoveEnter);
             mRunning = planarSpeed >= (mRunning ? kRunExit : kRunEnter);
             frame.moving        = mMoving;

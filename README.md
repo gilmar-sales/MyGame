@@ -15,7 +15,7 @@ Frigga project (3d template).
 ## Gamepad
 
 Move with the left stick and aim with the right. Hold a move to charge it and release to cast.
-Press the party modifier first to cancel aiming and select a slot without casting or using a berry.
+Open the party wheel to cancel move aiming. Point with the right stick and release the wheel button to select.
 
 | Action | Xbox | PlayStation |
 | --- | --- | --- |
@@ -25,8 +25,9 @@ Press the party modifier first to cancel aiming and select a slot without castin
 | Heal party at a machine | RS click | R3 |
 | Potion | Y | Triangle |
 | Oran / stamina berry | D-pad left / right | D-pad left / right |
-| Party slots 1 to 4 | Hold X + D-pad up, right, down, left | Hold Square + D-pad up, right, down, left |
-| Party slots 5 and 6 | Hold X + LB or RB | Hold Square + L1 or R1 |
+| Party wheel | Hold X | Hold Square |
+| Charge and throw | Hold and release RB | Hold and release R1 |
+| Cancel throw | LB | L1 |
 
 Stopping or crouching ends sprint. On keyboard, hold Shift to sprint.
 
@@ -35,7 +36,7 @@ Stopping or crouching ends sprint. On keyboard, hold Shift to sprint.
 Press B or Start to open or close the bag. Switch pockets with J/L or D-pad left/right.
 I/K or D-pad up/down cycles through all 12 numbered slots, including empty ones.
 Use the selected stack with Enter or Y/Triangle. The game keeps running while the bag
-is open. Hold the party modifier to give the D-pad back to the party selector.
+is open. Close the bag to use the party wheel.
 
 Opening the bag releases the mouse and blocks camera rotation and zoom. Closing
 restores the previous cursor lock. With the cursor free, click the bag or Close
@@ -113,4 +114,9 @@ Use **Project → Publish Game...** in the Editor and choose an empty destinatio
 
 ## Controles
 
-O jogo começa com Red. Use WASD para andar, Shift para correr e espaço para pular. Pressione Ctrl+1 para liberar Bulbasaur e passar a controlá-lo; os golpes usam as teclas 1 a 4.
+O jogo começa com Red. Use WASD para andar, Shift para correr e espaço para pular. Os golpes usam as teclas 1 a 4.
+
+- Segure **Tab**, mova o mouse até o Pokémon e solte **Tab** para mirar. Solte no centro para sair sem escolher.
+- Aponte com a câmera. Segure o botão esquerdo para aumentar o alcance de 2 a 16 m em 1,2 s. Solte para lançar ou clique com o direito para cancelar. A trajetória vermelha indica um destino inválido.
+- Selecione o Pokémon em campo para recolhê-lo ou outro para lançar a partir da posição atual.
+- Com a mochila aberta, **Tab** continua abrindo as opções da mochila.

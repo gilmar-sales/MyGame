@@ -1,4 +1,5 @@
 #include "systems/MoveInputSystem.hpp"
+#include "components/PokemonParty.hpp"
 #include "ThirdPersonCameraComponent.hpp"
 
 #include "components/MoveFxComponents.hpp"
@@ -39,7 +40,7 @@ void MoveInputSystem::Update(float deltaTime)
         moves.cd3 = std::max(0.0f, moves.cd3 - deltaTime);
     });
 
-    // Sample edges at simulation rate, including while Ctrl owns the party keys.
+    // Sample edges at simulation rate, including during party selection.
     constexpr const char *actions[] = {"Move1", "Move2", "Move3", "Move4"};
     constexpr const char *triggers[] = {"Move1Trigger", nullptr, "Move3Trigger", nullptr};
     bool pressed[4];
@@ -51,8 +52,15 @@ void MoveInputSystem::Update(float deltaTime)
         pressed[slot] = down && !mHeld[slot];
         mHeld[slot] = down;
     }
-    const bool ctrlHeld = mInput->IsDown("ReleaseModifier");
+    bool launching = false, targeting = false;
+    mRegistry->CreateMutation()->Each([&](fr::Entity, PokemonParty &party) {
+        launching = party.launch.busy();
+        targeting = party.launch.aiming();
+    });
 
+    // The cancel button also maps to move 4. Consume its edge when leaving aim.
+    const bool blockMoves = launching || mWasLaunching;
+    mWasLaunching = launching;
     glm::vec3 aim {};
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::CameraComponent &camera, fg::TransformComponent &) {
@@ -76,7 +84,7 @@ void MoveInputSystem::Update(float deltaTime)
                 player = entity;
                 shoulder = combat.phase != PokemonCombat::kPhaseIdle || combat.busyTimer > 0.f;
             }
-            if(!controlled || ctrlHeld)
+            if(!controlled || blockMoves)
             {
                 combat.aimCharge = 0.f;
                 slot = -1;
@@ -146,6 +154,6 @@ void MoveInputSystem::Update(float deltaTime)
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, ThirdPersonCameraComponent &camera) {
-            camera.aiming = shoulder && camera.target.id == player;
+            camera.aiming = targeting || (shoulder && camera.target.id == player);
         });
 }

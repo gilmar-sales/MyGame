@@ -7,4 +7,6 @@ struct CharacterControllerComponent
     float maxSlopeDegrees = 45.0f;
     /// When true, locomotion systems skip WASD / AI drive.
     bool locomotionLocked = false;
+    bool throwAiming = false;
+    bool throwReleasing = false;
 };

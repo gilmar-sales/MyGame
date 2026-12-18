@@ -1,6 +1,16 @@
 {
   "version": 1,
   "actions": {
+    "ThrowPokemon": {
+      "keys": [],
+      "mouseButtons": ["Left"],
+      "gamepadButtons": ["RightShoulder"]
+    },
+    "CancelThrow": {
+      "keys": [],
+      "mouseButtons": ["Right"],
+      "gamepadButtons": ["LeftShoulder"]
+    },
     "Bag": {
       "keys": ["B"],
       "mouseButtons": [],
@@ -81,20 +91,10 @@
     "mouseButtons": [],
     "gamepadButtons": []
     },
-    "ReleaseModifier": {
-    "keys": ["LCtrl", "RCtrl"],
+    "PartyWheel": {
+    "keys": ["Tab"],
     "mouseButtons": [],
     "gamepadButtons": ["West"]
-    },
-    "PartySlot6": {
-    "keys": ["Num6"],
-    "mouseButtons": [],
-    "gamepadButtons": ["RightShoulder"]
-    },
-    "PartySlot1": {
-    "keys": ["Num1"],
-    "mouseButtons": [],
-    "gamepadButtons": ["DpadUp"]
     },
     "Move2": {
     "keys": ["Num2"],
@@ -111,25 +111,10 @@
     "mouseButtons": [],
     "gamepadButtons": []
     },
-    "PartySlot2": {
-    "keys": ["Num2"],
-    "mouseButtons": [],
-    "gamepadButtons": ["DpadRight"]
-    },
     "ToggleCursorLock": {
     "keys": ["M"],
     "mouseButtons": [],
     "gamepadButtons": []
-    },
-    "PartySlot3": {
-    "keys": ["Num3"],
-    "mouseButtons": [],
-    "gamepadButtons": ["DpadDown"]
-    },
-    "PartySlot4": {
-    "keys": ["Num4"],
-    "mouseButtons": [],
-    "gamepadButtons": ["DpadLeft"]
     },
     "UseStaminaBerry": {
     "keys": ["F"],
@@ -140,11 +125,6 @@
     "keys": ["LCtrl"],
     "mouseButtons": [],
     "gamepadButtons": ["East"]
-    },
-    "PartySlot5": {
-    "keys": ["Num5"],
-    "mouseButtons": [],
-    "gamepadButtons": ["LeftShoulder"]
     },
     "Jump": {
     "keys": ["Space"],

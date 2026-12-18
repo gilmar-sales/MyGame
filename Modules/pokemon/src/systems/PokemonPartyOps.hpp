@@ -51,9 +51,9 @@ namespace PartyOps
     /// Display name for notices: nickname, then the species display name, then the id.
     [[nodiscard]] std::string DisplayName(const PartyMember &member);
 
-    /// Handles a Ctrl + number press. Sets the notice and the switch cooldown.
+    /// Commits a landing or recall. Sets the notice and the switch cooldown.
     void HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
-                           int slot);
+                           int slot, const glm::vec3 &landing);
 
     /// Frozen KO handling for the field Pokémon: keeps it on the ground and steady.
     void HoldFallen(const PartyServices &svc, fr::Entity pokemon);

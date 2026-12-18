@@ -1,5 +1,6 @@
 #pragma once
 
+#include "systems/PartyThrow.hpp"
 #include "components/PokemonComponents.hpp"
 #include "components/StatusEffectComponents.hpp"
 
@@ -37,7 +38,8 @@ struct PartyMember
     PokemonEffects  effects;
 };
 
-/// Six fixed positions owned by the trainer. Slot index i is bound to the Ctrl + (i + 1) key.
+
+/// Six fixed positions owned by the trainer.
 struct PokemonParty
 {
     static constexpr std::size_t kSlotCount = 6;
@@ -45,6 +47,8 @@ struct PokemonParty
     std::array<PartyMember, kSlotCount> slots {};
     /// Position currently on the field, -1 when the trainer is in control.
     std::int64_t activeSlot = -1;
+
+    PartyThrow launch;
 
     /// Minimum time between two party commands (summon, switch or recall).
     float switchCooldown = 0.6f;

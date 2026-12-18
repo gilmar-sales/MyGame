@@ -18,5 +18,6 @@ class MoveInputSystem: public fr::System
   private:
     skr::Arc<fg::Input> mInput;
     skr::Arc<fg::Physics> mPhysics;
+    bool mWasLaunching = false;
     bool mHeld[4] {};
 };

@@ -31,6 +31,10 @@ enum class LocoState : std::uint8_t
     JumpApex,
     JumpFall,
     JumpLand,
+    ThrowAim,
+    ThrowAimCrouch,
+    ThrowRelease,
+    ThrowReleaseCrouch,
     // Optional ground transitions: only entered when the model has the clip (LocomotionClips).
     TurnLeft,  ///< Positive heading error (yaw increasing).
     TurnRight,
@@ -58,6 +62,8 @@ class CharacterMovementSystem: public fr::System
         /// Airborne, or still inside the takeoff grace window after a jump.
         bool  airborne      = false;
         bool  crouch        = false;
+        bool  throwAiming    = false;
+        bool  throwReleasing = false;
         bool  moving        = false;
         bool  running       = false;
         float planarSpeed   = 0.0f;
@@ -94,10 +100,8 @@ class CharacterMovementSystem: public fr::System
     skr::Arc<fg::AnimationController> mAnimation;
     skr::Arc<fg::AssetRegistry>       mAssets;
 
-    /// Set when a Ctrl + party-number combo fired; blocks crouch until Crouch is released.
     bool        mSprintToggled = false;
     bool        mSprintButtonHeld = false;
-    bool        mCrouchBlockedByCombo = false;
     LocoState   mState           = LocoState::Idle;
     std::string mCurrentClip;
     float       mJumpStartTimer  = 0.0f;
