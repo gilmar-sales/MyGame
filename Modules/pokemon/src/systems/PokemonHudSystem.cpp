@@ -22,11 +22,12 @@
 #include <cstdio>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace
 {
-    /// Solid colour per element, used as the ability icon until move art exists.
+    /// Accent shared by portraits and move cards.
     glm::vec4 ElementColor(ElementType type)
     {
         switch(type)
@@ -65,19 +66,11 @@ namespace
         }
     }
 
-    constexpr float kTrainerPanelW  = 300.0f;
-    constexpr float kTrainerPanelH  = 84.0f;
-    constexpr float kSlotPanelW     = 300.0f;
-    constexpr float kSlotPanelH     = 62.0f;
-    constexpr float kSlotEmptyH     = 30.0f;
-    constexpr float kFieldPanelW    = 300.0f;
-    constexpr float kFieldPanelH    = 128.0f;
     constexpr float kNoticeFadeSec  = 0.6f;
 
     /// What the trainer panel needs, copied out of the trainer entity each frame.
     struct TrainerView
     {
-        bool         present = false;
         std::string  name;
         std::string  portrait;
         fra::TextureHandle image {};
@@ -121,8 +114,6 @@ namespace
         std::vector<StatusEffectInstance> effects;
     };
 
-    /// Placeholder portrait colour: the species' primary element. Real portraits will replace it
-    /// once image loading (or UiModelPreview snapshots) is available to this module.
     glm::vec4 SpeciesColor(std::string_view speciesId)
     {
         const SpeciesDef *species = FindSpecies(speciesId);
@@ -136,7 +127,7 @@ namespace
         {
             return view;
         }
-        view.present = true;
+
         registry.TryGetComponents<TrainerIdentity>(trainer, [&](TrainerIdentity &identity) {
             view.name     = identity.name;
             view.portrait = identity.portrait;
@@ -229,62 +220,6 @@ namespace
         return std::to_string(static_cast<int>(std::ceil(std::max(0.0f, seconds)))) + "s";
     }
 
-    void PushHealthBar(fra::UiContext &ui, float fill01, glm::vec2 size)
-    {
-        ui.PushStyleColor(fra::UiCol::ProgressFill, HudTheme::HealthColor(fill01));
-        ui.ProgressBar(fill01, size);
-        ui.PopStyleColor(1);
-    }
-
-    /// One status chip. AbilitySlot draws the radial mask (full while the effect is fresh) and
-    /// the countdown badge. The chip is not clickable, so its result is ignored.
-    void DrawEffectChip(fra::UiContext &ui, HudTextureCache &cache, const StatusEffectInstance &effect,
-                        const std::string &id)
-    {
-        const StatusEffectInfo &info = StatusEffectInfoFor(effect.kind);
-        const float total = effect.duration > 0.0f ? effect.duration : 1.0f;
-        const float rem01 = std::clamp(effect.remaining / total, 0.0f, 1.0f);
-        const std::string countdown = Seconds(effect.remaining);
-        ui.BeginVStack(id, 2.0f);
-        fra::UiImageOpts opts;
-        ui.Image(cache.File(std::string(info.iconPath)).value_or(cache.Solid(info.color)),
-                 glm::vec2 {30.0f, 30.0f}, opts);
-        const fra::UiRect rect = ui.LastItemRect();
-        if(auto *draw = ui.GetDraw())
-        {
-            // Radial mask empties as the effect runs out.
-            draw->CooldownRadial(rect, rem01, {0.0f, 0.0f, 0.0f, 0.6f});
-            if(effect.remaining <= 2.0f)
-            {
-                // Last two seconds: red outline.
-                draw->Rect(rect, {0.0f, 0.0f, 0.0f, 0.0f}, 0.0f, 2.0f, HudTheme::kRed);
-            }
-        }
-        ui.LabelColored(countdown, info.color, ui.Style().Var(fra::UiVar::FontSizeSmall));
-        ui.EndVStack();
-    }
-
-    /// Effect chips laid out in a row. Empty lists draw nothing.
-    void DrawEffectRow(fra::UiContext &ui, HudTextureCache &cache,
-                       const std::vector<StatusEffectInstance> &effects, const std::string &id)
-    {
-        if(effects.empty())
-        {
-            return;
-        }
-        const std::vector<float> weights(effects.size(), 1.0f);
-        ui.BeginRow(id, weights, 6.0f, 0.0f);
-        for(std::size_t i = 0; i < effects.size(); ++i)
-        {
-            if(i > 0)
-            {
-                ui.NextCell();
-            }
-            DrawEffectChip(ui, cache, effects[i], id + "_" + std::to_string(i));
-        }
-        ui.EndRow();
-    }
-
     /// Compact text summary for the party list: "BRN 5s  PSN 8s".
     std::string EffectSummary(const std::vector<StatusEffectInstance> &effects)
     {
@@ -300,135 +235,136 @@ namespace
         return out;
     }
 
-    void DrawTrainerPanel(fra::UiContext &ui, HudTextureCache &cache, const TrainerView &trainer)
-    {
-        if(!trainer.present)
-        {
-            return;
-        }
+    using namespace HudTheme;
 
-        ui.BeginAnchor(fra::UiAnchor::TopLeft, {24.0f, 24.0f});
-        if(ui.BeginPanel("trainer_panel", {kTrainerPanelW, kTrainerPanelH}))
-        {
-            const std::vector<float> weights {0.24f, 0.76f};
-            ui.BeginRow("trainer_row", weights, 8.0f, 0.0f);
-            fra::UiImageOpts portraitOpts;
-            ui.Image(trainer.image, glm::vec2 {48.0f, 48.0f}, portraitOpts);
-            ui.NextCell();
-            ui.BeginVStack("trainer_col", 2.0f);
-            ui.Label(trainer.name + "  Lv." + std::to_string(trainer.level),
-                     ui.Style().Var(fra::UiVar::FontSize));
-            PushHealthBar(ui, HudTheme::Fraction(trainer.hp, trainer.maxHp), {180.0f, 14.0f});
-            ui.Label("HP " + std::to_string(static_cast<int>(trainer.hp)) + " / " +
-                         std::to_string(static_cast<int>(trainer.maxHp)),
-                     ui.Style().Var(fra::UiVar::FontSizeSmall));
-            ui.EndVStack();
-            ui.EndRow();
-            ui.EndPanel();
-        }
-        ui.EndAnchor();
+    std::string Vitals(float value, float max)
+    {
+        return std::to_string(static_cast<int>(value)) + " / " + std::to_string(static_cast<int>(max));
     }
 
-    void DrawSlot(fra::UiContext &ui, HudTextureCache &cache, const SlotView &slot, int index,
-                  bool isActive, bool ctrlHeld)
+    void Portrait(fra::UiDraw &draw, float x, float y, float size, fra::TextureHandle image,
+                  glm::vec4 color, bool fainted)
     {
-        const std::string id  = "party_slot_" + std::to_string(index);
-        const std::string key = "[" + std::to_string(index + 1) + "]";
-        const glm::vec4   keyColor = ctrlHeld ? HudTheme::kGold : HudTheme::kMuted;
+        draw.Rect({x, y, size, size}, glm::mix(color, kWhite, .55f), size / 2, 3.f, kInk);
+        fra::UiImageOpts opts;
+        opts.tint = fainted ? kFaintedTint : kWhite;
+        opts.rounding = (size - 6) / 2;
+        draw.Image({x + 3, y + 3, size - 6, size - 6}, image, opts);
+    }
 
-        if(slot.state == PartySlotState::Empty)
+    void DrawTrainerPanel(fra::UiContext &ui, const TrainerView &trainer)
+    {
+        auto &draw = *ui.GetDraw();
+        const auto &style = ui.Style();
+        Card(draw, {24, 24, 344, 104}, kPaper, kInk);
+        draw.Rect({32, 32, 88, 88}, kRed, 12);
+        Portrait(draw, 40, 40, 72, trainer.image, kGold, false);
+        Text(draw, style, {132, 31, 154, 30}, trainer.name, 22, kInk);
+        Text(draw, style, {290, 35, 68, 24}, "Lv." + std::to_string(trainer.level), 17, kInk);
+        const float hp = Fraction(trainer.hp, trainer.maxHp);
+        Meter(draw, {132, 68, 220, 18}, hp, HealthColor(hp));
+        Text(draw, style, {134, 89, 218, 26}, "HP   " + Vitals(trainer.hp, trainer.maxHp), 17, kInk);
+    }
+
+    void DrawPartyList(fra::UiContext &ui, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
+                       const PokemonParty &party, bool ctrlHeld)
+    {
+        auto &draw = *ui.GetDraw();
+        const auto &style = ui.Style();
+        float y = 146;
+        for(std::size_t i = 0; i < slots.size(); ++i)
         {
-            if(ui.BeginPanel(id, {kSlotPanelW, kSlotEmptyH}))
+            const auto &slot = slots[i];
+            const bool empty = slot.state == PartySlotState::Empty;
+            const bool active = !empty && party.activeSlot == static_cast<std::int64_t>(i);
+            const float x = active ? 36 : 24;
+            const float height = empty ? 42 : 82;
+            Card(draw, {x, y, 332, height}, active ? kPaper : kPanel, active ? kGold : kInk);
+            const float keyY = y + height / 2 - 15;
+            draw.Rect({x + 9, keyY, 30, 30}, ctrlHeld ? kGold : kInk, 10);
+            Text(draw, style, {x + 19, keyY + 3, 18, 25}, std::to_string(i + 1), 17,
+                 ctrlHeld ? kInk : kWhite);
+            if(empty)
             {
-                ui.LabelColored(key + "  + Vazio", keyColor, ui.Style().Var(fra::UiVar::FontSizeSmall));
-                ui.EndPanel();
-            }
-            return;
-        }
-
-        ui.PushStyleColor(fra::UiCol::PanelBg, isActive ? HudTheme::kPanelOn : HudTheme::kPanel);
-        if(isActive)
-        {
-            ui.PushStyleColor(fra::UiCol::Border, HudTheme::kGold);
-        }
-
-        if(ui.BeginPanel(id, {kSlotPanelW, kSlotPanelH}))
-        {
-            const std::vector<float> weights {0.22f, 0.78f};
-            ui.BeginRow(id + "_row", weights, 6.0f, 0.0f);
-            fra::UiImageOpts opts;
-            opts.tint = slot.fainted ? HudTheme::kFaintedTint : HudTheme::kWhite;
-            ui.Image(slot.image, glm::vec2 {40.0f, 40.0f}, opts);
-            ui.NextCell();
-            ui.BeginVStack(id + "_col", 1.0f);
-
-            const glm::vec4 titleColor = isActive ? HudTheme::kGold : HudTheme::kWhite;
-            ui.LabelColored(key + "  " + slot.title + "  Lv." + std::to_string(slot.level), titleColor,
-                            ui.Style().Var(fra::UiVar::FontSizeSmall));
-            if(slot.fainted)
-            {
-                ui.LabelColored("K.O.", HudTheme::kRed, ui.Style().Var(fra::UiVar::FontSizeSmall));
+                Text(draw, style, {x + 52, y + 8, 180, 26}, "+  Vazio", 17, kMuted);
             }
             else
             {
-                PushHealthBar(ui, HudTheme::Fraction(slot.hp, slot.maxHp), {200.0f, 10.0f});
-                const std::string summary = EffectSummary(slot.effects);
-                if(!summary.empty())
-                {
-                    ui.LabelColored(summary, HudTheme::kMuted, ui.Style().Var(fra::UiVar::FontSizeSmall));
-                }
+                Portrait(draw, x + 45, y + 11, 60, slot.image, slot.color, slot.fainted);
+                const auto ink = active ? kInk : kWhite;
+                Text(draw, style, {x + 114, y + 6, 143, 26}, slot.title, 19, ink);
+                Text(draw, style, {x + 261, y + 9, 63, 23}, "Lv." + std::to_string(slot.level), 16, ink);
+                const float hp = Fraction(slot.hp, slot.maxHp);
+                Meter(draw, {x + 114, y + 36, 204, 14}, hp, HealthColor(hp));
+                std::string caption = EffectSummary(slot.effects);
+                if(caption.empty()) caption = active ? "Em campo" : "HP  " + Vitals(slot.hp, slot.maxHp);
+                Text(draw, style, {x + 114, y + 52, 204, 24}, slot.fainted ? "K.O." : caption,
+                     16, slot.fainted ? kRed : active ? kInk : kMuted);
             }
-
-            ui.EndVStack();
-            ui.EndRow();
-            ui.EndPanel();
+            y += height + 7;
         }
 
-        ui.PopStyleColor(isActive ? 2 : 1);
-    }
-
-    void DrawPartyList(fra::UiContext &ui, HudTextureCache &cache, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
-                       const PokemonParty &party, bool ctrlHeld)
-    {
-        ui.BeginAnchor(fra::UiAnchor::TopLeft, {24.0f, 24.0f + kTrainerPanelH + 12.0f});
-        ui.BeginVStack("party_list", 6.0f);
-        for(std::size_t i = 0; i < slots.size(); ++i)
-        {
-            DrawSlot(ui, cache, slots[i], static_cast<int>(i),
-                     party.activeSlot == static_cast<std::int64_t>(i), ctrlHeld);
-        }
-        ui.EndVStack();
-        ui.EndAnchor();
-
-        // Short feedback line for the last party command, fading out at the end.
         if(!party.notice.empty())
         {
-            const float alpha = std::clamp(party.noticeTimer / kNoticeFadeSec, 0.0f, 1.0f);
-            const glm::vec4 color {HudTheme::kGold.r, HudTheme::kGold.g, HudTheme::kGold.b, alpha};
-            ui.BeginAnchor(fra::UiAnchor::BottomLeft, {24.0f, -24.0f});
-            ui.LabelColored(party.notice, color, ui.Style().Var(fra::UiVar::FontSize));
-            ui.EndAnchor();
+            const float alpha = std::clamp(party.noticeTimer / kNoticeFadeSec, 0.f, 1.f);
+            draw.Rect({24, y + 5, 420, 46}, {glm::vec3(kInk), alpha}, 14);
+            Text(draw, style, {38, y + 14, 392, 30}, party.notice, 19, {glm::vec3(kGold), alpha});
         }
     }
 
     void DrawFieldInfo(fra::UiContext &ui, HudTextureCache &cache, const FieldView &field)
     {
-        ui.BeginAnchor(fra::UiAnchor::BottomLeft, {24.0f, -24.0f - 110.0f});
-        if(ui.BeginPanel("field_info", {kFieldPanelW, kFieldPanelH}))
+        auto &draw = *ui.GetDraw();
+        const auto &style = ui.Style();
+        const float y = ui.LogicalSize().y - 162;
+        Card(draw, {24, y, 390, 138}, kPaper, kInk);
+        draw.Rect({39, y + 17, 24, 24}, field.color, 12, 2, kInk);
+        Text(draw, style, {74, y + 10, 244, 34}, field.title, 24, kInk);
+        Text(draw, style, {324, y + 14, 78, 28}, "Lv." + std::to_string(field.level), 19, kInk);
+        const float hp = Fraction(field.hp, field.maxHp);
+        Text(draw, style, {42, y + 54, 50, 26}, "HP", 17, kInk);
+        Meter(draw, {94, y + 58, 185, 18}, hp, HealthColor(hp));
+        Text(draw, style, {290, y + 54, 112, 26}, Vitals(field.hp, field.maxHp), 17, kInk);
+        Text(draw, style, {42, y + 92, 50, 26}, "STA", 17, kInk);
+        Meter(draw, {94, y + 96, 185, 18}, Fraction(field.stamina, field.maxStamina), kBlue);
+        Text(draw, style, {290, y + 92, 112, 26}, Vitals(field.stamina, field.maxStamina), 17, kInk);
+        float x = 24;
+        for(const auto &effect : field.effects)
         {
-            ui.LabelColored(field.title + "  Lv." + std::to_string(field.level), HudTheme::kWhite,
-                            ui.Style().Var(fra::UiVar::FontSize));
-            PushHealthBar(ui, HudTheme::Fraction(field.hp, field.maxHp), {260.0f, 14.0f});
-            ui.Label("HP " + std::to_string(static_cast<int>(field.hp)) + " / " +
-                         std::to_string(static_cast<int>(field.maxHp)),
-                     ui.Style().Var(fra::UiVar::FontSizeSmall));
-            ui.PushStyleColor(fra::UiCol::ProgressFill, HudTheme::kBlue);
-            ui.ProgressBar(HudTheme::Fraction(field.stamina, field.maxStamina), {260.0f, 8.0f});
-            ui.PopStyleColor(1);
-            DrawEffectRow(ui, cache, field.effects, "field_effects");
-            ui.EndPanel();
+            const auto &info = StatusEffectInfoFor(effect.kind);
+            const fra::UiRect icon {x + 6, y - 70, 36, 36};
+            draw.Rect({x, y - 76, 48, 70}, kInk, 10, 2, effect.remaining <= 2 ? kRed : info.color);
+            draw.Image(icon, cache.File(std::string(info.iconPath)).value_or(cache.Solid(info.color)));
+            draw.CooldownRadial(icon, Fraction(effect.remaining, effect.duration), {0, 0, 0, .6f});
+            Text(draw, style, {x + 8, y - 32, 36, 23}, Seconds(effect.remaining), 15, kWhite);
+            x += 54;
         }
-        ui.EndAnchor();
+    }
+
+    bool PaintMove(const fra::UiPaintContext &p, const MoveDef *move, float remaining,
+                   bool aiming, bool blocked)
+    {
+        if(p.widget != fra::UiWidget::AbilitySlot) return false;
+        auto &draw = p.draw;
+        const auto r = p.rect;
+        const auto color = move ? ElementColor(move->element) : kGrey;
+        const bool highlight = aiming || p.hovered || p.focused;
+        Card(draw, r, glm::mix(kPanel, color, .14f + .22f * p.transition), highlight ? kGold : kInk);
+        draw.Rect({r.x + 9, r.y + 9, 34, 34}, highlight ? kGold : kPaper, 12);
+        Text(draw, p.style, {r.x + 20, r.y + 12, 20, 28}, p.slot.hotkey, 20, kInk);
+        Text(draw, p.style, {r.x + 52, r.y + 13, r.w - 60, 28},
+             move ? std::string_view(move->name) : "Vazio", 19, kWhite);
+        draw.Rect({r.x + 12, r.y + 53, 12, 20}, color, 6);
+        Text(draw, p.style, {r.x + 32, r.y + 51, 100, 24},
+             move ? ElementTypeName(move->element) : "", 16, kWhite);
+        if(p.progress > 0)
+        {
+            draw.CooldownRadial({r.x + r.w - 66, r.y + 49, 26, 26}, p.progress, kGold, 13);
+            Text(draw, p.style, {r.x + r.w - 36, r.y + 51, 34, 24}, Seconds(remaining), 15, kGold);
+        }
+        if(blocked || p.disabled || p.pressed)
+            draw.Rect(r, {0, 0, 0, .35f}, 16);
+        return true;
     }
 } // namespace
 
@@ -458,29 +394,6 @@ fra::TextureHandle PokemonHudSystem::speciesImage(const std::string &speciesId, 
         }
     }
     return mPortraits.Solid(color);
-}
-
-void PokemonHudSystem::ensureIcons()
-{
-    if(mIconsReady || !mTextures)
-    {
-        return;
-    }
-
-    for(std::size_t i = 0; i < mElementIcons.size(); ++i)
-    {
-        mElementIcons[i] = mPortraits.Solid(ElementColor(static_cast<ElementType>(i)));
-    }
-    mIconsReady = true;
-}
-
-fra::TextureHandle PokemonHudSystem::iconForElement(std::int64_t element) const
-{
-    if(element < 0 || element >= static_cast<std::int64_t>(mElementIcons.size()))
-    {
-        return mElementIcons[0];
-    }
-    return mElementIcons[static_cast<std::size_t>(element)];
 }
 
 void PokemonHudSystem::syncWorldHealthBars()
@@ -520,7 +433,6 @@ void PokemonHudSystem::drawHud(float deltaTime)
         mPortraitRenderer.Bind(mTextures, mAssets->ResourcesRoot());
         mPortraitsBound = true;
     }
-    ensureIcons();
 
     const fr::Entity trainer = PartyOps::FindTrainer(*mRegistry);
     if(trainer == fr::NullEntity)
@@ -577,6 +489,8 @@ void PokemonHudSystem::drawHud(float deltaTime)
     }
 
     auto &ui = renderer->GetUiContext();
+    if(!ui.GetDraw()) return;
+    const auto *previousFont = ui.Style().font;
     if(mAssets)
     {
         if(const auto *font = mAssets->FindFont("Fonts/OpenSans.ttf"))
@@ -592,46 +506,40 @@ void PokemonHudSystem::drawHud(float deltaTime)
     ui.Begin(deltaTime, {fbW, fbH});
 
     const bool ctrlHeld = mInput && mInput->IsDown("ReleaseModifier");
-    DrawTrainerPanel(ui, mPortraits, trainerView);
-    DrawPartyList(ui, mPortraits, slots, party, ctrlHeld);
+    DrawTrainerPanel(ui, trainerView);
+    DrawPartyList(ui, slots, party, ctrlHeld);
 
     if(field.present)
     {
         DrawFieldInfo(ui, mPortraits, field);
 
         // Ability bar: four slots, bottom centre. Ctrl held blocks ability use (party keys).
-        constexpr float kCell  = 68.f;
-        constexpr float kGap   = 8.f;
-        constexpr int   kCount = 4;
-        const float     barW   = kCount * kCell + (kCount - 1) * kGap + 24.f;
+        constexpr glm::vec2 cell {212, 86};
+        constexpr float kGap = 10;
+        constexpr int kCount = 4;
+        constexpr float barW = kCount * cell.x + (kCount - 1) * kGap;
         if(field.aimSlot >= 0)
         {
             const auto *move = FindMove(PokemonCombat::MoveIdAt(field.moves, field.aimSlot));
-            ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -178.f});
-            if(ui.BeginPanel("move_charge", {barW, 62.f}))
+            std::string label = move ? std::string(move->name) : std::string {};
+            label += "   " + std::to_string(static_cast<int>(field.aimCharge * 100.f)) + "%";
+            if(move && move->chargeSpeed > 0.f)
             {
-                std::string label = move ? std::string(move->name) : std::string {};
-                label += "   " + std::to_string(static_cast<int>(field.aimCharge * 100.f)) + "%";
-                if(move && move->chargeSpeed > 0.f)
-                {
-                    char distance[32];
-                    std::snprintf(distance, sizeof(distance), "   %.2f m max",
-                                  MoveCharge::Apply(*move, field.aimCharge).lungeDistance);
-                    label += distance;
-                }
-                ui.Label(label, ui.Style().Var(fra::UiVar::FontSize));
-                ui.PushStyleColor(fra::UiCol::ProgressFill, field.aimCharge >= 1.f
-                    ? glm::vec4 {0.45f, 1.f, 0.25f, 1.f} : HudTheme::kBlue);
-                ui.ProgressBar(field.aimCharge, {barW - 24.f, 9.f});
-                ui.PopStyleColor(1);
-                ui.EndPanel();
+                char distance[32];
+                std::snprintf(distance, sizeof(distance), "   %.2f m max",
+                              MoveCharge::Apply(*move, field.aimCharge).lungeDistance);
+                label += distance;
             }
-            ui.EndAnchor();
+            const float x = (ui.LogicalSize().x - 460) / 2;
+            const float y = ui.LogicalSize().y - 194;
+            Card(*ui.GetDraw(), {x, y, 460, 70}, kPanel, kInk);
+            Text(*ui.GetDraw(), ui.Style(), {x + 16, y + 6, 428, 30}, label, 19, kWhite);
+            Meter(*ui.GetDraw(), {x + 16, y + 41, 428, 16}, field.aimCharge,
+                  field.aimCharge >= 1 ? kGold : kBlue);
         }
         ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -110.f});
-        if(ui.BeginPanel("player_moves", {barW, kCell + 28.f}))
         {
-            ui.BeginGrid("player_moves_grid", kCount, {kCell, kCell}, kGap);
+            ui.BeginGrid("player_moves_grid", kCount, cell, kGap);
             for(int slot = 0; slot < kCount; ++slot)
             {
                 const std::string &moveId = PokemonCombat::MoveIdAt(field.moves, slot);
@@ -640,13 +548,17 @@ void PokemonHudSystem::drawHud(float deltaTime)
                 const float        remaining   = PokemonCombat::CooldownAt(field.moves, slot);
                 const float        rem01 =
                     cooldownMax > 0.0f ? std::clamp(remaining / cooldownMax, 0.0f, 1.0f) : 0.0f;
-                const auto icon =
-                    def ? iconForElement(static_cast<std::int64_t>(def->element)) : mElementIcons[0];
                 const auto id = std::string("move_") + std::to_string(slot);
 
                 const char *hotkey = slot == 0 ? "1" : slot == 1 ? "2" : slot == 2 ? "3" : "4";
-                if(ui.AbilitySlot(id, icon, hotkey, rem01, {kCell, kCell}) && !field.fainted &&
-                   !ctrlHeld)
+                const bool blocked = field.fainted || ctrlHeld || !def;
+                auto previousPainter = std::move(ui.Style().painter);
+                ui.Style().painter = [&](const fra::UiPaintContext &paint) {
+                    return PaintMove(paint, def, remaining, field.aimSlot == slot, blocked);
+                };
+                const bool clicked = ui.AbilitySlot(id, {}, hotkey, rem01, cell);
+                ui.Style().painter = std::move(previousPainter);
+                if(clicked && !blocked)
                 {
                     mRegistry->TryGetComponents<PokemonVitals, PokemonMoveset, PokemonCombatState>(
                         field.entity, [&](PokemonVitals &vitals, PokemonMoveset &moves,
@@ -683,12 +595,12 @@ void PokemonHudSystem::drawHud(float deltaTime)
                 }
             }
             ui.EndGrid();
-            ui.EndPanel();
         }
         ui.EndAnchor();
     }
 
     ui.End();
+    ui.Style().font = previousFont;
 }
 
 void PokemonHudSystem::Update(float deltaTime)

@@ -14,7 +14,6 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
-#include <array>
 #include <cstdint>
 
 /// Draws the trainer panel, the party list, the field Pokémon's panel and its ability bar, plus
@@ -34,11 +33,9 @@ class PokemonHudSystem: public fr::System
     void Update(float deltaTime) override;
 
   private:
-    void ensureIcons();
     void syncWorldHealthBars();
     void drawHud(float deltaTime);
 
-    [[nodiscard]] fra::TextureHandle iconForElement(std::int64_t element) const;
     /// Use the catalog file or a colour chip while the runtime portrait is pending.
     [[nodiscard]] fra::TextureHandle speciesImage(const std::string &speciesId, const glm::vec4 &color);
 
@@ -48,9 +45,7 @@ class PokemonHudSystem: public fr::System
     skr::Arc<fg::SceneSimulationState> mSimulation;
     skr::Arc<fg::Input> mInput;
 
-    bool mIconsReady = false;
     bool mPortraitsBound = false;
-    std::array<fra::TextureHandle, 15> mElementIcons {};
     HudTextureCache mPortraits;
     PortraitRenderer mPortraitRenderer;
     skr::Arc<skr::ServiceProvider> mServices;
