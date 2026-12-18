@@ -154,6 +154,20 @@ namespace Locomotion
         return v.x * v.x + v.y * v.y > eps * eps;
     }
 
+    /// Keep tangential motion and enforce a minimum outward speed relative to the
+    /// support. At the exact apex there is no downhill direction, so use motion
+    /// or, from rest, the character's facing.
+    [[nodiscard]] inline glm::vec2 SlideOffCharacter(glm::vec2 velocity, glm::vec2 support,
+                                                     glm::vec2 normalXZ, float yaw)
+    {
+        constexpr float minSlideSpeed = 2.0f;
+        const glm::vec2 relative = velocity - support;
+        const glm::vec2 outward = HasLength(normalXZ) ? glm::normalize(normalXZ)
+                                : HasLength(relative) ? glm::normalize(relative)
+                                                      : Front(yaw);
+        return velocity + outward * std::max(0.0f, minSlideSpeed - glm::dot(relative, outward));
+    }
+
     /// Shortest signed angle from `from` to `to` about Y (positive = increasing yaw), via
     /// cross/dot. At exactly 180° (within `eps`) the fallback sign is used.
     [[nodiscard]] inline float SignedAngle(float from, float to, float fallbackSign = 1.0f,

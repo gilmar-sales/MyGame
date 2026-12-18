@@ -127,3 +127,22 @@ TEST(LocomotionSpec, WallAndAir)
     air.intent = {0, -5.0f}; Step(S, a, air, 1.0f/60);
     EXPECT_NEAR(a.velocity.y, 5.0f - 18.0f * 0.35f / 60.0f, 1e-3f);       // limited air control
 }
+
+TEST(LocomotionSpec, SlideFromCharacterApex)
+{
+    const glm::vec2 rest {0.0f};
+    const auto slide = SlideOffCharacter(rest, rest, rest, 0.0f);
+    EXPECT_GT(slide.y, 0.0f);
+    EXPECT_FLOAT_EQ(slide.x, 0.0f);
+    EXPECT_LT(SlideOffCharacter({-0.1f, 0}, rest, rest, 0.0f).x, 0.0f);
+}
+
+TEST(LocomotionSpec, SlideOvercomesInwardInputOnMovingCharacter)
+{
+    const glm::vec2 support {1, 0};
+    const glm::vec2 normal {0.2f, 0};
+    const auto slide = SlideOffCharacter({-7, 3}, support, normal, 0.0f);
+    EXPECT_GT(slide.x, support.x);
+    EXPECT_FLOAT_EQ(slide.y, 3.0f);
+    EXPECT_FLOAT_EQ(SlideOffCharacter({7, 0}, support, normal, 0.0f).x, 7.0f);
+}

@@ -589,7 +589,18 @@ void CharacterMovementSystem::Update(float deltaTime)
             }
 
             const auto  ground      = mPhysics->GetCharacterGroundInfo(entity);
-            const bool  grounded    = ground.grounded;
+            // Wild and party Pokémon both use character bodies. Match the actual
+            // support so brushing a character beside the player leaves walking intact.
+            bool onCharacter = false;
+            if(ground.groundBody.IsValid() && ground.normal.y > 0.0f)
+            {
+                mRegistry->CreateMutation()->Each(
+                    [&](fr::Entity other, CharacterControllerComponent &, fg::RigidBodyComponent &rb) {
+                        if(other != entity && rb.body.id == ground.groundBody.id)
+                            onCharacter = true;
+                    });
+            }
+            const bool grounded = ground.grounded && !onCharacter;
             const glm::vec3 measured = mPhysics->GetCharacterVelocity(entity);
             const float verticalSpeed = measured.y;
 
@@ -647,8 +658,15 @@ void CharacterMovementSystem::Update(float deltaTime)
             mIntentTime   = hasIntent ? mIntentTime + deltaTime : 0.0f;
             mNoIntentTime = hasIntent ? 0.0f : mNoIntentTime + deltaTime;
 
-            const glm::vec3 desired3 {step.velocity.x, desiredY, step.velocity.y};
-            const float     planarSpeed = glm::length(step.velocity);
+            glm::vec2 velocity = step.velocity;
+            if(onCharacter && verticalSpeed <= ground.velocity.y)
+            {
+                velocity = Locomotion::SlideOffCharacter(
+                    velocity, {ground.velocity.x, ground.velocity.z},
+                    {ground.normal.x, ground.normal.z}, step.yaw);
+            }
+            const glm::vec3 desired3 {velocity.x, desiredY, velocity.y};
+            const float     planarSpeed = glm::length(velocity);
 
             // Face only while there is input or the body is still turning (keeps last facing).
             if(Locomotion::HasLength(intent) || step.turning)
