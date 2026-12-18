@@ -332,38 +332,98 @@ namespace
     }
 
     void DrawFlameJet(fra::BillboardDraw &bb, const MoveFxInstance &fx, std::uint32_t texture,
-                      const glm::vec3 &right, const glm::vec3 &up)
+                      const glm::vec3 &towardCamera)
     {
         const float grow = Smooth(fx.age / 0.075f);
         const float sustain = Smooth((fx.duration - fx.age) / 0.12f);
         const float reach = fx.length * grow;
-        if(reach < 0.01f || sustain <= 0.0f)
+        if(reach < 0.01f || sustain <= 0.0f || glm::dot(fx.dir, fx.dir) < 1e-6f)
         {
             return;
         }
 
-        // The texture already flares from a point. Keep its root fixed while the
-        // flame fronts travel down the strip and swell toward the far end.
-        const float width = std::clamp(fx.length * 0.49f, 0.85f, 2.9f)
-                            * std::sqrt(grow * sustain);
+        const auto axis = glm::normalize(fx.dir);
+        const auto side = Side(axis);
+        const auto vertical = glm::cross(axis, side);
+        const float radius = std::min(reach * 0.55f, std::clamp(fx.length * 0.25f, 0.425f, 1.45f)
+                                                      * std::sqrt(grow * sustain));
         constexpr int steps = 24;
-        std::array<fra::StripPoint, steps + 1> points;
+        constexpr int sides = 10;
+        struct Section
+        {
+            glm::vec3 core[sides];
+            glm::vec3 edge[sides];
+            glm::vec4 heat;
+            float u[sides / 2];
+        };
+        Section prev {};
+        std::vector<fra::ConnectedBillboard> quads;
+        quads.reserve(steps * (sides + sides / 2));
         for(int k = 0; k <= steps; ++k)
         {
             const float t = static_cast<float>(k) / steps;
-            const float wave = t * 12.0f - fx.age * 32.0f;
-            const float ripple = std::sin(wave) + 0.42f * std::sin(1.8f * wave + t);
-            auto &p = points[k];
-            p.pos = fx.origin + fx.dir * (reach * t);
-            p.pos.y += std::min(width, reach) * t * (0.12f * t + 0.044f * ripple);
-            p.width = width * (1.0f + 0.12f * ripple);
-            p.color = glm::vec4(1.0f, 1.0f, 1.0f, sustain);
-            p.u = t + 0.15f * t * (1.0f - t) * std::cos(wave);
+            const float wave = 12.0f * t - 32.0f * fx.age;
+            const auto center = fx.origin + axis * (reach * t)
+                                + radius * t * (vertical * (0.22f * t + 0.08f * std::sin(wave))
+                                                + side * (0.06f * std::cos(1.3f * wave)));
+            // Close the hot core at both ends so it also reads along the beam axis.
+            const float coreRadius = radius * (0.07f + 0.38f * t) * Smooth(t / 0.08f)
+                                     * Smooth((1.0f - t) / 0.23f);
+            Section cur {};
+            cur.heat = glm::mix(glm::vec4 {1.f, 0.92f, 0.28f, 0.94f},
+                                glm::vec4 {1.f, 0.24f, 0.01f, 0.72f}, t * t);
+            cur.heat.a *= sustain * (1.f - Smooth((t - 0.55f) / 0.45f));
+            for(int j = 0; j < sides; ++j)
+            {
+                const float phase = kTwoPi * j / sides;
+                const float angle = phase + t * (0.7f + 0.26f * std::sin(wave + phase));
+                const auto radial = side * std::cos(angle) + vertical * std::sin(angle);
+                const float ripple = std::sin(wave + 3.f * phase)
+                                     + 0.45f * std::cos(1.7f * wave - 2.f * phase);
+                cur.core[j] = center + radial * (coreRadius * (1.f + 0.19f * ripple));
+                // The artwork already tapers to a point at u=0.
+                cur.edge[j] = center + radial * (radius * (1.f + 0.14f * t * ripple));
+                if(j < sides / 2)
+                    cur.u[j] = t + 0.23f * t * (1.f - t) * std::cos(wave + phase * 2.f);
+            }
+            if(k > 0)
+            {
+                for(int j = 0; j < sides; ++j)
+                {
+                    const int next = (j + 1) % sides;
+                    auto &q = quads.emplace_back();
+                    q.c0 = prev.core[j];
+                    q.c1 = prev.core[next];
+                    q.c2 = cur.core[j];
+                    q.c3 = cur.core[next];
+                    q.color0 = prev.heat;
+                    q.color1 = cur.heat;
+                }
+                // Span opposite edges with twisting sheets of translucent fire.
+                for(int j = 0; j < sides / 2; ++j)
+                {
+                    const int opposite = j + sides / 2;
+                    auto &q = quads.emplace_back();
+                    q.c0 = prev.edge[j];
+                    q.c1 = prev.edge[opposite];
+                    q.c2 = cur.edge[j];
+                    q.c3 = cur.edge[opposite];
+                    q.textureIndex = texture;
+                    q.uvRect = {prev.u[j], 0.f, cur.u[j], 1.f};
+                    q.color0 = q.color1 = {1.f, 1.f, 1.f, 0.48f * sustain};
+                }
+            }
+            prev = cur;
         }
-        fra::StripStyle style;
-        style.textureIndex = texture;
-        style.blend = fra::BillboardBlend::Alpha;
-        bb.Strip(points, style, right, up);
+
+        // Connected alpha quads are submitted in draw order.
+        auto depth = [&](const fra::ConnectedBillboard &q) {
+            return glm::dot(q.c0 + q.c1 + q.c2 + q.c3, towardCamera);
+        };
+        std::sort(quads.begin(), quads.end(), [&](const auto &a, const auto &b) {
+            return depth(a) < depth(b);
+        });
+        bb.ConnectedQuads(quads);
     }
 
     void DrawVineWhip(fra::BillboardDraw &bb, const MoveFxInstance &fx,
@@ -592,7 +652,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             case MoveFxKind::FlameBeam:
                 if(mFlameTexture != 0)
                 {
-                    DrawFlameJet(bb, inst, mFlameTexture, right, up);
+                    DrawFlameJet(bb, inst, mFlameTexture, glm::cross(right, up));
                     break;
                 }
                 DrawBeam(bb, inst.origin, inst.dir, inst.length, inst.hit, inst.age,

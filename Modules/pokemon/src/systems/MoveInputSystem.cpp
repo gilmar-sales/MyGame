@@ -1,6 +1,7 @@
 #include "systems/MoveInputSystem.hpp"
 #include "ThirdPersonCameraComponent.hpp"
 
+#include "components/MoveFxComponents.hpp"
 #include "components/PokemonComponents.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 #include "systems/PokemonMovesetUtil.hpp"
@@ -63,12 +64,19 @@ void MoveInputSystem::Update(float deltaTime)
             }
         });
 
-    fr::Entity aimingPlayer = fr::NullEntity;
+    fr::Entity player = fr::NullEntity;
+    bool shoulder = false;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::NameComponent &name, PokemonVitals &vitals,
             PokemonMoveset &moves, PokemonCombatState &combat, fg::TransformComponent &) {
             int &slot = combat.aimSlot;
-            if(name.name != "Player" || ctrlHeld || vitals.knockedOut)
+            const bool controlled = name.name == "Player" && !vitals.knockedOut;
+            if(controlled)
+            {
+                player = entity;
+                shoulder = combat.phase != PokemonCombat::kPhaseIdle || combat.busyTimer > 0.f;
+            }
+            if(!controlled || ctrlHeld)
             {
                 combat.aimCharge = 0.f;
                 slot = -1;
@@ -108,20 +116,36 @@ void MoveInputSystem::Update(float deltaTime)
             }
             if(mHeld[slot])
             {
-                aimingPlayer = entity;
+                shoulder = true;
                 // Count the intervals after the first sample. Full charge never auto-casts.
                 if(!pressed[slot])
                     combat.aimCharge = MoveCharge::Advance(combat.aimCharge, deltaTime);
                 return;
             }
-            PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat, slot,
-                                        direction, combat.aimCharge);
+            shoulder = PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat,
+                                                   slot, direction, combat.aimCharge);
             combat.aimCharge = 0.f;
             slot = -1;
         });
 
+    // Beams and live projectiles can outlast recovery. Ignore lingering status FX and spent coals.
+    if(player != fr::NullEntity && !shoulder)
+    {
+        const auto owner = static_cast<std::int64_t>(player);
+        mRegistry->CreateMutation()->Each([&](fr::Entity, PokemonProjectile &shot) {
+            if(shot.owner == owner && !shot.consumed && !shot.grounded && !shot.deflected && shot.life > 0.f)
+                shoulder = true;
+        });
+        mRegistry->CreateMutation()->Each([&](fr::Entity, MoveFxInstance &fx) {
+            if(fx.owner == owner && fx.age < fx.duration &&
+               (fx.kind == MoveFxKind::WaterBeam || fx.kind == MoveFxKind::FlameBeam ||
+                fx.kind == MoveFxKind::SolarBeam || fx.kind == MoveFxKind::VineWhip))
+                shoulder = true;
+        });
+    }
+
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, ThirdPersonCameraComponent &camera) {
-            camera.aiming = aimingPlayer != fr::NullEntity && camera.target.id == aimingPlayer;
+            camera.aiming = shoulder && camera.target.id == player;
         });
 }
