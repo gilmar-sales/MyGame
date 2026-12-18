@@ -230,12 +230,10 @@ namespace
         {
             member.vitals.hp = 0.0f;
             member.state     = PartySlotState::KnockedOut;
-            member.recoverTimer = party.recoverDelay;
         }
         else
         {
-            member.state        = PartySlotState::Available;
-            member.recoverTimer = 0.0f;
+            member.state = PartySlotState::Available;
         }
 
         party.activeSlot = -1;
@@ -415,7 +413,7 @@ namespace PartyOps
             SetNotice(party, "Posição vazia.");
             return;
         case PartySlotState::KnockedOut:
-            SetNotice(party, name + " está desmaiado.");
+            SetNotice(party, "K.O. Use a máquina de cura.");
             return;
         case PartySlotState::Switching:
             return;

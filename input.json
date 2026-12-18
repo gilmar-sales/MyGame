@@ -1,6 +1,11 @@
 {
   "version": 1,
   "actions": {
+    "HealParty": {
+      "keys": ["E"],
+      "mouseButtons": [],
+      "gamepadButtons": ["RightStick"]
+    },
     "OranShortcut": {
     "keys": [],
     "mouseButtons": [],

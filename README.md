@@ -22,12 +22,17 @@ Press the party modifier first to cancel aiming and select a slot without castin
 | Moves 1, 2, 3, 4 | RT, RB, LT, LB | R2, R1, L2, L1 |
 | Toggle sprint while moving | LS click | L3 |
 | Jump / hold to crouch | A / B | Cross / Circle |
+| Heal party at a machine | RS click | R3 |
 | Potion | Y | Triangle |
 | Oran / stamina berry | D-pad left / right | D-pad left / right |
 | Party slots 1 to 4 | Hold X + D-pad up, right, down, left | Hold Square + D-pad up, right, down, left |
 | Party slots 5 and 6 | Hold X + LB or RB | Hold Square + L1 or R1 |
 
 Stopping or crouching ends sprint. On keyboard, hold Shift to sprint.
+
+## Healing machine
+
+Fainted party members stay knocked out after recall. Recall your active member by selecting its slot again, then approach the machine near the starting point as the trainer. Press E or click the right stick to revive fainted members, refill HP and stamina, and clear status effects across the party.
 
 ## Branding and publishing metadata
 

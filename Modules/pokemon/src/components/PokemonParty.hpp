@@ -12,7 +12,7 @@
 ///   Empty        no Pokémon in this position
 ///   Available    stored in the party and ready to be summoned
 ///   Active       on the field, controlled by the player (its live data is on the entity)
-///   KnockedOut   stored with zero HP until the recovery timer ends
+///   KnockedOut   stored with zero HP until healed at a machine
 ///   Switching    being prepared for a summon/switch; new requests are rejected meanwhile
 enum class PartySlotState : std::uint8_t
 {
@@ -35,8 +35,6 @@ struct PartyMember
     PokemonVitals   vitals;
     PokemonMoveset  moveset;
     PokemonEffects  effects;
-    /// Seconds until a knocked-out member recovers (0 when not recovering).
-    float recoverTimer = 0.0f;
 };
 
 /// Six fixed positions owned by the trainer. Slot index i is bound to the Ctrl + (i + 1) key.
@@ -53,8 +51,7 @@ struct PokemonParty
     float switchTimer    = 0.0f;
     /// Seconds a knocked-out field Pokémon stays on the ground before it is recalled.
     float koRecallDelay  = 8.0f;
-    /// Seconds a knocked-out stored Pokémon waits before it is available again.
-    float recoverDelay   = 30.0f;
+    bool nearHealingMachine = false;
     /// Countdown started when the field Pokémon faints; 0 when not counting.
     float koTimer        = 0.0f;
 

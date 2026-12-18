@@ -304,6 +304,11 @@ namespace
             y += height + 7;
         }
 
+        if(party.nearHealingMachine && party.notice.empty())
+        {
+            draw.Rect({24, y + 5, 420, 46}, kInk, 14);
+            Text(draw, style, {38, y + 14, 392, 30}, "[E / R3] Curar equipe", 19, kGold);
+        }
         if(!party.notice.empty())
         {
             const float alpha = std::clamp(party.noticeTimer / kNoticeFadeSec, 0.f, 1.f);

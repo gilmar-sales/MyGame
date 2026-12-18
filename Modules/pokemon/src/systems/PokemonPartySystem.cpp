@@ -5,6 +5,8 @@
 #include "components/TrainerComponents.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "systems/PokemonPartyOps.hpp"
+#include "systems/HealingMachine.hpp"
+#include <Frigga/ECS/TransformUtil.hpp>
 
 #include "CharacterControllerComponent.hpp"
 
@@ -25,36 +27,24 @@ namespace
         party.noticeTimer = kNoticeSeconds;
     }
 
-    /// Stored members that fainted come back at full health once their timer runs out.
-    void TickRecovery(PokemonParty &party, float dt)
+    bool InRange(fr::Registry &registry, fr::Entity trainer)
     {
-        for(PartyMember &member : party.slots)
-        {
-            if(member.state != PartySlotState::KnockedOut)
-            {
-                continue;
-            }
-            member.recoverTimer -= dt;
-            if(member.recoverTimer > 0.0f)
-            {
-                continue;
-            }
-
-            member.recoverTimer       = 0.0f;
-            member.state              = PartySlotState::Available;
-            member.vitals.knockedOut  = false;
-            member.vitals.hp          = member.vitals.maxHp;
-            member.vitals.stamina     = member.vitals.maxStamina;
-            Notify(party, PartyOps::DisplayName(member) + " se recuperou.");
-        }
+        const auto position = fg::TransformUtil::GetWorldPose(registry, trainer).position;
+        bool nearby = false;
+        registry.CreateMutation()->Each([&](fr::Entity entity, HealingMachine &machine) {
+            const auto center = fg::TransformUtil::GetWorldPose(registry, entity).position;
+            nearby |= glm::distance(position, center) <= machine.radius;
+        });
+        return nearby;
     }
 } // namespace
 
 PokemonPartySystem::PokemonPartySystem(const skr::Arc<fr::Registry>& registry,
+                                       const skr::Arc<fg::Input>& input,
                                        const skr::Arc<fg::AssetRegistry>& assets,
                                        const skr::Arc<fg::Scene>& scene,
                                        const skr::Arc<fg::Physics>& physics)
-    : fr::System(registry), mAssets(assets), mScene(scene), mPhysics(physics)
+    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics)
 {
     if(assets)
     {
@@ -121,7 +111,6 @@ void PokemonPartySystem::Update(float deltaTime)
             party.notice.clear();
         }
     }
-    TickRecovery(party, deltaTime);
 
     // If the field entity vanished, return control to the trainer instead of leaving it stuck.
     PartyOps::RepairControl(services, party, trainer);
@@ -155,6 +144,13 @@ void PokemonPartySystem::Update(float deltaTime)
         {
             party.koTimer = 0.0f;
         }
+    }
+
+    party.nearHealingMachine = party.activeSlot < 0 && InRange(*mRegistry, trainer);
+    if(party.nearHealingMachine && mInput && mInput->WasPressed("HealParty"))
+    {
+        HealParty(party);
+        Notify(party, "Equipe curada!");
     }
 
     PartyOps::StoreParty(*mRegistry, trainer, party);

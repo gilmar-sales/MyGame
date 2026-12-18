@@ -1,3 +1,4 @@
+#include "systems/HealingMachine.hpp"
 #include "systems/PokemonStatsSystem.hpp"
 #include "systems/StaminaRegenSystem.hpp"
 #include "systems/StatusEffectSystem.hpp"
@@ -256,6 +257,7 @@ FRI_MODULE(module)
           .Component<PokemonCombatState>("PokemonCombatState", "Pokemon Combat State")
           .Component<PokemonStatus>("PokemonStatus", "Pokemon Status")
           .Component<PokemonEffects>("PokemonEffects", "Pokemon Effects")
+          .Component<HealingMachine>("HealingMachine", "Healing Machine")
           .Component<PokemonParty>("PokemonParty", "Pokemon Party")
           .Component<TrainerTag>("TrainerTag", "Trainer Tag")
           .Component<TrainerIdentity>("TrainerIdentity", "Trainer Identity")
