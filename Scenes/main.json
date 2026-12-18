@@ -279,7 +279,7 @@
               "kind": "Float",
               "boolValue": null,
               "intValue": null,
-              "floatValue": 5.0,
+              "floatValue": 20.399999618530273,
               "stringValue": null,
               "vec": null
             },
@@ -287,7 +287,7 @@
               "name": "levelMin",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 1,
+              "intValue": 5,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -296,7 +296,7 @@
               "name": "levelMax",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 4,
+              "intValue": 10,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -421,7 +421,7 @@
               "kind": "Float",
               "boolValue": null,
               "intValue": null,
-              "floatValue": 5.0,
+              "floatValue": 18.5,
               "stringValue": null,
               "vec": null
             },
@@ -429,7 +429,7 @@
               "name": "levelMin",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 1,
+              "intValue": 5,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -438,7 +438,7 @@
               "name": "levelMax",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 4,
+              "intValue": 10,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -753,6 +753,24 @@
             },
             {
               "name": "locomotionLocked",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "throwAiming",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "throwReleasing",
               "kind": "Bool",
               "boolValue": false,
               "intValue": null,

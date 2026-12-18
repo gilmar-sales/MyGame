@@ -1,8 +1,11 @@
 #include "CharacterControllerComponent.hpp"
+#include "systems/Inventory.hpp"
 #include "ThirdPersonCameraComponent.hpp"
 #include <Frigga/ECS/Components/CameraComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 #include "systems/ReleasePokemonSystem.hpp"
+#include "systems/BallAnimation.hpp"
+#include "systems/WildPhysicsUtil.hpp"
 #include "components/PokemonParty.hpp"
 #include "components/TrainerComponents.hpp"
 #include "data/PokemonCatalog.hpp"
@@ -71,6 +74,94 @@ namespace
         return physics.OverlapSphere(point + glm::vec3(0, .75f, 0), .45f).empty();
     }
 
+    bool AimAtWild(fr::Registry &registry, fr::Entity entity, PartyThrow &shot)
+    {
+        if(!registry.HasComponent<WildPokemonAI>(entity) || !registry.IsEnabled(entity)) return false;
+        int level = 10;
+        bool stunned = false;
+        float bonus = 1.f;
+        registry.TryGetComponents<PokemonIdentity>(entity, [&](PokemonIdentity &id) { level = int(id.level); });
+        registry.TryGetComponents<PokemonStatus>(entity, [&](PokemonStatus &status) {
+            stunned = status.stunTimer > 0.f;
+        });
+        registry.TryGetComponents<PokemonEffects>(entity, [&](PokemonEffects &fx) {
+            bonus = Bag::StatusBonus(fx, stunned);
+        });
+        shot.landing = fg::TransformUtil::GetWorldPose(registry, entity).position + glm::vec3(0, .5f, 0);
+        shot.valid = false;
+        registry.TryGetComponents<PokemonVitals>(entity, [&](PokemonVitals &v) {
+            shot.capture.chance = Bag::CatchChance(shot.ball.id, v.hp, v.maxHp, level, bonus);
+            shot.valid = !v.knockedOut && shot.capture.chance > 0.f;
+        });
+        shot.wildTarget = shot.valid;
+        return true;
+    }
+
+    void BeginCapture(const PartyServices &svc, PokemonParty &party, fr::Entity target)
+    {
+        auto &shot = party.launch;
+        const bool wild = target != fr::NullEntity && AimAtWild(svc.registry, target, shot);
+        if(!wild || !shot.valid)
+        {
+            party.notice = wild ? "Pokémon desmaiado." : "A bola não acertou um Pokémon ativo.";
+            party.noticeTimer = 2.f;
+            shot = {};
+            return;
+        }
+        shot.captureTarget = svc.registry.HandleOf(target);
+        shot.phase = PartyThrow::Phase::Resolving;
+        shot.progress = 1.f;
+        shot.landing.y -= .39f;
+        svc.registry.TryGetComponents<fg::TransformComponent>(target, [&](fg::TransformComponent &t) {
+            shot.targetScale = t.scale;
+        });
+        // Reserve the same wild until the last check. No combat or AI while inside.
+        svc.registry.SetEnabled(target, false);
+        svc.physics->DestroyBody(target);
+        svc.registry.ExecuteTasks();
+    }
+
+    void ResolveCapture(const PartyServices &svc, PokemonParty &party, float dt, std::mt19937 &random)
+    {
+        auto &shot = party.launch;
+        const auto target = svc.registry.Resolve(shot.captureTarget);
+        if(!target)
+        {
+            party.notice = "O Pokémon não está mais em campo.";
+            party.noticeTimer = 2.f;
+            shot = {};
+            return;
+        }
+        auto &seq = shot.capture;
+        // Restore the hidden wild even if control changes during the shake animation.
+        const bool cancelled = !party.trainerControlled();
+        if(!cancelled) seq.advance(dt, [&] { return std::uniform_real_distribution<float>{}(random); });
+        const bool finished = cancelled || seq.stage == CaptureSequence::Stage::Finished;
+        bool eligible = false;
+        svc.registry.TryGetComponents<PokemonVitals>(*target, [&](PokemonVitals &v) {
+            eligible = !v.knockedOut && v.hp > 0.f;
+        });
+        const bool caught = !cancelled && finished && seq.passed == 3 && party.hasRoom() && eligible;
+        const float scale = finished && !caught ? 1.f : std::max(.0001f, seq.visibility());
+        svc.registry.TryGetComponents<fg::TransformComponent>(*target, [&](fg::TransformComponent &t) {
+            t.scale = shot.targetScale * scale;
+        });
+        fg::TransformUtil::RefreshWorld(svc.registry, *target);
+        if(!finished) return;
+        if(caught)
+            PartyOps::Capture(svc, party, *target);
+        else
+        {
+            svc.registry.SetEnabled(*target, true);
+            svc.registry.ExecuteTasks();
+            WildPhysics::AttachCharacter(svc.registry, svc.physics, *target);
+            party.notice = cancelled ? "Captura cancelada." : !eligible ? "Pokémon desmaiado." :
+                           seq.passed == 3 ? "Equipe cheia." : "O Pokémon escapou da bola!";
+            party.noticeTimer = 2.5f;
+        }
+        shot = {};
+    }
+
     void UpdateTarget(fr::Registry &registry, fg::Physics &physics, fr::Entity source, PartyThrow &shot)
     {
         const auto feet = fg::TransformUtil::GetWorldPose(registry, source).position;
@@ -90,11 +181,19 @@ namespace
         forward = glm::normalize(forward);
         fg::QueryFilter filter {};
         filter.ignoreEntity = static_cast<std::uint64_t>(source);
-        const auto wall = physics.SphereCast(shot.origin, forward, .45f, shot.range(), filter);
+        // A low probe catches wild bodies even when the throwing hand is above them.
+        const bool capture = shot.capturing();
+        shot.wildTarget = false;
+        const auto probe = capture ? feet + glm::vec3(0, .7f, 0) : shot.origin;
+        const auto wall = physics.SphereCast(probe, forward, .45f, shot.range(), filter);
+        if(capture && wall.hit && AimAtWild(registry, static_cast<fr::Entity>(wall.entityId), shot))
+            return;
         const float distance = wall.hit ? wall.distance - .25f : shot.range();
         const auto target = feet + forward * distance;
         const auto ground = physics.Raycast(target + glm::vec3(0, 1.5f, 0),
                                                {0, -1, 0}, 8.f, filter);
+        if(capture && ground.hit && AimAtWild(registry, static_cast<fr::Entity>(ground.entityId), shot))
+            return;
         shot.valid = distance >= 1.3f && ground.hit &&
                      ground.normal.y > .65f && !registry.HasComponent<CharacterControllerComponent>(
                          static_cast<fr::Entity>(ground.entityId));
@@ -106,8 +205,9 @@ namespace
 ReleasePokemonSystem::ReleasePokemonSystem(const skr::Arc<fr::Registry>& registry,
     const skr::Arc<fg::Input>& input, const skr::Arc<fg::AssetRegistry>& assets,
     const skr::Arc<fg::Scene>& scene, const skr::Arc<fg::Physics>& physics,
-    const skr::Arc<fg::AnimationController>& animation)
-    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics), mAnimation(animation)
+    const skr::Arc<fg::AnimationController>& animation,
+    const skr::Arc<fg::PrimitiveMeshFactory>& primitives)
+    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics), mAnimation(animation), mPrimitives(primitives)
 {
     if(assets)
     {
@@ -143,16 +243,30 @@ void ReleasePokemonSystem::Update(float dt)
 
     using Phase = PartyThrow::Phase;
     auto &shot = party.launch;
-    const bool wheel = mInput->WasPressed("PartyWheel");
-    if(!shot.busy() && !wheel) return;
-
     bool bagOpen = false;
     mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
         bagOpen = bag.open;
     });
+    const bool down = mInput->IsDown("PartyWheel");
+    const auto action = mPartyButton.update(down, party.trainerControlled(), bagOpen);
+    if(!shot.busy() && action == PartyButton::Action::None) return;
+
     const PartyServices services {*mRegistry, mPhysics, mAssets, mScene};
     const bool wasWheel = shot.phase == Phase::Wheel;
-    if(party.koTimer > 0.f)
+    if(!party.trainerControlled())
+    {
+        if(shot.phase == Phase::Resolving) ResolveCapture(services, party, dt, mRandom);
+        shot = {};
+        if(action == PartyButton::Action::Recall)
+        {
+            const int slot = PartyOps::RecallActive(services, party, trainer);
+            party.notice = "Recolhido: " + PartyOps::DisplayName(party.slots[slot]);
+            party.noticeTimer = 2.f;
+        }
+    }
+    else if(shot.phase == Phase::Resolving)
+        ResolveCapture(services, party, dt, mRandom);
+    else if(party.koTimer > 0.f)
         shot = {};
     else if(shot.phase == Phase::Windup)
     {
@@ -162,8 +276,25 @@ void ReleasePokemonSystem::Update(float dt)
     }
     else if(shot.phase == Phase::Flight)
     {
-        shot.progress += dt / (.32f + .48f * shot.power);
-        if(shot.progress >= 1.f)
+        const auto previous = shot.position(shot.progress);
+        shot.progress = std::min(1.f, shot.progress + dt / (.32f + .48f * shot.power));
+        if(shot.capturing())
+        {
+            // Test each section of the arc so a moving wild can enter or leave the path.
+            const auto segment = shot.position(shot.progress) - previous;
+            const float length = glm::length(segment);
+            fg::QueryFilter filter {};
+            filter.ignoreEntity = static_cast<std::uint64_t>(trainer);
+            fg::RaycastHit hit {};
+            if(length > .0001f)
+                hit = mPhysics->SphereCast(previous, segment / length, .14f, length, filter);
+            if(hit.hit || shot.progress >= 1.f)
+            {
+                const auto target = hit.hit ? static_cast<fr::Entity>(hit.entityId) : fr::NullEntity;
+                BeginCapture(services, party, target);
+            }
+        }
+        else if(shot.progress >= 1.f)
         {
             if(LandingClear(*mPhysics, shot.landing))
                 PartyOps::HandleSlotRequest(services, party, trainer, shot.slot, shot.landing);
@@ -177,20 +308,26 @@ void ReleasePokemonSystem::Update(float dt)
     }
     else if(bagOpen || mInput->WasPressed("Bag") || mInput->WasPressed("CancelThrow"))
         shot = {};
-    else if(wheel || wasWheel)
+    else if(action == PartyButton::Action::Wheel || wasWheel)
     {
         if(!wasWheel)
         {
             shot = {};
             shot.phase = Phase::Wheel;
         }
-        shot.point({mInput->GetAxis("LookX"), -mInput->GetAxis("LookY")});
-        if(!mInput->IsDown("PartyWheel"))
+        const float scroll = mInput->GetAxis("Zoom");
+        const int step = (scroll > 0.f) - (scroll < 0.f);
+        shot.wheelInput(dt, {mInput->GetAxis("LookX"), -mInput->GetAxis("LookY")}, step);
+        shot.ball = {};
+        mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
+            shot.ball = Bag::SelectBall(bag, step);
+        });
+        if(!down)
         {
-            if(shot.slot < 0) shot = {};
+            if(!shot.showWheel()) shot.slot = -1;
+            if(shot.slot < 0) party.confirmWheelCenter();
             else if(party.slots[shot.slot].state != PartySlotState::Available)
             {
-                // Active recalls immediately. PartyOps also explains unavailable slots.
                 PartyOps::HandleSlotRequest(services, party, trainer, shot.slot, {});
                 shot = {};
             }
@@ -204,27 +341,35 @@ void ReleasePokemonSystem::Update(float dt)
         const bool held = mInput->IsDown("ThrowPokemon");
         if(shot.phase == Phase::Charge && held) shot.charge(dt);
 
-        const auto source = party.activeSlot < 0 ? trainer : PartyOps::FindActive(*mRegistry);
-        if(source == fr::NullEntity) shot = {};
-        else
+        float clipTime = 0.f;
+        if(!SamplePalm(*mRegistry, *mAssets, mAnimation.get(), trainer,
+                                            shot.origin, clipTime))
+            shot.origin = fg::TransformUtil::GetWorldPose(*mRegistry, trainer).position +
+                          glm::vec3(0, 1.2f, 0);
+        UpdateTarget(*mRegistry, *mPhysics, trainer, shot);
+        if(shot.phase == Phase::Charge && !held)
         {
-            float clipTime = 0.f;
-            if(source != trainer || !SamplePalm(*mRegistry, *mAssets, mAnimation.get(), trainer,
-                                                shot.origin, clipTime))
-                shot.origin = fg::TransformUtil::GetWorldPose(*mRegistry, source).position +
-                              glm::vec3(0, 1.2f, 0);
-            UpdateTarget(*mRegistry, *mPhysics, source, shot);
-            if(shot.phase == Phase::Charge && !held)
+            if(shot.valid && (shot.capturing() || party.switchTimer <= 0.f))
             {
-                if(shot.valid && party.switchTimer <= 0.f)
-                    shot.phase = source == trainer ? Phase::Windup : Phase::Flight;
+                bool ready = !shot.capturing();
+                if(shot.capturing() && party.trainerControlled() && party.hasRoom())
+                    mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
+                        ready = Bag::SpendBall(bag, shot.ball.id);
+                    });
+                if(ready) shot.phase = Phase::Windup;
                 else
                 {
-                    shot.phase = Phase::Aim;
-                    shot.power = 0.f;
-                    party.notice = shot.valid ? "Aguarde para trocar." : "Sem espaço para lançar.";
+                    party.notice = "Captura indisponível.";
                     party.noticeTimer = 2.f;
+                    shot = {};
                 }
+            }
+            else
+            {
+                shot.phase = Phase::Aim;
+                shot.power = 0.f;
+                party.notice = shot.valid ? "Aguarde para trocar." : "Sem espaço para lançar.";
+                party.noticeTimer = 2.f;
             }
         }
     }
@@ -246,7 +391,8 @@ void ReleasePokemonSystem::Update(float dt)
 void ReleasePokemonSystem::updateBall(const PartyThrow &shot)
 {
     using Phase = PartyThrow::Phase;
-    if(!shot.aiming() && shot.phase != Phase::Windup && shot.phase != Phase::Flight)
+    const bool resolving = shot.phase == Phase::Resolving;
+    if(!shot.aiming() && shot.phase != Phase::Windup && shot.phase != Phase::Flight && !resolving)
     {
         if(mBall != fr::NullEntity) mRegistry->DestroyEntity(mBall);
         mBall = fr::NullEntity;
@@ -256,17 +402,44 @@ void ReleasePokemonSystem::updateBall(const PartyThrow &shot)
     {
         if(!fg::Prefab::Load(*mAssets, *mScene, "Prefabs/Items/Pokeball.prefab",
                              fr::NullEntity, mBall) || mBall == fr::NullEntity) return;
+        if(shot.capturing())
+        {
+            if(!mBallAnimation) mBallAnimation = std::make_shared<BallAnimation>();
+            mBallAnimation->bind(*mRegistry, *mAssets, mBall);
+        }
+        if(shot.capturing() && shot.ball.id == Bag::Id::GreatBall && mPrimitives)
+        {
+            if(!mBlueShell)
+            {
+                fg::MaterialCreateInfo info {};
+                info.albedoFactor = {.025f, .18f, .85f, 1.f};
+                info.roughnessFactor = .32f;
+                mBlueShell = mPrimitives->CreateMaterial(info);
+            }
+            mRegistry->ForEachDescendantWithParent(mBall, [&](fr::Entity child, fr::Entity) {
+                mRegistry->TryGetComponents<fg::NameComponent, fg::MaterialComponent>(
+                    child, [&](fg::NameComponent &name, fg::MaterialComponent &mat) {
+                        if(name.name == "Casco") mat.materialId = mBlueShell;
+                    });
+            });
+        }
         mRegistry->TryGetComponents<fg::AnimatorComponent>(mBall, [](fg::AnimatorComponent &anim) {
             anim.playing = false;
             anim.timeSec = 0.f;
         });
     }
+    if(resolving && mBallAnimation) mBallAnimation->apply(*mRegistry, shot.capture);
     const glm::vec3 pos = shot.position(shot.progress);
-    const glm::quat spin = glm::angleAxis(shot.progress * 12.56637f, glm::vec3(1, 0, 0));
+    glm::quat spin = glm::angleAxis(shot.progress * 12.56637f, glm::vec3(1, 0, 0));
+    if(resolving)
+    {
+        const auto back = shot.origin - shot.landing;
+        spin = glm::angleAxis(std::atan2(back.x, back.z), glm::vec3(0, 1, 0));
+    }
     mRegistry->TryGetComponents<fg::TransformComponent>(mBall, [&](fg::TransformComponent &t) {
         t.position = pos;
         t.rotation = spin;
-        t.scale = glm::vec3(.072f);
+        t.scale = glm::vec3(resolving ? .11f : .072f);
     });
     fg::TransformUtil::MarkDirty(*mRegistry, mBall);
 }

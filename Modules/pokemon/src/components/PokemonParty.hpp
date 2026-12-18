@@ -50,6 +50,30 @@ struct PokemonParty
 
     PartyThrow launch;
 
+    bool trainerControlled() const { return activeSlot == -1; }
+
+    bool hasRoom() const
+    {
+        return std::ranges::any_of(slots, [](const PartyMember &m) {
+            return m.state == PartySlotState::Empty;
+        });
+    }
+
+    void confirmWheelCenter()
+    {
+        if(trainerControlled() && launch.ball.count && hasRoom())
+        {
+            launch.phase = PartyThrow::Phase::Aim;
+            return;
+        }
+        if(trainerControlled())
+        {
+            notice = launch.ball.count ? "Equipe cheia." : "Sem bolas para capturar.";
+            noticeTimer = 2.f;
+        }
+        launch = {};
+    }
+
     /// Minimum time between two party commands (summon, switch or recall).
     float switchCooldown = 0.6f;
     float switchTimer    = 0.0f;

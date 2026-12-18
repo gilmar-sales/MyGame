@@ -15,7 +15,7 @@ Frigga project (3d template).
 ## Gamepad
 
 Move with the left stick and aim with the right. Hold a move to charge it and release to cast.
-Open the party wheel to cancel move aiming. Point with the right stick and release the wheel button to select.
+While controlling a Pokémon, press X or Square to recall it. As the trainer, hold the same button to open the party wheel. Point with the right stick and release the wheel button to select.
 
 | Action | Xbox | PlayStation |
 | --- | --- | --- |
@@ -63,7 +63,7 @@ the play session. Edit quantities in the trainer's Pokemon Inventory inspector.
 
 ## Healing machine
 
-Fainted party members stay knocked out after recall. Recall your active member by selecting its slot again, then approach the machine near the starting point as the trainer. Press E or click the right stick to revive fainted members, refill HP and stamina, and clear status effects across the party.
+Fainted party members stay knocked out after recall. Recall your active member with Tab, then approach the machine near the starting point as the trainer. Press E or click the right stick to revive fainted members, refill HP and stamina, and clear status effects across the party.
 
 ## Branding and publishing metadata
 
@@ -116,7 +116,12 @@ Use **Project → Publish Game...** in the Editor and choose an empty destinatio
 
 O jogo começa com Red. Use WASD para andar, Shift para correr e espaço para pular. Os golpes usam as teclas 1 a 4.
 
-- Segure **Tab**, mova o mouse até o Pokémon e solte **Tab** para mirar. Solte no centro para sair sem escolher.
-- Aponte com a câmera. Segure o botão esquerdo para aumentar o alcance de 2 a 16 m em 1,2 s. Solte para lançar ou clique com o direito para cancelar. A trajetória vermelha indica um destino inválido.
-- Selecione o Pokémon em campo para recolhê-lo ou outro para lançar a partir da posição atual.
+- Segure **Tab**, mova o mouse até o Pokémon e solte **Tab** para mirar. Com Red, solte no centro para mirar uma bola de captura. A roda e os lançamentos ficam disponíveis somente com Red.
+- No controle de Red, toque em **Tab** para mirar diretamente com a última bola selecionada. Com **Tab** pressionado, use a roda do mouse para alternar entre as bolas disponíveis.
+- Você começa com 20 Poké Bolas e 10 Great Balls. A trajetória verde indica um alvo selvagem. Cada arremesso gasta uma bola, inclusive se errar. Cancelar a mira não gasta nada.
+- A mira mostra a chance total de captura. Até o nível 10, sem efeitos de status, a Poké Bola tem 15% de chance contra um alvo com HP cheio e 50% com metade do HP. A Great Ball multiplica a chance por 1,5. Acima do nível 10, a dificuldade aumenta. A chance máxima é 97%.
+- Queimadura, veneno, paralisia ou atordoamento multiplicam a chance por 1,25. Sono e congelamento multiplicam por 1,5. Apenas o maior bônus vale. Pokémon desmaiados não podem ser capturados.
+- Ao acertar, a bola abre, fecha e balança até três vezes. Se o Pokémon escapar, volta ao campo. Se passar nos três testes, aparecem estrelas e ele ocupa o primeiro espaço livre da equipe.
+- Aponte com a câmera. Segure o botão esquerdo para aumentar o alcance de 2 a 16 m em 1,2 s. Solte para lançar. Pressione **Esc** ou clique com o botão direito para cancelar a seleção, a mira ou a carga antes do lançamento. A trajetória vermelha indica um destino inválido.
+- Ao controlar um Pokémon, pressione **Tab** para recolhê-lo imediatamente. Para lançar outro, solte a tecla e segure **Tab** novamente com Red.
 - Com a mochila aberta, **Tab** continua abrindo as opções da mochila.

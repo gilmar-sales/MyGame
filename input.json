@@ -7,7 +7,7 @@
       "gamepadButtons": ["RightShoulder"]
     },
     "CancelThrow": {
-      "keys": [],
+      "keys": ["Escape"],
       "mouseButtons": ["Right"],
       "gamepadButtons": ["LeftShoulder"]
     },

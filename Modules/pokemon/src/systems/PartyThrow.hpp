@@ -1,15 +1,54 @@
 #pragma once
 
+#include "components/Inventory.hpp"
+#include "systems/CaptureSequence.hpp"
+#include <Freyr/Freyr.hpp>
 #include <glm/glm.hpp>
 #include <algorithm>
 #include <cmath>
 
+// One press has one owner, even when recall transfers control before key-up.
+struct PartyButton
+{
+    enum class Action { None, Wheel, Recall };
+    bool held = false;
+
+    Action update(bool down, bool trainerControlled, bool bagOpen)
+    {
+        const bool pressed = down && !held;
+        held = down;
+        if(!pressed || bagOpen) return Action::None;
+        return trainerControlled ? Action::Wheel : Action::Recall;
+    }
+};
+
 struct PartyThrow
 {
-    enum class Phase { Idle, Wheel, Aim, Charge, Windup, Flight };
+    enum class Phase { Idle, Wheel, Aim, Charge, Windup, Flight, Resolving };
     Phase phase = Phase::Idle;
     int slot = -1;
     glm::vec2 cursor {};
+    Bag::Stack ball {};
+    float wheelTime = 0.f;
+    bool scrolled = false;
+    bool wildTarget = false;
+    CaptureSequence capture {};
+    fr::EntityHandle captureTarget {};
+    glm::vec3 targetScale {1.f};
+    bool capturing() const { return slot < 0 && ball.count > 0; }
+    bool showWheel() const { return scrolled || wheelTime >= .15f; }
+    void wheelInput(float dt, glm::vec2 delta, int scroll)
+    {
+        wheelTime += dt;
+        if(scroll)
+        {
+            scrolled = true;
+            slot = -1;
+            cursor = {};
+        }
+        else if(!scrolled || glm::length(delta) > .5f) point(delta);
+    }
+
     float power = 0.f;
     float windupTime = 0.f;
     float progress = 0.f;

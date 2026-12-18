@@ -26,7 +26,7 @@ TEST(InventorySpec, StacksBeforeUsingEmptySlotsAndReturnsOverflow)
     EXPECT_EQ(Add(bag, Id::SuperPotion, 99 * (capacity - 2) + 3), 3);
     EXPECT_EQ(Add(bag, Id::Potion, 100), 5);
     EXPECT_EQ(Add(bag, Id::Ball, 1), 0);
-    EXPECT_EQ(bag.slots[Balls][0].count, 1);
+    EXPECT_EQ(bag.slots[Balls][0].count, 21);
 }
 
 TEST(InventorySpec, SplitMoveSwapCombineAndOrganize)
@@ -161,4 +161,51 @@ TEST(InventorySpec, MouseSplitMergeAndDiscardConfirmation)
     Click(bag, discard, discard);
     Click(bag, confirm, confirm);
     EXPECT_EQ(bag.slots[Items][0].id, Id::Empty);
+}
+
+TEST(InventorySpec, StarterBallsCycleAcrossTypesAndSkipEmptyStacks)
+{
+    PokemonInventory bag;
+    EXPECT_EQ(SelectBall(bag, 0).count, 20);
+    EXPECT_EQ(SelectBall(bag, 1).id, Id::GreatBall);
+    EXPECT_EQ(SelectBall(bag, 0).count, 10);
+    EXPECT_EQ(SelectBall(bag, -1).id, Id::Ball);
+    bag.slots[Balls][0].count = 1;
+    bag.slots[Balls][4] = {Id::Ball, 19};
+    EXPECT_EQ(SelectBall(bag, 0).count, 20);
+    EXPECT_TRUE(SpendBall(bag, Id::Ball));
+    EXPECT_EQ(SelectBall(bag, 0).count, 19);
+    for(int i = 0; i < 19; ++i) ASSERT_TRUE(SpendBall(bag, Id::Ball));
+    EXPECT_FALSE(SpendBall(bag, Id::Ball));
+    EXPECT_EQ(SelectBall(bag, 0).id, Id::GreatBall);
+    EXPECT_EQ(SelectBall(bag, 1).id, Id::GreatBall);
+    EXPECT_EQ(SelectBall(bag, -1).count, 10);
+    bag.slots[Balls] = {};
+    EXPECT_EQ(SelectBall(bag, 1).id, Id::Empty);
+    EXPECT_FALSE(SpendBall(bag, Id::Empty));
+    EXPECT_FALSE(SpendBall(bag, Id::Potion));
+}
+
+TEST(InventorySpec, BetterBallsAndLowerHealthImproveCatchChance)
+{
+    EXPECT_GT(CatchChance(Id::GreatBall, 80, 100), CatchChance(Id::Ball, 80, 100));
+    EXPECT_GT(CatchChance(Id::Ball, 10, 100), CatchChance(Id::Ball, 100, 100));
+    EXPECT_LE(CatchChance(Id::GreatBall, 1, 100), 1.f);
+}
+
+TEST(InventorySpec, CaptureBalancesHealthLevelAndStrongestActiveStatus)
+{
+    EXPECT_FLOAT_EQ(CatchChance(Id::Ball, 100, 100), .15f);
+    EXPECT_FLOAT_EQ(CatchChance(Id::GreatBall, 100, 100), .225f);
+    EXPECT_FLOAT_EQ(CatchChance(Id::Ball, 50, 100), .5f);
+    EXPECT_FLOAT_EQ(CatchChance(Id::Ball, 0, 100), 0.f);
+    EXPECT_FLOAT_EQ(CatchChance(Id::GreatBall, 1, 100, 10, 1.5f), .97f);
+    EXPECT_LT(CatchChance(Id::Ball, 50, 100, 50), CatchChance(Id::Ball, 50, 100, 10));
+    PokemonEffects effects;
+    effects.active.push_back({.kind = StatusEffectKind::Poison, .remaining = 1.f});
+    EXPECT_FLOAT_EQ(StatusBonus(effects, true), 1.25f);
+    effects.active.push_back({.kind = StatusEffectKind::Sleep, .remaining = 2.f});
+    EXPECT_FLOAT_EQ(StatusBonus(effects, false), 1.5f);
+    effects.active[0].remaining = effects.active[1].remaining = 0.f;
+    EXPECT_FLOAT_EQ(StatusBonus(effects, false), 1.f);
 }

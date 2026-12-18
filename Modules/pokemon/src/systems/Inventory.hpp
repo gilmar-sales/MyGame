@@ -1,6 +1,7 @@
 #pragma once
 
 #include "components/PokemonComponents.hpp"
+#include "components/StatusEffectComponents.hpp"
 
 #include <algorithm>
 #include <array>
@@ -27,7 +28,8 @@ namespace Bag
         Item {Machines, "TM01", "Ensina um golpe."},
         Item {Berries, "Fruta Oran", "Restaura 20 HP.", Health, 20},
         Item {Berries, "Fruta de energia", "Restaura 35 de energia.", Energy, 35},
-        Item {Items, "Superpoção", "Restaura 80 HP.", Health, 80}
+        Item {Items, "Superpoção", "Restaura 80 HP.", Health, 80},
+        Item {Balls, "Great Ball", "Maior chance de capturar Pokémon."}
     };
     static_assert(catalog.size() == static_cast<int>(Id::Count));
     static_assert(pockets.size() == PocketCount);
@@ -74,6 +76,70 @@ namespace Bag
     {
         stack.count -= quantity;
         if(stack.count <= 0) stack = {};
+    }
+
+    inline int BallCount(const PokemonInventory &bag, Id id)
+    {
+        int count = 0;
+        for(const auto &stack : bag.slots[Balls])
+            if(stack.id == id) count += stack.count;
+        return count;
+    }
+
+    // Count split stacks together and skip depleted types.
+    inline Stack SelectBall(PokemonInventory &bag, int step)
+    {
+        constexpr std::array types {Id::Ball, Id::GreatBall};
+        const int current = bag.selectedBall == Id::GreatBall ? 1 : 0;
+        const int size = int(types.size());
+        for(int i = 0; i < size; ++i)
+        {
+            const auto id = types[(current + size + step + i) % size];
+            if(const int count = BallCount(bag, id))
+            {
+                bag.selectedBall = id;
+                return {id, count};
+            }
+        }
+        return {};
+    }
+
+    inline bool SpendBall(PokemonInventory &bag, Id id)
+    {
+        if(id != Id::Ball && id != Id::GreatBall) return false;
+        auto *stack = Find(bag, id);
+        if(!stack) return false;
+        Remove(*stack, 1);
+        return true;
+    }
+
+    inline float CatchChance(Id id, float hp, float maxHp, int level = 10, float bonus = 1.f)
+    {
+        if(hp <= 0.f || maxHp <= 0.f || (id != Id::Ball && id != Id::GreatBall)) return 0.f;
+        const float damage = 1.f - std::clamp(hp / maxHp, 0.f, 1.f);
+        const float base = .15f + .70f * damage;
+        const float difficulty = 1.f + .015f * std::max(0, level - 10);
+        return std::min(.97f, base * bonus * (id == Id::GreatBall ? 1.5f : 1.f) / difficulty);
+    }
+
+    inline float StatusBonus(const PokemonEffects &effects, bool stunned)
+    {
+        float bonus = stunned ? 1.25f : 1.f;
+        for(const auto &effect : effects.active)
+        {
+            if(effect.remaining <= 0.f) continue;
+            switch(effect.kind)
+            {
+            case StatusEffectKind::Freeze:
+            case StatusEffectKind::Sleep: return 1.5f;
+            case StatusEffectKind::Stun:
+            case StatusEffectKind::Poison:
+            case StatusEffectKind::Burn:
+            case StatusEffectKind::Paralysis: bonus = 1.25f; break;
+            default: break;
+            }
+        }
+        return bonus;
     }
 
     inline void Organize(PokemonInventory &bag)

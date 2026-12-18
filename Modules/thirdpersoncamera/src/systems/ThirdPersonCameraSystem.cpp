@@ -25,7 +25,7 @@ void ThirdPersonCameraSystem::Update(float deltaTime)
     mRegistry->CreateMutation()->Each(
         [this, deltaTime, &blocked](fr::Entity entity, fg::TransformComponent &, ThirdPersonCameraComponent &orbit) {
             blocked |= orbit.inputBlocked;
-            if(!orbit.inputBlocked)
+            if(!orbit.inputBlocked && !mInput->WasPressed("PartyWheel"))
             {
                 orbit.yaw -= mInput->GetAxis(orbit.lookXAxis);
                 orbit.pitch += mInput->GetAxis(orbit.lookYAxis);

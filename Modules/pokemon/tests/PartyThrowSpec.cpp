@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "systems/PartyThrow.hpp"
+#include "components/PokemonParty.hpp"
 
 TEST(PartyThrowSpec, ClockwiseFromTopWithNeutralCenter)
 {
@@ -54,4 +54,128 @@ TEST(PartyThrowSpec, MissingReleaseClipCannotTrapTheThrow)
     shot.phase = PartyThrow::Phase::Windup;
     shot.advanceWindup(.5f, 0.f);
     EXPECT_EQ(shot.phase, PartyThrow::Phase::Flight);
+}
+
+TEST(PartyThrowSpec, TapSkipsWheelAndScrollReturnsToCapture)
+{
+    PartyThrow shot;
+    shot.ball = {Bag::Id::Ball, 20};
+    shot.wheelInput(.05f, {}, 0);
+    EXPECT_FALSE(shot.showWheel());
+    EXPECT_TRUE(shot.capturing());
+    shot.wheelInput(.2f, {0, -20}, 0);
+    EXPECT_TRUE(shot.showWheel());
+    EXPECT_FALSE(shot.capturing());
+    EXPECT_EQ(shot.slot, 0);
+    shot.wheelInput(.02f, {1, 2}, -1);
+    EXPECT_TRUE(shot.capturing());
+    EXPECT_EQ(shot.slot, -1);
+    shot.wheelInput(.02f, {0, 20}, 0);
+    EXPECT_EQ(shot.slot, 3);
+}
+
+TEST(PartyThrowSpec, CapturePlaysOpenCloseAndThreeChecksBeforeSuccess)
+{
+    CaptureSequence seq;
+    seq.chance = .125f;
+    int rolls = 0;
+    auto pass = [&] { ++rolls; return .49f; };
+    EXPECT_STREQ(seq.clip(), "Open");
+    EXPECT_FLOAT_EQ(seq.visibility(), 1.f);
+    seq.advance(seq.duration(), pass);
+    EXPECT_STREQ(seq.clip(), "Close");
+    EXPECT_FLOAT_EQ(seq.visibility(), 0.f);
+    seq.advance(seq.duration(), pass);
+    EXPECT_EQ(rolls, 0);
+    for(int i = 0; i < 3; ++i)
+    {
+        EXPECT_STREQ(seq.clip(), "Catch Shake");
+        seq.advance(seq.duration(), pass);
+        EXPECT_EQ(seq.passed, i + 1);
+    }
+    EXPECT_STREQ(seq.clip(), "Catch Success");
+    seq.advance(seq.duration(), pass);
+    EXPECT_EQ(seq.stage, CaptureSequence::Stage::Finished);
+    EXPECT_EQ(rolls, 3);
+}
+
+TEST(PartyThrowSpec, FailureOnAnyShakeOpensBallAndStopsRolling)
+{
+    for(int fail = 1; fail <= 3; ++fail)
+    {
+        CaptureSequence seq;
+        seq.chance = .125f;
+        int rolls = 0;
+        auto roll = [&] { return ++rolls == fail ? .51f : .01f; };
+        while(seq.stage != CaptureSequence::Stage::Escape && seq.stage != CaptureSequence::Stage::Finished)
+            seq.advance(seq.duration(), roll);
+        ASSERT_EQ(seq.stage, CaptureSequence::Stage::Escape);
+        EXPECT_STREQ(seq.clip(), "Open");
+        seq.advance(seq.duration() * .9f, roll);
+        EXPECT_GT(seq.visibility(), .5f);
+        seq.advance(1.f, roll);
+        EXPECT_EQ(seq.stage, CaptureSequence::Stage::Finished);
+        EXPECT_EQ(rolls, fail);
+        EXPECT_EQ(seq.passed, fail-1);
+    }
+}
+
+TEST(PartyThrowSpec, ThreeChecksPreserveOverallOdds)
+{
+    // Ten equally spaced values per check. 5^3 of 10^3 combinations must pass.
+    int caught = 0;
+    for(int i = 0; i < 1000; ++i)
+    {
+        CaptureSequence seq;
+        seq.chance = .125f;
+        int digits = i;
+        seq.advance(10.f, [&] {
+            const float value = ((digits % 10) + .5f) / 10.f;
+            digits /= 10;
+            return value;
+        });
+        caught += seq.passed == 3;
+    }
+    EXPECT_EQ(caught, 125);
+}
+
+TEST(PartyThrowSpec, CenterOnlyStartsCaptureForTrainer)
+{
+    PokemonParty party;
+    for(int slot = 0; slot < int(PokemonParty::kSlotCount); ++slot)
+    {
+        party.activeSlot = slot;
+        party.launch.phase = PartyThrow::Phase::Wheel;
+        party.launch.ball = {Bag::Id::GreatBall, 10};
+        party.confirmWheelCenter();
+        EXPECT_FALSE(party.launch.busy());
+        EXPECT_FALSE(party.launch.capturing());
+        EXPECT_EQ(party.activeSlot, slot);
+    }
+    party.activeSlot = -1;
+    party.launch.phase = PartyThrow::Phase::Wheel;
+    party.launch.ball = {Bag::Id::Ball, 20};
+    party.confirmWheelCenter();
+    EXPECT_TRUE(party.launch.aiming());
+    EXPECT_TRUE(party.launch.capturing());
+}
+
+TEST(PartyThrowSpec, RecallConsumesHeldTabUntilNextPress)
+{
+    PartyButton button;
+    using Action = PartyButton::Action;
+    EXPECT_EQ(button.update(true, false, false), Action::Recall);
+    EXPECT_EQ(button.update(true, true, false), Action::None);
+    EXPECT_EQ(button.update(false, true, false), Action::None);
+    EXPECT_EQ(button.update(true, true, false), Action::Wheel);
+}
+
+TEST(PartyThrowSpec, BagKeepsTabUntilRelease)
+{
+    PartyButton button;
+    using Action = PartyButton::Action;
+    EXPECT_EQ(button.update(true, false, true), Action::None);
+    EXPECT_EQ(button.update(true, false, false), Action::None);
+    EXPECT_EQ(button.update(false, false, false), Action::None);
+    EXPECT_EQ(button.update(true, false, false), Action::Recall);
 }

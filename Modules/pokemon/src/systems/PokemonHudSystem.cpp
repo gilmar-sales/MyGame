@@ -284,7 +284,18 @@ namespace
         else
         {
             draw.Rect({x - 18, y - 18, 36, 36}, id == Id::Ball ? kRed : kBlue, 18, 2, kInk);
-            if(id == Id::Ball) draw.Rect({x - 17, y - 2, 34, 4}, kInk, 1);
+            if(id == Id::Ball || id == Id::GreatBall)
+            {
+                draw.PushClip({x-18, y, 36, 18});
+                draw.Rect({x-18, y-18, 36, 36}, kWhite, 18, 2, kInk);
+                draw.PopClip();
+                if(id == Id::GreatBall)
+                {
+                    draw.Line({x-12, y-9}, {x-8, y-14}, 5, kRed);
+                    draw.Line({x+12, y-9}, {x+8, y-14}, 5, kRed);
+                }
+                draw.Rect({x-17, y-2, 34, 4}, kInk, 1);
+            }
             draw.Rect({x - 7, y - 7, 14, 14}, kWhite, 7, 3, kInk);
         }
     }
@@ -404,6 +415,12 @@ namespace
         Text(draw, style, {134, 89, 218, 26}, "HP   " + Vitals(trainer.hp, trainer.maxHp), 17, kInk);
     }
 
+    std::string BallLabel(const Bag::Stack &ball)
+    {
+        if(!ball.count) return "Sem bolas";
+        return std::string(Bag::Info(ball.id).name) + "  ×" + std::to_string(ball.count);
+    }
+
     void DrawWheel(fra::UiContext &ui, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
                    const PartyThrow &shot)
     {
@@ -450,24 +467,33 @@ namespace
         const auto *slot = shot.slot >= 0 ? &slots[shot.slot] : nullptr;
         const bool empty = slot && slot->state == PartySlotState::Empty;
         const float w = hub * 1.56f;
-        Text(draw, ui.Style(), {c.x-w/2, c.y-30, w, 32},
-             !slot ? "Equipe" : empty ? "Vazio" : slot->title, 23, kWhite);
-        Text(draw, ui.Style(), {c.x-w/2, c.y+4, w, 30},
-             !slot ? "Mova o mouse" : empty ? "Indisponível" : slot->fainted ? "K.O." :
-             slot->state == PartySlotState::Active ? "Recolher" : "Mirar", 18, kGold);
+        if(!slot)
+        {
+            DrawItemIcon(draw, c.x, c.y-39, shot.ball.id);
+            Text(draw, ui.Style(), {c.x-62, c.y-12, 132, 28}, BallLabel(shot.ball), 20, kWhite);
+            Text(draw, ui.Style(), {c.x-45, c.y+18, 100, 26}, "Capturar", 19, kGold);
+            Text(draw, ui.Style(), {c.x-58, c.y+46, 132, 24}, "Scroll • trocar", 16, kMuted);
+        }
+        else
+        {
+            Text(draw, ui.Style(), {c.x-w/2, c.y-30, w, 32}, empty ? "Vazio" : slot->title, 23, kWhite);
+            Text(draw, ui.Style(), {c.x-w/2, c.y+4, w, 30},
+                 empty ? "Indisponível" : slot->fainted ? "K.O." :
+                 "Mirar", 18, kGold);
+        }
         const auto pointer = c + shot.cursor * hub;
         if(slot) draw.Rect({pointer.x-6, pointer.y-6, 12, 12}, kGold, 6);
         Text(draw, ui.Style(), {c.x-155, c.y+radius+18, 330, 30},
-             "Solte TAB para confirmar a seleção", 18, kWhite);
+             "Solte Tab para confirmar • Esc cancela", 18, kWhite);
     }
 
     void DrawThrow(fra::UiContext &ui, fr::Registry &registry, const PartyThrow &shot,
-                   const SlotView &slot)
+                   const std::string &label)
     {
         auto &draw = *ui.GetDraw();
         const auto c = ui.LogicalSize() * .5f;
         if(!shot.aiming()) return;
-        const auto color = !shot.valid ? kRed : shot.power >= 1.f ? kGold : kBlue;
+        const auto color = !shot.valid ? kRed : shot.wildTarget ? kGreen : shot.power >= 1.f ? kGold : kBlue;
         registry.CreateMutation()->Each([&](fr::Entity entity, fg::CameraComponent &camera) {
             if(!camera.primary) return;
             const auto pose = fg::TransformUtil::GetWorldPose(registry, entity);
@@ -486,12 +512,12 @@ namespace
         const float y = 2*c.y - 232;
         Card(draw, {c.x-210, y, 420, 104}, kPanel, kInk);
         Text(draw, ui.Style(), {c.x-192, y+7, 384, 30},
-             slot.title + "    " + std::to_string(int(shot.power*100)) + "%", 21, kWhite);
+             label + "    Força " + std::to_string(int(shot.power*100)) + "%", 21, kWhite);
         Meter(draw, {c.x-192, y+41, 384, 17}, shot.power, color);
         Text(draw, ui.Style(), {c.x-192, y+66, 384, 28},
-             !shot.valid ? "Alvo bloqueado • Direito cancela" :
-             shot.phase == PartyThrow::Phase::Charge ? "Solte para lançar • Direito cancela" :
-             "Segure o botão esquerdo • Direito cancela", 17, kMuted);
+             !shot.valid ? "Alvo bloqueado • Esc cancela" :
+             shot.phase == PartyThrow::Phase::Charge ? "Solte para lançar • Esc cancela" :
+             "Segure o botão esquerdo • Esc cancela", 17, kMuted);
     }
 
     void DrawPartyList(fra::UiContext &ui, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
@@ -842,10 +868,35 @@ void PokemonHudSystem::drawHud(float deltaTime)
             bag.pointer.pending = true;
         }
     });
-    if(party.launch.phase == PartyThrow::Phase::Wheel)
-        DrawWheel(ui, slots, party.launch);
-    else if(launching && party.launch.slot >= 0 && party.launch.slot < int(slots.size()))
-        DrawThrow(ui, *mRegistry, party.launch, slots[party.launch.slot]);
+    const auto &shot = party.launch;
+    if(shot.phase == PartyThrow::Phase::Wheel && shot.showWheel())
+        DrawWheel(ui, slots, shot);
+    else if(shot.aiming() && shot.capturing())
+        DrawThrow(ui, *mRegistry, shot, BallLabel(shot.ball) +
+                  (shot.wildTarget ? "   Captura " + std::to_string(int(std::round(100.f * shot.capture.chance))) + "%" :
+                                     "   •   Captura"));
+    else if(shot.phase == PartyThrow::Phase::Resolving)
+    {
+        auto &draw = *ui.GetDraw();
+        const auto &seq = shot.capture;
+        const float x = ui.LogicalSize().x * .5f;
+        const float y = ui.LogicalSize().y - 210.f;
+        const bool escaped = seq.stage == CaptureSequence::Stage::Escape;
+        const bool success = seq.stage == CaptureSequence::Stage::Success;
+        Card(draw, {x-165, y, 330, 70}, kPanel, kInk);
+        Text(draw, ui.Style(), {x-145, y+19, 183, 32},
+             success ? "Capturado!" : escaped ? "Escapou!" : "Capturando…", 21,
+             success ? kGold : escaped ? kRed : kWhite);
+        for(int i = 0; i < 3; ++i)
+        {
+            const bool current = seq.stage == CaptureSequence::Stage::Shake && seq.passed == i;
+            const float r = current ? 9.f + 3.f * std::sin(3.14159f * seq.time / seq.duration()) : 9.f;
+            draw.Rect({x+54+36*i-r, y+35-r, 2*r, 2*r},
+                      i < seq.passed ? kGreen : escaped ? kRed : current ? kGold : kGrey, r, 2, kInk);
+        }
+    }
+    else if(shot.aiming() && shot.slot >= 0 && shot.slot < int(slots.size()))
+        DrawThrow(ui, *mRegistry, shot, slots[shot.slot].title);
     ui.End();
     ui.Style().font = previousFont;
 }

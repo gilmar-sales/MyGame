@@ -348,7 +348,8 @@ void WildSpawnSystem::Update(float deltaTime)
         return;
     }
 
-    mRegistry->CreateMutation()->Each([&](fr::Entity, WildPokemonAI &ai) {
+    // A wild temporarily hidden inside a ball still occupies its spawn slot.
+    mRegistry->CreateMutation()->IncludingDisabled().Each([&](fr::Entity, WildPokemonAI &ai) {
         for(AreaInfo &info : areas)
         {
             if(ai.spawnArea == static_cast<std::int64_t>(info.entity))

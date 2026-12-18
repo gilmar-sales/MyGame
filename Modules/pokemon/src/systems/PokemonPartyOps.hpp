@@ -51,6 +51,8 @@ namespace PartyOps
     /// Display name for notices: nickname, then the species display name, then the id.
     [[nodiscard]] std::string DisplayName(const PartyMember &member);
 
+    void Capture(const PartyServices &svc, PokemonParty &party, fr::Entity target);
+
     /// Commits a landing or recall. Sets the notice and the switch cooldown.
     void HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
                            int slot, const glm::vec3 &landing);

@@ -97,7 +97,7 @@ namespace
     void Retire(const PartyServices &svc, fr::Entity entity)
     {
         Rename(svc.registry, entity, PartyOps::kRetiringName);
-        svc.registry.RemoveComponent<PlayerTag>(entity);
+        if(svc.registry.HasComponent<PlayerTag>(entity)) svc.registry.RemoveComponent<PlayerTag>(entity);
         WildPhysics::DestroyCharacter(svc.registry, svc.physics, entity);
         svc.registry.DestroyEntity(entity);
     }
@@ -193,15 +193,9 @@ namespace
         });
     }
 
-    /// Copies the live field entity into the slot it came from, then clears the field state.
-    void StoreActive(const PartyServices &svc, PokemonParty &party, fr::Entity pokemon)
+    void StoreMember(const PartyServices &svc, PartyMember &member, fr::Entity pokemon)
     {
-        if(party.activeSlot < 0 || party.activeSlot >= static_cast<std::int64_t>(PokemonParty::kSlotCount))
-        {
-            return;
-        }
-        PartyMember &member = party.slots[static_cast<std::size_t>(party.activeSlot)];
-        auto &registry      = svc.registry;
+        auto &registry = svc.registry;
 
         registry.TryGetComponents<PokemonIdentity>(pokemon,
                                                    [&](PokemonIdentity &v) { member.identity = v; });
@@ -234,7 +228,17 @@ namespace
         {
             member.state = PartySlotState::Available;
         }
+    }
 
+    /// Copies the live field entity into the slot it came from, then clears the field state.
+    void StoreActive(const PartyServices &svc, PokemonParty &party, fr::Entity pokemon)
+    {
+        if(party.activeSlot < 0 || party.activeSlot >= static_cast<std::int64_t>(PokemonParty::kSlotCount))
+        {
+            return;
+        }
+        PartyMember &member = party.slots[static_cast<std::size_t>(party.activeSlot)];
+        StoreMember(svc, member, pokemon);
         party.activeSlot = -1;
         party.koTimer    = 0.0f;
     }
@@ -265,42 +269,6 @@ namespace
         return true;
     }
 
-    bool Switch(const PartyServices &svc, PokemonParty &party, int slot, const glm::vec3 &pos, std::string &error)
-    {
-        const fr::Entity outgoing = PartyOps::FindActive(svc.registry);
-        if(outgoing == fr::NullEntity)
-        {
-            error = "Nenhum Pokémon em campo.";
-            return false;
-        }
-
-        PartyMember &member = party.slots[static_cast<std::size_t>(slot)];
-        if(member.state != PartySlotState::Available)
-        {
-            error = "Esse Pokémon não está disponível.";
-            return false;
-        }
-
-        // Prepare first: if the incoming Pokémon cannot be built, the outgoing one stays out.
-        const auto      pose = fg::TransformUtil::GetWorldPose(svc.registry, outgoing);
-        fr::Entity      incoming = fr::NullEntity;
-        member.state             = PartySlotState::Switching;
-        if(!SpawnPokemon(svc, member, pos, pose.rotation, PartyOps::kPendingName, incoming,
-                         error))
-        {
-            member.state = PartySlotState::Available;
-            return false;
-        }
-
-        // Commit: store and retire the outgoing Pokémon, then hand control to the incoming one.
-        StoreActive(svc, party, outgoing);
-        Retire(svc, outgoing);
-        member.state     = PartySlotState::Active;
-        party.activeSlot = slot;
-        Rename(svc.registry, incoming, PartyOps::kControlledName);
-        SetCameraTarget(svc.registry, incoming);
-        return true;
-    }
 } // namespace
 
 namespace PartyOps
@@ -390,10 +358,28 @@ namespace PartyOps
         return member.identity.speciesId;
     }
 
+    static bool EmptySlot(const PartyMember &member) { return member.state == PartySlotState::Empty; }
+
+    void Capture(const PartyServices &svc, PokemonParty &party, fr::Entity target)
+    {
+        if(!party.trainerControlled()) return;
+        auto slot = std::ranges::find_if(party.slots, EmptySlot);
+        if(slot == party.slots.end()) return SetNotice(party, "Equipe cheia.");
+        if(target == fr::NullEntity || !svc.registry.HasComponent<WildPokemonAI>(target))
+            return SetNotice(party, "A bola não acertou nenhum Pokémon.");
+        PokemonVitals vitals;
+        svc.registry.TryGetComponents<PokemonVitals>(target, [&](PokemonVitals &v) { vitals = v; });
+        if(vitals.knockedOut || vitals.hp <= 0.f) return SetNotice(party, "Pokémon desmaiado.");
+        StoreMember(svc, *slot, target);
+        if(slot->identity.nickname.starts_with("Wild ")) slot->identity.nickname.clear();
+        Retire(svc, target);
+        SetNotice(party, DisplayName(*slot) + " entrou para a equipe!");
+    }
+
     void HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
                            int slot, const glm::vec3 &landing)
     {
-        if(slot < 0 || slot >= static_cast<int>(PokemonParty::kSlotCount))
+        if(!party.trainerControlled() || slot < 0 || slot >= static_cast<int>(PokemonParty::kSlotCount))
         {
             return;
         }
@@ -420,29 +406,10 @@ namespace PartyOps
         }
 
         std::string error;
-        bool        ok      = false;
-        std::string message;
-        if(party.activeSlot == slot)
-        {
-            RecallActive(svc, party, trainer);
-            ok      = true;
-            message = "Recolhido: " + name;
-        }
-        else if(party.activeSlot < 0)
-        {
-            ok      = Summon(svc, party, trainer, slot, landing, error);
-            message = "Liberado: " + name;
-        }
-        else
-        {
-            ok      = Switch(svc, party, slot, landing, error);
-            message = "Trocado por: " + name;
-        }
-
-        if(ok)
+        if(Summon(svc, party, trainer, slot, landing, error))
         {
             party.switchTimer = party.switchCooldown;
-            SetNotice(party, message);
+            SetNotice(party, "Liberado: " + name);
         }
         else
         {
