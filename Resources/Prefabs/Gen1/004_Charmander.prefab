@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "entities": [
     {
       "name": "004_Charmander",
@@ -10,9 +10,9 @@
           0.0
         ],
         "scale": [
-          1.9560000896453857,
-          1.9560000896453857,
-          1.9560000896453857
+          1.763529658317566,
+          1.763529658317566,
+          1.763529658317566
         ],
         "rotation": [
           1.0,
@@ -29,7 +29,7 @@
       "animator": {
         "modelSource": "Models/Gen1/004_Charmander.glb",
         "clipName": "",
-        "timeSec": 0.9748573899269104,
+        "timeSec": 0.6831734776496887,
         "speed": 1.0,
         "playing": true,
         "loop": true,

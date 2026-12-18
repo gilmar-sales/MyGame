@@ -187,6 +187,17 @@ namespace
         }
     }
 
+    void DrawWildSpawnGizmos(const WildSpawnArea &area, const fg::FriGizmos &g)
+    {
+        g.Marker({0.2f, 1.0f, 0.4f, 1.0f});
+        g.CircleXZ(g.position, area.spawnRadius, {0.2f, 1.0f, 0.4f, 0.9f});
+        if(g.selected)
+        {
+            // Preview the detection range each spawned creature gets at its own position.
+            g.CircleXZ(g.position, area.alertRadius, {1.0f, 0.6f, 0.1f, 1.0f});
+        }
+    }
+
     void DrawWildSpawn(WildSpawnArea &c, fg::FriComponentInspector &ui)
     {
         DrawSpeciesPicker(c.speciesId, ui);
@@ -257,7 +268,8 @@ FRI_MODULE(module)
           .Component<PokemonTeam>("PokemonTeam", "Pokemon Team", DrawTeam)
           .Component<PlayerTag>("PlayerTag", "Player Tag", DrawPlayerTag)
           .Component<WildPokemonAI>("WildPokemonAI", "Wild Pokemon AI")
-          .Component<WildSpawnArea>("WildSpawnArea", "Wild Spawn Area", DrawWildSpawn)
+          .Component<WildSpawnArea>("WildSpawnArea", "Wild Spawn Area", DrawWildSpawn,
+                                    DrawWildSpawnGizmos)
           .Component<WildEscapeArea>("WildEscapeArea", "Wild Escape Area", DrawWildEscape)
           .System<PokemonStatsSystem>()
           .System<StaminaRegenSystem>()

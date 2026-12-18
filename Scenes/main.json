@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        -2.7740590572357178,
-        3.3130154609680176,
-        3.0268168449401855
+        -1.291941523551941,
+        1.277279019355774,
+        -3.591517925262451
       ],
       "scale": [
         1.0,
@@ -13,13 +13,13 @@
         1.0
       ],
       "rotation": [
-        0.6902213096618652,
-        -0.30412691831588745,
-        -0.6008424758911133,
-        -0.2647446095943451
+        -0.006224032957106829,
+        0.0009002368315123022,
+        0.9896815419197083,
+        0.14314638078212738
       ]
     },
-    "fovDegrees": 97.08293151855469,
+    "fovDegrees": 97.88197326660156,
     "nearPlane": 0.10000000149011612,
     "farPlane": 1000.0
   },
@@ -202,12 +202,12 @@
       "childOf": null
     },
     {
-      "name": "Empty(105)",
+      "name": "Spawn1",
       "transform": {
         "position": [
+          -28.59079360961914,
           0.0,
-          0.0,
-          0.0
+          -4.461671829223633
         ],
         "scale": [
           1.0,
@@ -252,7 +252,7 @@
               "kind": "Float",
               "boolValue": null,
               "intValue": null,
-              "floatValue": 100.0,
+              "floatValue": 30.0,
               "stringValue": null,
               "vec": null
             },
@@ -260,7 +260,149 @@
               "name": "maxCount",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 64,
+              "intValue": 20,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "faintRespawnDelay",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 30.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "alertRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 5.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMin",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 1,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMax",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 4,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "escapeArea",
+              "kind": "Entity",
+              "boolValue": null,
+              "intValue": -1,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pendingSpawns",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "lastLiveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "liveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            }
+          ]
+        }
+      ],
+      "prefabSource": null,
+      "childOf": 2
+    },
+    {
+      "name": "Spawn2",
+      "transform": {
+        "position": [
+          39.492130279541016,
+          0.0,
+          0.3356008529663086
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "WildSpawnArea",
+          "properties": [
+            {
+              "name": "speciesId",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "bulbasaur,squirtle,charmander",
+              "vec": null
+            },
+            {
+              "name": "spawnRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 30.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 20,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -437,7 +579,7 @@
       },
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 4
+      "childOf": 5
     },
     {
       "name": "Color Grade",
@@ -513,7 +655,7 @@
       },
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 4
+      "childOf": 5
     },
     {
       "name": "Main Camera",
@@ -564,7 +706,7 @@
               "name": "target",
               "kind": "Entity",
               "boolValue": null,
-              "intValue": 8,
+              "intValue": 9,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -916,13 +1058,68 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 8
+      "childOf": 9
     },
     {
-      "name": "Spawn",
+      "name": "004_Charmander",
       "transform": {
         "position": [
-          8.709839820861816,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.763529658317566,
+          1.763529658317566,
+          1.763529658317566
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": {
+        "modelSource": "Models/Gen1/004_Charmander.glb",
+        "clipName": "",
+        "timeSec": 1.4998494386672974,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": true,
+        "previewInEdit": true,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      },
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": "Prefabs/Gen1/004_Charmander.prefab",
+      "childOf": null
+    },
+    {
+      "name": "Eye",
+      "transform": {
+        "position": [
+          0.0,
           0.0,
           0.0
         ],
@@ -938,8 +1135,48 @@
           0.0
         ]
       },
-      "mesh": null,
-      "material": null,
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/004_Charmander.glb",
+        "index": 0,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Eye1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "220899618a68394ec62d057903f78a3d"
+      },
       "camera": null,
       "light": null,
       "rigidBody": null,
@@ -951,114 +1188,163 @@
       "healthBar": null,
       "billboardText": null,
       "postProcess": null,
-      "userComponents": [
-        {
-          "typeId": "WildSpawnArea",
-          "properties": [
-            {
-              "name": "speciesId",
-              "kind": "String",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": null,
-              "stringValue": "bulbasaur",
-              "vec": null
-            },
-            {
-              "name": "spawnRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 8.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "maxCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 4,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "faintRespawnDelay",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 30.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "alertRadius",
-              "kind": "Float",
-              "boolValue": null,
-              "intValue": null,
-              "floatValue": 5.0,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMin",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 8,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "levelMax",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 12,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "escapeArea",
-              "kind": "Entity",
-              "boolValue": null,
-              "intValue": -1,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "pendingSpawns",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "lastLiveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            },
-            {
-              "name": "liveCount",
-              "kind": "Int64",
-              "boolValue": null,
-              "intValue": 0,
-              "floatValue": null,
-              "stringValue": null,
-              "vec": null
-            }
-          ]
-        }
-      ],
+      "userComponents": null,
       "prefabSource": null,
-      "childOf": null
+      "childOf": 11
+    },
+    {
+      "name": "Body",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/004_Charmander.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Body1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "063826700c4e98535f8cc911b4ac0d0f"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 11
+    },
+    {
+      "name": "Fire",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/004_Charmander.glb",
+        "index": 3,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_FireStenA1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "dbbd31d63214c2acde63af75f4526d1e"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 11
     }
   ]
 }
