@@ -499,7 +499,7 @@ void CharacterMovementSystem::Update(float deltaTime)
     const float horizontal = mInput->GetAxis("Horizontal");
     const float vertical   = mInput->GetAxis("Vertical");
     const bool  jump       = mInput->WasPressed("Jump");
-    const bool  sprint     = mInput->IsDown("Sprint");
+
     // Ctrl + 1..6 selects a party member; that press must not also crouch the trainer. The
     // block lasts until Crouch is released.
     static constexpr const char *kPartySlots[] = {"PartySlot1", "PartySlot2", "PartySlot3",
@@ -518,6 +518,14 @@ void CharacterMovementSystem::Update(float deltaTime)
         mCrouchBlockedByCombo = false;
     }
     const bool  crouch     = mInput->IsDown("Crouch") && !mCrouchBlockedByCombo;
+    // Sample once per press even when several simulation ticks share a frame.
+    const bool sprintButton = mInput->IsDown("SprintToggle");
+    if(crouch || (horizontal == 0.f && vertical == 0.f))
+        mSprintToggled = false;
+    else if(sprintButton && !mSprintButtonHeld)
+        mSprintToggled = !mSprintToggled;
+    mSprintButtonHeld = sprintButton;
+    const bool sprint = mInput->IsDown("Sprint") || mSprintToggled;
     const float speed      = crouch ? kCrouchSpeed : (sprint ? kRunSpeed : kMoveSpeed);
 
     glm::quat cameraRotation {1.0f, 0.0f, 0.0f, 0.0f};

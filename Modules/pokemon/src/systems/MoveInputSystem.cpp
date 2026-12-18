@@ -40,10 +40,13 @@ void MoveInputSystem::Update(float deltaTime)
 
     // Sample edges at simulation rate, including while Ctrl owns the party keys.
     constexpr const char *actions[] = {"Move1", "Move2", "Move3", "Move4"};
+    constexpr const char *triggers[] = {"Move1Trigger", nullptr, "Move3Trigger", nullptr};
     bool pressed[4];
     for(int slot = 0; slot < 4; ++slot)
     {
-        const bool down = mInput->IsDown(actions[slot]);
+        // Separate thresholds keep trigger noise from releasing a charged move.
+        const float trigger = triggers[slot] ? mInput->GetAxis(triggers[slot]) : 0.f;
+        const bool down = mInput->IsDown(actions[slot]) || trigger >= (mHeld[slot] ? 0.2f : 0.4f);
         pressed[slot] = down && !mHeld[slot];
         mHeld[slot] = down;
     }

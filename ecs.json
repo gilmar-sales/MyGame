@@ -9,35 +9,38 @@
       "systems": [
         "fg::AudioSystem",
         "CharacterMovementSystem",
-        "PokemonStatsSystem",
         "ThirdPersonCameraSystem",
+        "PokemonStatsSystem",
+        "StaminaRegenSystem",
         "StatusEffectSystem",
+        "LeechSeedFxSystem",
         "WildSpawnSystem",
+        "WildAISystem",
         "WildLocomotionSystem",
         "PokemonPartySystem",
         "ReleasePokemonSystem",
         "MoveInputSystem",
         "MoveCombatSystem",
         "ProjectileSystem",
+        "MoveFxSystem",
+        "StatusFxSystem",
         "ItemUseSystem",
-        "PokemonHudSystem"
+        "PokemonHudSystem",
+        "LeechSeedRenderSystem",
+        "MoveFxRenderSystem"
       ]
     },
     {
       "name": "AI",
       "hz": 10.0,
       "enabled": true,
-      "systems": [
-        "WildAISystem"
-      ]
+      "systems": []
     },
     {
       "name": "Timed",
       "hz": 20.0,
       "enabled": true,
-      "systems": [
-        "StaminaRegenSystem"
-      ]
+      "systems": []
     },
     {
       "name": "Simulation",
@@ -52,7 +55,8 @@
       "hz": 0.0,
       "enabled": true,
       "systems": [
-        "fr::HierarchyPropagationSystem<fg::TransformPolicy>"
+        "fr::HierarchyPropagationSystem<fg::TransformPolicy>",
+        "fg::TransformUtil::{anonymous}::TransformSyncSystem"
       ]
     },
     {
@@ -60,12 +64,7 @@
       "hz": 0.0,
       "enabled": true,
       "systems": [
-        "fg::AnimationSystem",
-        "MoveFxRenderSystem",
-        "LeechSeedRenderSystem",
-        "MoveFxSystem",
-        "StatusFxSystem",
-        "LeechSeedFxSystem"
+        "fg::AnimationSystem"
       ]
     }
   ]

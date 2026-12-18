@@ -1,15 +1,30 @@
 {
   "version": 1,
   "actions": {
+    "OranShortcut": {
+    "keys": [],
+    "mouseButtons": [],
+    "gamepadButtons": ["DpadLeft"]
+    },
+    "StaminaShortcut": {
+    "keys": [],
+    "mouseButtons": [],
+    "gamepadButtons": ["DpadRight"]
+    },
+    "SprintToggle": {
+    "keys": [],
+    "mouseButtons": [],
+    "gamepadButtons": ["LeftStick"]
+    },
     "UsePotion": {
     "keys": ["Q"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["North"]
     },
     "Move3": {
     "keys": ["Num3"],
     "mouseButtons": [],
-    "gamepadButtons": ["East"]
+    "gamepadButtons": []
     },
     "UseOranBerry": {
     "keys": ["G"],
@@ -19,42 +34,42 @@
     "Move1": {
     "keys": ["Num1"],
     "mouseButtons": [],
-    "gamepadButtons": ["West"]
+    "gamepadButtons": []
     },
     "ReleaseModifier": {
     "keys": ["LCtrl", "RCtrl"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["West"]
     },
     "PartySlot6": {
     "keys": ["Num6"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["RightShoulder"]
     },
     "PartySlot1": {
     "keys": ["Num1"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["DpadUp"]
     },
     "Move2": {
     "keys": ["Num2"],
     "mouseButtons": [],
-    "gamepadButtons": ["North"]
+    "gamepadButtons": ["RightShoulder"]
     },
     "Fire": {
     "keys": [],
     "mouseButtons": ["Left"],
-    "gamepadButtons": ["RightShoulder"]
+    "gamepadButtons": []
     },
     "Sprint": {
     "keys": ["LShift"],
     "mouseButtons": [],
-    "gamepadButtons": ["North"]
+    "gamepadButtons": []
     },
     "PartySlot2": {
     "keys": ["Num2"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["DpadRight"]
     },
     "ToggleCursorLock": {
     "keys": ["M"],
@@ -64,12 +79,12 @@
     "PartySlot3": {
     "keys": ["Num3"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["DpadDown"]
     },
     "PartySlot4": {
     "keys": ["Num4"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["DpadLeft"]
     },
     "UseStaminaBerry": {
     "keys": ["F"],
@@ -79,12 +94,12 @@
     "Crouch": {
     "keys": ["LCtrl"],
     "mouseButtons": [],
-    "gamepadButtons": ["LeftShoulder"]
+    "gamepadButtons": ["East"]
     },
     "PartySlot5": {
     "keys": ["Num5"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["LeftShoulder"]
     },
     "Jump": {
     "keys": ["Space"],
@@ -94,10 +109,24 @@
     "Move4": {
     "keys": ["Num4"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["LeftShoulder"]
     }
   },
   "axes": {
+    "Move1Trigger": {
+    "negativeKeys": [],
+    "positiveKeys": [],
+    "gamepadAxis": "RightTrigger",
+    "deadzone": 0.1,
+    "scale": 1
+    },
+    "Move3Trigger": {
+    "negativeKeys": [],
+    "positiveKeys": [],
+    "gamepadAxis": "LeftTrigger",
+    "deadzone": 0.1,
+    "scale": 1
+    },
     "Horizontal": {
     "negativeKeys": ["A", "Left"],
     "positiveKeys": ["D", "Right"],

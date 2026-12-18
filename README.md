@@ -12,6 +12,23 @@ Frigga project (3d template).
 - `Modules/` — optional user-organized shared libraries
 - `include/frigga_user_components.hpp` — FriSet / FriTryGet helpers
 
+## Gamepad
+
+Move with the left stick and aim with the right. Hold a move to charge it and release to cast.
+Press the party modifier first to cancel aiming and select a slot without casting or using a berry.
+
+| Action | Xbox | PlayStation |
+| --- | --- | --- |
+| Moves 1, 2, 3, 4 | RT, RB, LT, LB | R2, R1, L2, L1 |
+| Toggle sprint while moving | LS click | L3 |
+| Jump / hold to crouch | A / B | Cross / Circle |
+| Potion | Y | Triangle |
+| Oran / stamina berry | D-pad left / right | D-pad left / right |
+| Party slots 1 to 4 | Hold X + D-pad up, right, down, left | Hold Square + D-pad up, right, down, left |
+| Party slots 5 and 6 | Hold X + LB or RB | Hold Square + L1 or R1 |
+
+Stopping or crouching ends sprint. On keyboard, hold Shift to sprint.
+
 ## Branding and publishing metadata
 
 The `publish` section of `frigga.project` controls the executable identity: `displayName`, `executableName`, `publisher`, `copyright`, `version`, and `identifier`. Optional platform icons can be set with `iconWindows` (`.ico`), `iconLinux` (`.png`), and `iconMacOS` (`.icns`).

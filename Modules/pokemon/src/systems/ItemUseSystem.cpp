@@ -28,8 +28,12 @@ void ItemUseSystem::Update(float)
     }
 
     const bool usePotion = mInput->WasPressed("UsePotion");
-    const bool useBerry  = mInput->WasPressed("UseStaminaBerry");
-    const bool useOran   = mInput->WasPressed("UseOranBerry");
+    // The party selector owns the D-pad while its modifier is held.
+    const bool shortcuts = !mInput->IsDown("ReleaseModifier");
+    const bool useBerry = mInput->WasPressed("UseStaminaBerry")
+                          || (shortcuts && mInput->WasPressed("StaminaShortcut"));
+    const bool useOran = mInput->WasPressed("UseOranBerry")
+                         || (shortcuts && mInput->WasPressed("OranShortcut"));
     if(!usePotion && !useBerry && !useOran)
     {
         return;
