@@ -30,6 +30,36 @@ Press the party modifier first to cancel aiming and select a slot without castin
 
 Stopping or crouching ends sprint. On keyboard, hold Shift to sprint.
 
+## Trainer bag
+
+Press B or Start to open or close the bag. Switch pockets with J/L or D-pad left/right.
+I/K or D-pad up/down cycles through all 12 numbered slots, including empty ones.
+Use the selected stack with Enter or Y/Triangle. The game keeps running while the bag
+is open. Hold the party modifier to give the D-pad back to the party selector.
+
+Opening the bag releases the mouse and blocks camera rotation and zoom. Closing
+restores the previous cursor lock. With the cursor free, click the bag or Close
+button to toggle it. Left-click a pocket or slot to select it, then click Use
+or Options. Drag between slots to move, swap or combine stacks. Releasing outside
+the slots cancels the drag. To split, click Options, Split, then an empty slot.
+
+Tab or Back/View opens the actions menu. Select with I/K or the D-pad, confirm with
+Enter or Y/Triangle, and cancel with Tab or Back/View. Move swaps stacks or merges
+matching items up to 99. Split sends half to an empty slot. Organize combines and
+sorts the pocket. Discard asks for confirmation before deleting the whole stack.
+Key items are unique and cannot be discarded.
+
+With the bag closed, walk as the trainer to the Super Potion pickup near the start
+(-2.5, -0.46, -1) to collect two. To place another pickup, add Item Pickup to a
+dedicated model root in the editor and set the item, quantity and radius. Collection
+fills existing stacks first. Any excess stays in the world. The pickup entity and its
+children are removed when collected in full.
+
+Potions and berries only consume stock when they restore HP or stamina on the active
+Pokemon. Q/G/F and gamepad shortcuts use the same slots with the bag closed.
+Key items, balls and TMs/HMs currently support storage only. Inventory lasts for
+the play session. Edit quantities in the trainer's Pokemon Inventory inspector.
+
 ## Healing machine
 
 Fainted party members stay knocked out after recall. Recall your active member by selecting its slot again, then approach the machine near the starting point as the trainer. Press E or click the right stick to revive fainted members, refill HP and stamina, and clear status effects across the party.

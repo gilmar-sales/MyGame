@@ -1,6 +1,46 @@
 {
   "version": 1,
   "actions": {
+    "Bag": {
+      "keys": ["B"],
+      "mouseButtons": [],
+      "gamepadButtons": ["Start"]
+    },
+    "BagLeft": {
+      "keys": ["J"],
+      "mouseButtons": [],
+      "gamepadButtons": ["DpadLeft"]
+    },
+    "BagRight": {
+      "keys": ["L"],
+      "mouseButtons": [],
+      "gamepadButtons": ["DpadRight"]
+    },
+    "BagUp": {
+      "keys": ["I"],
+      "mouseButtons": [],
+      "gamepadButtons": ["DpadUp"]
+    },
+    "BagDown": {
+      "keys": ["K"],
+      "mouseButtons": [],
+      "gamepadButtons": ["DpadDown"]
+    },
+    "BagClick": {
+      "keys": [],
+      "mouseButtons": ["Left"],
+      "gamepadButtons": []
+    },
+    "BagOptions": {
+      "keys": ["Tab"],
+      "mouseButtons": [],
+      "gamepadButtons": ["Back"]
+    },
+    "BagUse": {
+      "keys": ["Return"],
+      "mouseButtons": [],
+      "gamepadButtons": ["North"]
+    },
     "HealParty": {
       "keys": ["E"],
       "mouseButtons": [],

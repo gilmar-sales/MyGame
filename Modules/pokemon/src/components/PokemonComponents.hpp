@@ -4,6 +4,7 @@
 #include <Freyr/Freyr.hpp>
 
 #include <glm/vec3.hpp>
+#include "components/Inventory.hpp"
 #include <cstdint>
 #include <string>
 
@@ -66,13 +67,6 @@ struct PokemonMoveset
     float       cd1   = 0.0f;
     float       cd2   = 0.0f;
     float       cd3   = 0.0f;
-};
-
-struct PokemonInventory
-{
-    std::int64_t potions        = 3;
-    std::int64_t oranBerries    = 2;
-    std::int64_t staminaBerries = 3;
 };
 
 /// phase: 0 idle, 1 charging, 2 recovering, 3 lunging, 4 recoiling

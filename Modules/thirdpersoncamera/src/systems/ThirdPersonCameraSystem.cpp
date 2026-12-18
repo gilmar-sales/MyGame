@@ -20,19 +20,19 @@ ThirdPersonCameraSystem::ThirdPersonCameraSystem(const skr::Arc<fr::Registry> &r
 
 void ThirdPersonCameraSystem::Update(float deltaTime)
 {
-    if(mInput->WasPressed("ToggleCursorLock"))
-    {
-        mInput->ToggleCursorLocked();
-    }
-
-    mRegistry->CreateMutation()->EachAsync(
-        [this, deltaTime](fr::Entity entity, fg::TransformComponent &, ThirdPersonCameraComponent &orbit) {
-            orbit.yaw -= mInput->GetAxis(orbit.lookXAxis);
-            orbit.pitch += mInput->GetAxis(orbit.lookYAxis);
-            orbit.pitch = std::clamp(orbit.pitch, orbit.minPitch, orbit.maxPitch);
-
-            orbit.distance -= mInput->GetAxis(orbit.zoomAxis);
-            orbit.distance = std::clamp(orbit.distance, orbit.minDistance, orbit.maxDistance);
+    const bool toggle = mInput->WasPressed("ToggleCursorLock");
+    bool blocked = false;
+    mRegistry->CreateMutation()->Each(
+        [this, deltaTime, &blocked](fr::Entity entity, fg::TransformComponent &, ThirdPersonCameraComponent &orbit) {
+            blocked |= orbit.inputBlocked;
+            if(!orbit.inputBlocked)
+            {
+                orbit.yaw -= mInput->GetAxis(orbit.lookXAxis);
+                orbit.pitch += mInput->GetAxis(orbit.lookYAxis);
+                orbit.pitch = std::clamp(orbit.pitch, orbit.minPitch, orbit.maxPitch);
+                orbit.distance -= mInput->GetAxis(orbit.zoomAxis);
+                orbit.distance = std::clamp(orbit.distance, orbit.minDistance, orbit.maxDistance);
+            }
 
             glm::vec3  targetPos    = fg::TransformUtil::GetWorldPose(*mRegistry, entity).position;
             fr::Entity targetEntity = fr::NullEntity;
@@ -86,4 +86,5 @@ void ThirdPersonCameraSystem::Update(float deltaTime)
             fg::TransformUtil::SetWorldPose(*mRegistry, entity, worldPos,
                                             glm::quatLookAt(-backward, {0.0f, 1.0f, 0.0f}));
         });
+    if(toggle && !blocked) mInput->ToggleCursorLocked();
 }

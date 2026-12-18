@@ -17,6 +17,7 @@ struct ThirdPersonCameraComponent
     /// Signed fraction of zoom distance. Positive places the camera on the right.
     float shoulderRatio    = 0.0f;
     float aimShoulderRatio = 0.15f;
+    bool  inputBlocked = false;
     bool  aiming           = false;
     float aimBlend         = 0.0f;
 

@@ -1,3 +1,4 @@
+#include "systems/Inventory.hpp"
 #include "systems/PokemonPartySystem.hpp"
 
 #include "components/PokemonComponents.hpp"
@@ -25,6 +26,31 @@ namespace
     {
         party.notice      = std::move(text);
         party.noticeTimer = kNoticeSeconds;
+    }
+
+    void CollectItems(fr::Registry &registry, fr::Entity trainer, PokemonParty &party)
+    {
+        const auto position = fg::TransformUtil::GetWorldPose(registry, trainer).position;
+        registry.CreateMutation()->Each([&](fr::Entity entity, ItemPickup &pickup) {
+            if(entity == trainer || pickup.item <= 0 || pickup.item >= static_cast<int>(Bag::Id::Count)
+               || pickup.quantity <= 0 || pickup.quantity > 99) return;
+            const auto center = fg::TransformUtil::GetWorldPose(registry, entity).position;
+            if(glm::distance(position, center) > pickup.radius) return;
+            registry.TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
+                if(bag.open) return;
+                const auto id = static_cast<Bag::Id>(pickup.item);
+                const int left = Bag::Add(bag, id, pickup.quantity);
+                if(left == pickup.quantity)
+                {
+                    if(!party.noticeTimer)
+                        Notify(party, Bag::Info(id).pocket == Bag::KeyItems ? "Item já guardado." : "Bolso cheio.");
+                    return;
+                }
+                Notify(party, "+" + std::to_string(pickup.quantity - left) + " " + Bag::Info(id).name);
+                pickup.quantity = left;
+                if(!left) registry.DestroyEntity(entity);
+            });
+        });
     }
 
     bool InRange(fr::Registry &registry, fr::Entity trainer)
@@ -146,6 +172,7 @@ void PokemonPartySystem::Update(float deltaTime)
         }
     }
 
+    if(party.activeSlot < 0) CollectItems(*mRegistry, trainer, party);
     party.nearHealingMachine = party.activeSlot < 0 && InRange(*mRegistry, trainer);
     if(party.nearHealingMachine && mInput && mInput->WasPressed("HealParty"))
     {

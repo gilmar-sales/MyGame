@@ -1,18 +1,7 @@
+#include "ThirdPersonCameraComponent.hpp"
 #include "systems/ItemUseSystem.hpp"
-
-#include "components/PokemonComponents.hpp"
-#include "components/TrainerComponents.hpp"
-
-#include <Frigga/ECS/Components/NameComponent.hpp>
-
-#include <algorithm>
-
-namespace
-{
-    constexpr float kPotionHeal       = 40.0f;
-    constexpr float kOranHeal         = 20.0f;
-    constexpr float kStaminaBerryRest = 35.0f;
-} // namespace
+#include "systems/Inventory.hpp"
+#include "systems/PokemonPartyOps.hpp"
 
 ItemUseSystem::ItemUseSystem(const skr::Arc<fr::Registry> &registry,
                              const skr::Arc<fg::Input> &input)
@@ -27,59 +16,70 @@ void ItemUseSystem::Update(float)
         return;
     }
 
-    const bool usePotion = mInput->WasPressed("UsePotion");
-    // The party selector owns the D-pad while its modifier is held.
-    const bool shortcuts = !mInput->IsDown("ReleaseModifier");
-    const bool useBerry = mInput->WasPressed("UseStaminaBerry")
-                          || (shortcuts && mInput->WasPressed("StaminaShortcut"));
-    const bool useOran = mInput->WasPressed("UseOranBerry")
-                         || (shortcuts && mInput->WasPressed("OranShortcut"));
-    if(!usePotion && !useBerry && !useOran)
-    {
-        return;
-    }
+    const auto trainer = PartyOps::FindTrainer(*mRegistry);
+    if(trainer == fr::NullEntity) return;
 
-    // Items belong to the trainer, so they carry across party swaps.
-    const auto trainer = mRegistry->CreateQuery()->First<TrainerTag>();
-    if(!trainer.has_value())
-    {
-        return;
-    }
-    PokemonInventory inventory;
-    bool             hasInventory = false;
-    mRegistry->TryGetComponents<PokemonInventory>(trainer.value(), [&](PokemonInventory &inv) {
-        inventory    = inv;
-        hasInventory = true;
+    const bool modifier = mInput->IsDown("ReleaseModifier");
+    mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
+        Bag::Request request = Bag::Request::None;
+        if(bag.pointer.pending)
+        {
+            request = Bag::Click(bag, bag.pointer.pressed, bag.pointer.released);
+            bag.pointer = {};
+        }
+        if(mInput->WasPressed("Bag") || request == Bag::Request::Toggle)
+        {
+            if(!bag.open) bag.restoreCursorLock = mInput->IsCursorLocked();
+            bag.open = !bag.open;
+            mInput->SetCursorLocked(!bag.open && bag.restoreCursorLock);
+            mRegistry->CreateMutation()->Each([&](fr::Entity, ThirdPersonCameraComponent &camera) {
+                camera.inputBlocked = bag.open;
+            });
+            bag.pointer = {};
+            bag.feedback.clear();
+            bag.mode = Bag::Mode::Browse;
+            return;
+        }
+
+        Bag::Stack *item = nullptr;
+        if(bag.open)
+        {
+            if(request == Bag::Request::Use)
+                item = &bag.slots[bag.pocket][bag.cursor];
+            else if(modifier || bag.pointer.pressed.control != Bag::Control::None) return;
+            else
+            {
+                if(mInput->WasPressed("BagOptions"))
+                {
+                    Bag::Options(bag);
+                    return;
+                }
+                Bag::Navigate(bag, mInput->WasPressed("BagRight") - mInput->WasPressed("BagLeft"),
+                                   mInput->WasPressed("BagDown") - mInput->WasPressed("BagUp"));
+                if(!mInput->WasPressed("BagUse")) return;
+                if(bag.mode != Bag::Mode::Browse)
+                {
+                    Bag::ConfirmAction(bag);
+                    return;
+                }
+                item = &bag.slots[bag.pocket][bag.cursor];
+            }
+        }
+        else if(mInput->WasPressed("UsePotion"))
+            item = Bag::Find(bag, Bag::Id::Potion);
+        else if(mInput->WasPressed("UseOranBerry") || (!modifier && mInput->WasPressed("OranShortcut")))
+            item = Bag::Find(bag, Bag::Id::Oran);
+        else if(mInput->WasPressed("UseStaminaBerry") || (!modifier && mInput->WasPressed("StaminaShortcut")))
+            item = Bag::Find(bag, Bag::Id::Stamina);
+
+        if(!item) return;
+        const auto active = PartyOps::FindActive(*mRegistry);
+        if(active == fr::NullEntity ||
+           !mRegistry->TryGetComponents<PokemonVitals>(active, [&](PokemonVitals &vitals) {
+               bag.feedback = Bag::Use(*item, &vitals);
+           }))
+        {
+            bag.feedback = Bag::Use(*item, nullptr);
+        }
     });
-    if(!hasInventory)
-    {
-        return;
-    }
-
-    mRegistry->CreateMutation()->Each(
-        [&](fr::Entity, fg::NameComponent &name, PokemonVitals &vitals) {
-            if(name.name != "Player" || vitals.knockedOut)
-            {
-                return;
-            }
-
-            if(usePotion && inventory.potions > 0)
-            {
-                inventory.potions -= 1;
-                vitals.hp = std::min(vitals.maxHp, vitals.hp + kPotionHeal);
-            }
-            if(useOran && inventory.oranBerries > 0)
-            {
-                inventory.oranBerries -= 1;
-                vitals.hp = std::min(vitals.maxHp, vitals.hp + kOranHeal);
-            }
-            if(useBerry && inventory.staminaBerries > 0)
-            {
-                inventory.staminaBerries -= 1;
-                vitals.stamina = std::min(vitals.maxStamina, vitals.stamina + kStaminaBerryRest);
-            }
-        });
-
-    mRegistry->TryGetComponents<PokemonInventory>(trainer.value(),
-                                                  [&](PokemonInventory &inv) { inv = inventory; });
 }

@@ -1,3 +1,4 @@
+#include "systems/Inventory.hpp"
 #include "systems/HealingMachine.hpp"
 #include "systems/PokemonStatsSystem.hpp"
 #include "systems/StaminaRegenSystem.hpp"
@@ -133,22 +134,38 @@ namespace
 
     void DrawInventory(PokemonInventory &c, fg::FriComponentInspector &ui)
     {
-        int potions = static_cast<int>(c.potions);
-        int oran    = static_cast<int>(c.oranBerries);
-        int stamina = static_cast<int>(c.staminaBerries);
-        if(ui.SliderInt("Potions", potions, 0, 99))
+        for(int i = 1; i < static_cast<int>(Bag::Id::Count); ++i)
         {
-            c.potions = potions;
+            const auto id = static_cast<Bag::Id>(i);
+            const auto &item = Bag::Info(id);
+            int total = 0;
+            auto &slots = c.slots[item.pocket];
+            for(auto stack : slots)
+                if(stack.id == id) total += stack.count;
+            int count = total;
+            if(!ui.SliderInt(item.name, count, 0, item.pocket == Bag::KeyItems ? 1 : 99 * Bag::capacity))
+                continue;
+            if(count > total) Bag::Add(c, id, count - total);
+            for(auto &stack : slots)
+                if(stack.id == id && total > count)
+                {
+                    const int removed = std::min(stack.count, total - count);
+                    Bag::Remove(stack, removed);
+                    total -= removed;
+                }
+            c.mode = Bag::Mode::Browse;
         }
-        if(ui.SliderInt("Oran Berries", oran, 0, 99))
-        {
-            c.oranBerries = oran;
-        }
-        if(ui.SliderInt("Stamina Berries", stamina, 0, 99))
-        {
-            c.staminaBerries = stamina;
-        }
-        ui.TextDisabled("Q potion, G oran, F stamina berry");
+    }
+
+    void DrawPickup(ItemPickup &pickup, fg::FriComponentInspector &ui)
+    {
+        int id = std::clamp<int>(pickup.item, 1, static_cast<int>(Bag::Id::Count) - 1);
+        if(ui.SliderInt("Item", id, 1, static_cast<int>(Bag::Id::Count) - 1))
+            pickup.item = id;
+        ui.TextDisabled(Bag::catalog[id].name);
+        int count = pickup.quantity;
+        if(ui.SliderInt("Quantity", count, 1, 99)) pickup.quantity = count;
+        ui.DragFloat("Radius", pickup.radius, 0.1f, 0.25f, 5.f);
     }
 
     /// Multi-select over the species catalog. The selection is stored as a comma-separated
@@ -257,6 +274,7 @@ FRI_MODULE(module)
           .Component<PokemonCombatState>("PokemonCombatState", "Pokemon Combat State")
           .Component<PokemonStatus>("PokemonStatus", "Pokemon Status")
           .Component<PokemonEffects>("PokemonEffects", "Pokemon Effects")
+          .Component<ItemPickup>("ItemPickup", "Item Pickup", DrawPickup)
           .Component<HealingMachine>("HealingMachine", "Healing Machine")
           .Component<PokemonParty>("PokemonParty", "Pokemon Party")
           .Component<TrainerTag>("TrainerTag", "Trainer Tag")

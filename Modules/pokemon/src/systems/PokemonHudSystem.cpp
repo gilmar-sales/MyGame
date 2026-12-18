@@ -7,6 +7,7 @@
 #include "data/PokemonCatalog.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 #include "systems/PokemonPartyOps.hpp"
+#include "systems/Inventory.hpp"
 #include "ui/HudTheme.hpp"
 
 #include <Frigga/ECS/Components/HealthBarComponent.hpp>
@@ -250,6 +251,141 @@ namespace
         opts.tint = fainted ? kFaintedTint : kWhite;
         opts.rounding = (size - 6) / 2;
         draw.Image({x + 3, y + 3, size - 6, size - 6}, image, opts);
+    }
+
+    void DrawItemIcon(fra::UiDraw &draw, float x, float y, Bag::Id id)
+    {
+        using Bag::Id;
+        if(id == Id::Empty)
+        {
+            draw.Rect({x - 4, y - 4, 8, 8}, kGrey, 4);
+        }
+        else if(id == Id::Potion || id == Id::SuperPotion)
+        {
+            draw.Rect({x - 9, y - 21, 18, 12}, kWhite, 3, 2, kInk);
+            draw.Rect({x - 16, y - 13, 32, 34}, id == Id::Potion ? kBlue : kRed, 9, 2, kInk);
+            draw.Rect({x - 3, y - 5, 6, 18}, kWhite, 1);
+            draw.Rect({x - 9, y + 1, 18, 6}, kWhite, 1);
+        }
+        else if(id == Id::Oran || id == Id::Stamina)
+        {
+            draw.Rect({x, y - 22, 17, 10}, kGreen, 5, 2, kInk);
+            draw.Rect({x - 18, y - 14, 36, 35}, id == Id::Oran ? kBlue : kYellow, 17, 2, kInk);
+            draw.Rect({x - 10, y - 7, 8, 8}, kWhite, 4);
+        }
+        else if(id == Id::Map)
+        {
+            draw.Rect({x - 18, y - 16, 36, 32}, kGreen, 4, 2, kInk);
+            draw.Rect({x - 6, y - 15, 12, 30}, kPaper, 1);
+            draw.Rect({x - 5, y - 6, 10, 10}, kRed, 5);
+        }
+        else
+        {
+            draw.Rect({x - 18, y - 18, 36, 36}, id == Id::Ball ? kRed : kBlue, 18, 2, kInk);
+            if(id == Id::Ball) draw.Rect({x - 17, y - 2, 34, 4}, kInk, 1);
+            draw.Rect({x - 7, y - 7, 14, 14}, kWhite, 7, 3, kInk);
+        }
+    }
+
+    Bag::Target DrawBag(fra::UiContext &ui, const PokemonInventory &bag, bool cursorFree)
+    {
+        auto &draw = *ui.GetDraw();
+        const auto &style = ui.Style();
+        using Bag::Control;
+        Bag::Target hovered {};
+        // Let Freya hit-test in logical coordinates, including the editor viewport transform.
+        auto hit = [&](fra::UiRect rect, Control control, int index = 0) {
+            if(!cursorFree) return false;
+            ui.PushParent(rect);
+            ui.ItemSlot("bag_" + std::to_string(static_cast<int>(control)) + "_" + std::to_string(index),
+                        {}, 0, false, {rect.w, rect.h});
+            ui.PopParent();
+            if(!ui.IsItemHovered()) return false;
+            hovered = {control, index};
+            return true;
+        };
+        auto button = [&](fra::UiRect rect, Control control, std::string_view label) {
+            const bool hot = hit(rect, control);
+            draw.Rect(rect, hot ? kGold : kInk, 9, 2, hot ? kWhite : kGrey);
+            Text(draw, style, {rect.x + 14, rect.y + 5, rect.w - 23, 28}, label, 17, hot ? kInk : kGold);
+        };
+        const float right = ui.LogicalSize().x - 24;
+        if(!bag.open)
+        {
+            button({right - 198, 24, 198, 38}, Control::Toggle, "[B / Start] Mochila");
+            return hovered;
+        }
+
+        using Bag::Mode;
+        const auto &slots = bag.slots[bag.pocket];
+        const auto occupied = std::ranges::count_if(slots, [](auto s) { return s.count > 0; });
+        const float x = right - 564;
+        Card(draw, {x, 24, 564, 486}, kPanel, kInk);
+        Text(draw, style, {x + 18, 35, 160, 34}, "Mochila", 24, kWhite);
+        Text(draw, style, {x + 188, 40, 180, 28},
+             std::to_string(occupied) + " / " + std::to_string(Bag::capacity) + " slots", 17, kMuted);
+        button({x + 374, 33, 174, 36}, Control::Toggle, "[B / Start] Fechar");
+        for(int i = 0; i < Bag::PocketCount; ++i)
+        {
+            const float left = x + 16 + i * 107.f;
+            const bool selected = i == bag.pocket;
+            const fra::UiRect rect {left, 79, 103, 36};
+            const bool hot = bag.mode == Mode::Browse && hit(rect, Control::Pocket, i);
+            draw.Rect(rect, selected ? kGold : kInk, 9, 2, hot ? kBlue : kInk);
+            Text(draw, style, {left + 9, 85, 89, 26}, Bag::pockets[i], 16, selected ? kInk : kMuted);
+        }
+
+        for(int i = 0; i < Bag::capacity; ++i)
+        {
+            const auto &stack = slots[i];
+            const float left = x + 16 + (i % 4) * 134.f;
+            const float top = 126 + (i / 4) * 74.f;
+            const bool focus = i == bag.cursor;
+            const fra::UiRect rect {left, top, 129, 68};
+            const bool hot = bag.mode != Mode::Discard && bag.mode != Mode::Actions && hit(rect, Control::Slot, i);
+            const bool source = (i == bag.source && (bag.mode == Mode::Move || bag.mode == Mode::Split))
+                                || bag.pointer.pressed == Bag::Target {Control::Slot, i};
+            const auto ink = focus || stack.count ? kInk : kMuted;
+            draw.Rect(rect, focus ? kGold : stack.count ? kPaper : kInk,
+                      10, 3, hot ? kGreen : source ? kBlue : focus ? kWhite : kInk);
+            Text(draw, style, {left + 9, top + 6, 26, 23}, std::to_string(i + 1), 15, ink);
+            DrawItemIcon(draw, left + 60, top + 33, stack.id);
+            if(stack.count)
+                Text(draw, style, {left + 83, top + 36, 44, 26}, "×" + std::to_string(stack.count), 17, ink);
+        }
+
+        const auto &item = Bag::Info(slots[bag.cursor].id);
+        Text(draw, style, {x + 20, 351, 204, 32}, item.name, 20, kGold);
+        Text(draw, style, {x + 225, 354, 320, 27}, item.description, 17, kWhite);
+        std::string message = bag.feedback;
+        if(bag.mode == Mode::Actions)
+        {
+            for(int i = 0; i < static_cast<int>(Bag::actions.size()); ++i)
+            {
+                const float left = x + 16 + i * 134.f;
+                const fra::UiRect rect {left, 390, 129, 34};
+                const bool hot = hit(rect, Control::Action, i);
+                draw.Rect(rect, i == bag.action ? kGold : kInk, 8, 2, hot ? kBlue : kInk);
+                Text(draw, style, {left + 14, 395, 110, 26}, Bag::actions[i], 17, i == bag.action ? kInk : kWhite);
+            }
+        }
+        else
+        {
+            if(bag.mode == Mode::Discard)
+                message = "Descartar a pilha inteira? Enter/Y confirma.";
+            if(message.empty() && bag.mode == Mode::Move) message = "Escolha o destino para mover, trocar ou juntar.";
+            if(message.empty() && bag.mode == Mode::Split) message = "Escolha um slot vazio para metade da pilha.";
+            Text(draw, style, {x + 20, 392, 525, 28}, message, 18, bag.mode == Mode::Discard ? kGold : kWhite);
+        }
+
+        const bool browse = bag.mode == Mode::Browse;
+        Text(draw, style, {x + 20, 433, 528, 26},
+             browse ? "J/L  Bolso     I/K  Slot     Arraste para mover ou juntar"
+                    : bag.mode == Mode::Actions && !message.empty() ? message : "I/K ou direcional para selecionar",
+             16, kMuted);
+        button({x + 16, 461, 260, 37}, Control::Confirm, browse ? "Enter/Y   Usar" : "Enter/Y   Confirmar");
+        button({x + 285, 461, 263, 37}, Control::Options, browse ? "Tab/Back   Opções" : "Tab/Back   Cancelar");
+        return hovered;
     }
 
     void DrawTrainerPanel(fra::UiContext &ui, const TrainerView &trainer)
@@ -604,6 +740,16 @@ void PokemonHudSystem::drawHud(float deltaTime)
         ui.EndAnchor();
     }
 
+    mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
+        const auto hovered = DrawBag(ui, bag, mInput && !mInput->IsCursorLocked());
+        if(!mInput || bag.pointer.pending) return;
+        if(mInput->WasPressed("BagClick")) bag.pointer.pressed = hovered;
+        if(mInput->WasReleased("BagClick") && bag.pointer.pressed.control != Bag::Control::None)
+        {
+            bag.pointer.released = hovered;
+            bag.pointer.pending = true;
+        }
+    });
     ui.End();
     ui.Style().font = previousFont;
 }
