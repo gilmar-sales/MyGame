@@ -1,6 +1,7 @@
 #include "systems/PokemonStatsSystem.hpp"
 
 #include "components/PokemonComponents.hpp"
+#include "data/Experience.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/StatFormulas.hpp"
 #include "systems/PokemonStatCalc.hpp"
@@ -22,6 +23,7 @@ void PokemonStatsSystem::Update(float)
                 return;
             }
 
+            identity.experience = Experience::Normalize(identity.level, identity.experience);
             const SpeciesDef *species = PokemonStatCalc::Recalculate(identity, ivs, stats, types);
             if(species == nullptr)
             {

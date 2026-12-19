@@ -6,6 +6,7 @@
 #include "components/PokemonParty.hpp"
 #include "components/StatusEffectComponents.hpp"
 #include "components/TrainerComponents.hpp"
+#include "data/Experience.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 #include "systems/PokemonPartyOps.hpp"
@@ -91,6 +92,7 @@ namespace
         std::string                       speciesId;
         glm::vec4                         color   {0.7f, 0.7f, 0.7f, 1.0f};
         std::int64_t                      level   = 1;
+        float                             exp01   = 0.0f;
         float                             hp      = 0.0f;
         float                             maxHp   = 0.0f;
         float                             stamina = 0.0f;
@@ -114,7 +116,6 @@ namespace
         float                             hp      = 0.0f;
         float                             maxHp   = 0.0f;
         bool                              fainted = false;
-        std::vector<StatusEffectInstance> effects;
     };
 
     glm::vec4 SpeciesColor(std::string_view speciesId)
@@ -154,6 +155,7 @@ namespace
         view.entity  = entity;
         registry.TryGetComponents<PokemonIdentity>(entity, [&](PokemonIdentity &identity) {
             view.level    = identity.level;
+            view.exp01    = Experience::Progress(identity.level, identity.experience);
             view.color     = SpeciesColor(identity.speciesId);
             view.speciesId = identity.speciesId;
             if(!identity.nickname.empty())
@@ -214,28 +216,12 @@ namespace
         slot.hp      = member.vitals.hp;
         slot.maxHp   = member.vitals.maxHp;
         slot.fainted = member.state == PartySlotState::KnockedOut;
-        slot.effects = member.effects.active;
         return slot;
     }
 
     std::string Seconds(float seconds)
     {
         return std::to_string(static_cast<int>(std::ceil(std::max(0.0f, seconds)))) + "s";
-    }
-
-    /// Compact text summary for the party list: "BRN 5s  PSN 8s".
-    std::string EffectSummary(const std::vector<StatusEffectInstance> &effects)
-    {
-        std::string out;
-        for(const StatusEffectInstance &effect : effects)
-        {
-            if(!out.empty())
-            {
-                out += "  ";
-            }
-            out += std::string(StatusEffectInfoFor(effect.kind).abbrev) + " " + Seconds(effect.remaining);
-        }
-        return out;
     }
 
     using namespace HudTheme;
@@ -519,54 +505,61 @@ namespace
              "Segure o botão esquerdo • Esc cancela", 17, kMuted);
     }
 
-    void DrawPartyList(fra::UiContext &ui, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
-                       const PokemonParty &party, bool launching)
+    /// Portrait wrapped in a circular HP ring, with the level in a small badge.
+    void PartyPortrait(fra::UiDraw &draw, const fra::UiStyle &style, float x, float y, float size,
+                       const SlotView &slot, bool active)
+    {
+        const float r = size / 2;
+        if(slot.state == PartySlotState::Empty)
+        {
+            draw.Rect({x + 4, y + 4, size - 8, size - 8}, {glm::vec3(kPanel), .55f}, r - 4, 2.f, kInk);
+            return;
+        }
+        if(active) draw.Rect({x - 4, y - 4, size + 8, size + 8}, kGold, r + 4);
+        draw.Shadow({x, y, size, size}, r, 5.f, {0.f, 0.f, 0.f, .4f}, {0.f, 3.f});
+        draw.Rect({x, y, size, size}, kInk, r);
+        const float hp = Fraction(slot.hp, slot.maxHp);
+        if(!slot.fainted && hp > 0.f) draw.CooldownRadial({x, y, size, size}, hp, HealthColor(hp), r);
+        constexpr float kRing = 5.f;
+        Portrait(draw, x + kRing, y + kRing, size - 2 * kRing, slot.image, slot.color, slot.fainted);
+
+        const std::string level = std::to_string(slot.level);
+        constexpr float kBadge = 22.f;
+        const float bx = x + size - kBadge + 3, by = y + size - kBadge + 3;
+        const float font = level.size() > 2 ? 11.f : 13.f;
+        draw.Rect({bx, by, kBadge, kBadge}, slot.fainted ? kGrey : active ? kGold : kPaper, kBadge / 2, 2.f, kInk);
+        const float textW = static_cast<float>(level.size()) * font * .56f;
+        Text(draw, style, {bx + (kBadge - textW) / 2, by + (kBadge - font * 1.4f) / 2, kBadge, font * 1.4f},
+             level, font, kInk);
+    }
+
+    void DrawPartyPortraits(fra::UiContext &ui, const std::array<SlotView, PokemonParty::kSlotCount> &slots,
+                            const PokemonParty &party)
     {
         auto &draw = *ui.GetDraw();
         const auto &style = ui.Style();
-        float y = 146;
+        // Six portraits spread across the trainer card's width (x 24, w 344), just below it.
+        constexpr float kSize = 52.f;
+        constexpr float kTop  = 142.f;
+        constexpr float kStep = (344.f - kSize) / (PokemonParty::kSlotCount - 1);
         for(std::size_t i = 0; i < slots.size(); ++i)
         {
-            const auto &slot = slots[i];
-            const bool empty = slot.state == PartySlotState::Empty;
-            const bool active = !empty && party.activeSlot == static_cast<std::int64_t>(i);
-            const float x = active ? 36 : 24;
-            const float height = empty ? 42 : 82;
-            Card(draw, {x, y, 332, height}, active ? kPaper : kPanel, active ? kGold : kInk);
-            const float keyY = y + height / 2 - 15;
-            draw.Rect({x + 9, keyY, 30, 30}, launching ? kGold : kInk, 10);
-            Text(draw, style, {x + 19, keyY + 3, 18, 25}, std::to_string(i + 1), 17,
-                 launching ? kInk : kWhite);
-            if(empty)
-            {
-                Text(draw, style, {x + 52, y + 8, 180, 26}, "+  Vazio", 17, kMuted);
-            }
-            else
-            {
-                Portrait(draw, x + 45, y + 11, 60, slot.image, slot.color, slot.fainted);
-                const auto ink = active ? kInk : kWhite;
-                Text(draw, style, {x + 114, y + 6, 143, 26}, slot.title, 19, ink);
-                Text(draw, style, {x + 261, y + 9, 63, 23}, "Lv." + std::to_string(slot.level), 16, ink);
-                const float hp = Fraction(slot.hp, slot.maxHp);
-                Meter(draw, {x + 114, y + 36, 204, 14}, hp, HealthColor(hp));
-                std::string caption = EffectSummary(slot.effects);
-                if(caption.empty()) caption = active ? "Em campo" : "HP  " + Vitals(slot.hp, slot.maxHp);
-                Text(draw, style, {x + 114, y + 52, 204, 24}, slot.fainted ? "K.O." : caption,
-                     16, slot.fainted ? kRed : active ? kInk : kMuted);
-            }
-            y += height + 7;
+            const bool active = slots[i].state != PartySlotState::Empty &&
+                                party.activeSlot == static_cast<std::int64_t>(i);
+            PartyPortrait(draw, style, 24 + kStep * static_cast<float>(i), kTop, kSize, slots[i], active);
         }
 
+        const float y = kTop + kSize + 8;
         if(party.nearHealingMachine && party.notice.empty())
         {
-            draw.Rect({24, y + 5, 420, 46}, kInk, 14);
-            Text(draw, style, {38, y + 14, 392, 30}, "[E / R3] Curar equipe", 19, kGold);
+            draw.Rect({24, y, 344, 42}, kInk, 14);
+            Text(draw, style, {38, y + 8, 316, 28}, "[E / R3] Curar equipe", 18, kGold);
         }
         if(!party.notice.empty())
         {
             const float alpha = std::clamp(party.noticeTimer / kNoticeFadeSec, 0.f, 1.f);
-            draw.Rect({24, y + 5, 420, 46}, {glm::vec3(kInk), alpha}, 14);
-            Text(draw, style, {38, y + 14, 392, 30}, party.notice, 19, {glm::vec3(kGold), alpha});
+            draw.Rect({24, y, 344, 42}, {glm::vec3(kInk), alpha}, 14);
+            Text(draw, style, {38, y + 8, 316, 28}, party.notice, 18, {glm::vec3(kGold), alpha});
         }
     }
 
@@ -574,8 +567,8 @@ namespace
     {
         auto &draw = *ui.GetDraw();
         const auto &style = ui.Style();
-        const float y = ui.LogicalSize().y - 162;
-        Card(draw, {24, y, 390, 138}, kPaper, kInk);
+        const float y = ui.LogicalSize().y - 186;
+        Card(draw, {24, y, 390, 162}, kPaper, kInk);
         draw.Rect({39, y + 17, 24, 24}, field.color, 12, 2, kInk);
         Text(draw, style, {74, y + 10, 244, 34}, field.title, 24, kInk);
         Text(draw, style, {324, y + 14, 78, 28}, "Lv." + std::to_string(field.level), 19, kInk);
@@ -586,6 +579,10 @@ namespace
         Text(draw, style, {42, y + 92, 50, 26}, "STA", 17, kInk);
         Meter(draw, {94, y + 96, 185, 18}, Fraction(field.stamina, field.maxStamina), kBlue);
         Text(draw, style, {290, y + 92, 112, 26}, Vitals(field.stamina, field.maxStamina), 17, kInk);
+        Text(draw, style, {42, y + 125, 50, 24}, "EXP", 15, kInk);
+        Meter(draw, {94, y + 130, 185, 12}, field.exp01, kGold);
+        Text(draw, style, {290, y + 125, 112, 24},
+             std::to_string(static_cast<int>(field.exp01 * 100.f)) + "%", 15, kInk);
         float x = 24;
         for(const auto &effect : field.effects)
         {
@@ -728,7 +725,6 @@ void PokemonHudSystem::drawHud(float deltaTime)
             slots[i].hp      = field.hp;
             slots[i].maxHp   = field.maxHp;
             slots[i].fainted = field.fainted;
-            slots[i].effects = field.effects;
         }
     }
 
@@ -765,7 +761,7 @@ void PokemonHudSystem::drawHud(float deltaTime)
 
     const bool launching = party.launch.busy();
     DrawTrainerPanel(ui, trainerView);
-    DrawPartyList(ui, slots, party, launching);
+    DrawPartyPortraits(ui, slots, party);
 
     if(field.present)
     {

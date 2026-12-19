@@ -153,6 +153,8 @@ struct SpeciesDef
     int              baseSpDef = 45;
     int              baseSpeed = 45;
     float            baseStamina = 100.0f;
+    /// Base experience yield when this species is defeated (see Experience::Yield).
+    int              baseExp   = 64;
     /// 0 aggressive, 1 peaceful, 2 skittish, 3 cowardly
     int              defaultPersonality = 1;
     /// Label shown in the inspector and over the monster; empty means use `id`.

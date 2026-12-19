@@ -4,6 +4,7 @@
 #include "components/PokemonComponents.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/WildTypes.hpp"
+#include "systems/ExperienceAward.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 #include "systems/WildBehavior.hpp"
 #include "systems/WildPhysicsUtil.hpp"
@@ -185,6 +186,10 @@ WildAISystem::WildAISystem(const skr::Arc<fr::Registry> &registry,
 
 void WildAISystem::drainPendingDestroys() {
     FREYR_TRACE("APP", "WildAI.DrainDestroys");
+    std::pair<fr::Entity, fr::Entity> knockout;
+    while (mPendingKnockouts.try_pop(knockout)) {
+        ExperienceAward::OnKnockout(*mRegistry, knockout.first, knockout.second);
+    }
     fr::Entity entity = fr::NullEntity;
     while (mPendingDestroy.try_pop(entity)) {
         if (!mRegistry->HasComponent<WildPokemonAI>(entity)) {
@@ -507,6 +512,10 @@ void WildAISystem::Update(float deltaTime) {
                                     });
                             }
                             ai.faintTimer = delay;
+                            if (ai.expCredit >= 0) {
+                                mPendingKnockouts.emplace(entity, static_cast<fr::Entity>(ai.expCredit));
+                                ai.expCredit = -1;
+                            }
                             PokemonCombat::PlayKoAnim(*mRegistry, mAnimation, entity);
                             ZeroPlanar(mPhysics, entity);
                             releaseControl();

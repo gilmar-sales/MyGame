@@ -13,6 +13,8 @@ struct PokemonIdentity
     std::string speciesId = "bulbasaur";
     std::string nickname;
     std::int64_t level = 10;
+    /// Total battle experience (see Experience.hpp). Below the level's floor = not yet seeded.
+    std::int64_t experience = 0;
 };
 
 struct PokemonIVs
@@ -163,6 +165,9 @@ struct WildPokemonAI
     std::int64_t state       = 0;
     std::int64_t target      = -1;
     std::int64_t lastAttacker = -1;
+    /// Last entity that hurt this Pokémon. Unlike lastAttacker it survives the AI tick, so the
+    /// knockout (even from a lingering status) credits the right attacker with experience.
+    std::int64_t expCredit = -1;
     float        wanderTimer = 0.0f;
     float        wanderDirX  = 1.0f;
     float        wanderDirZ  = 0.0f;

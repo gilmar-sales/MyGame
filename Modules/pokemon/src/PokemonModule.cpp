@@ -26,6 +26,7 @@
 #include "components/StatusEffectComponents.hpp"
 #include "components/TrainerComponents.hpp"
 #include "moves/MoveScript.hpp"
+#include "data/Experience.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/WildTypes.hpp"
 
@@ -46,7 +47,10 @@ namespace
         if(ui.SliderInt("Level", level, 1, 100))
         {
             c.level = level;
+            c.experience = Experience::ForLevel(level);
         }
+        ui.TextDisabled(("EXP " + std::to_string(c.experience) + " / " +
+                         std::to_string(Experience::ForLevel(c.level + 1))).c_str());
     }
 
     void DrawIVs(PokemonIVs &c, fg::FriComponentInspector &ui)

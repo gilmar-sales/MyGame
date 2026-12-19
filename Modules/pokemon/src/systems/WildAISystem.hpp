@@ -9,6 +9,8 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
+#include <utility>
+
 class WildAISystem: public fr::System
 {
   public:
@@ -33,4 +35,6 @@ class WildAISystem: public fr::System
 
     /// Filled from EachAsync workers; drained serially after ExecuteTasks.
     rigtorp::UnboundedMPMCQueue<fr::Entity> mPendingDestroy;
+    /// Knockouts (defeated, credited attacker) waiting to grant experience serially.
+    rigtorp::UnboundedMPMCQueue<std::pair<fr::Entity, fr::Entity>> mPendingKnockouts;
 };

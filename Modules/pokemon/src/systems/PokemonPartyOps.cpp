@@ -3,6 +3,7 @@
 #include "components/PokemonComponents.hpp"
 #include "components/StatusEffectComponents.hpp"
 #include "components/TrainerComponents.hpp"
+#include "data/Experience.hpp"
 #include "data/PokemonCatalog.hpp"
 #include "data/StatFormulas.hpp"
 #include "systems/PokemonCombatUtil.hpp"
@@ -321,6 +322,7 @@ namespace PartyOps
             member                 = PartyMember {};
             member.identity.speciesId = std::string(starter.species);
             member.identity.level     = starter.level;
+            member.identity.experience = Experience::ForLevel(starter.level);
             member.moveset            = PokemonMovesets::ForSpecies(starter.species);
 
             const SpeciesDef *species =

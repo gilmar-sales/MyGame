@@ -387,6 +387,7 @@ namespace PokemonCombat
         }
         registry.TryGetComponents<WildPokemonAI>(defender, [&](WildPokemonAI &ai) {
             ai.lastAttacker = static_cast<std::int64_t>(attacker);
+            ai.expCredit    = static_cast<std::int64_t>(attacker);
         });
     }
 

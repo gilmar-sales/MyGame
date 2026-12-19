@@ -325,6 +325,7 @@ namespace
                ReadInt(entry, "baseSpDef", def.baseSpDef, error) &&
                ReadInt(entry, "baseSpeed", def.baseSpeed, error) &&
                ReadFloat(entry, "baseStamina", def.baseStamina, error) &&
+               ReadInt(entry, "baseExp", def.baseExp, error) &&
                ReadPersonality(entry, "defaultPersonality", def.defaultPersonality, error) &&
                ReadString(entry, "displayName", def.displayName, error) &&
                ReadString(entry, "prefab", def.prefab, error) &&
