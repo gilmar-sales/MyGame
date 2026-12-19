@@ -330,6 +330,7 @@ namespace
                ReadString(entry, "prefab", def.prefab, error) &&
                ReadString(entry, "portrait", def.portrait, error) &&
                ReadString(entry, "model", def.model, error) &&
+               ReadFloat(entry, "portraitFrame", def.portraitFrame, error) &&
                ReadMoves(entry, def.moves, error) &&
                ReadClips(entry, def.clips, error) &&
                ReadLocomotion(entry, def, error);

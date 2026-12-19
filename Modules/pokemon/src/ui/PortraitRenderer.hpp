@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ui/PortraitStudio.hpp"
 #include <Freya/Asset/TexturePool.hpp>
 #include <Skirnir/Skirnir.hpp>
 
@@ -16,7 +17,9 @@ class PortraitRenderer
 {
   public:
     ~PortraitRenderer();
-    void Bind(const skr::Arc<fra::TexturePool> &pool, std::filesystem::path root);
+    void Bind(const skr::Arc<fra::TexturePool> &pool, std::filesystem::path root,
+              const skr::Arc<fg::Scene> &scene, const skr::Arc<fr::Registry> &registry,
+              const skr::Arc<fg::AssetRegistry> &assets);
     [[nodiscard]] std::optional<fra::TextureHandle> Get(const std::string &id);
     void Tick();
 
@@ -26,4 +29,8 @@ class PortraitRenderer
     std::unordered_map<std::string, std::optional<fra::TextureHandle>> mEntries;
     std::deque<std::string> mQueue;
     std::future<std::vector<std::uint8_t>> mPending;
+    // Prototype: the trainer is rendered by Freya's UiModelPreview, the CPU path is the fallback.
+    PortraitStudio mStudio;
+    std::deque<std::string> mStudioQueue;
+    std::string mStudioId;
 };

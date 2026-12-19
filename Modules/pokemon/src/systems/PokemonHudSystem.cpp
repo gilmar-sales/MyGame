@@ -406,7 +406,6 @@ namespace
         auto &draw = *ui.GetDraw();
         const auto &style = ui.Style();
         Card(draw, {24, 24, 344, 104}, kPaper, kInk);
-        draw.Rect({32, 32, 88, 88}, kRed, 12);
         Portrait(draw, 40, 40, 72, trainer.image, kGold, false);
         Text(draw, style, {132, 31, 154, 30}, trainer.name, 22, kInk);
         Text(draw, style, {290, 35, 68, 24}, "Lv." + std::to_string(trainer.level), 17, kInk);
@@ -689,7 +688,7 @@ void PokemonHudSystem::drawHud(float deltaTime)
     if(!mPortraitsBound && mTextures && mAssets)
     {
         mPortraits.Bind(mTextures, mAssets->ResourcesRoot());
-        mPortraitRenderer.Bind(mTextures, mAssets->ResourcesRoot());
+        mPortraitRenderer.Bind(mTextures, mAssets->ResourcesRoot(), mScene, mRegistry, mAssets);
         mPortraitsBound = true;
     }
 

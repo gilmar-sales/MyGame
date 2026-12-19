@@ -16,6 +16,7 @@
       "prefab": "Prefabs/Gen1/001_Bulbasaur.prefab",
       "portrait": "Textures/UI/Pokemon/001.png",
       "model": "Models/Gen1/001_Bulbasaur.glb",
+      "portraitFrame": 0.7,
       "moves": ["tackle", "vine_whip", "razor_leaf", "leech_seed"],
       "clips": {},
       "locomotion": { "accelMul": 0.75, "brakeMul": 0.75, "turnMul": 0.75, "restMin": 1.5, "restMax": 4.5 }
@@ -56,6 +57,7 @@
       "prefab": "Prefabs/Gen1/007_Squirtle.prefab",
       "portrait": "Textures/UI/Pokemon/007.png",
       "model": "Models/Gen1/007_Squirtle.glb",
+      "portraitFrame": 0.75,
       "moves": ["tackle", "bubble", "water_gun", "headbutt"],
       "clips": {},
       "locomotion": { "accelMul": 1.0, "brakeMul": 1.0, "turnMul": 1.0 }

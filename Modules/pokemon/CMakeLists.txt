@@ -23,11 +23,12 @@ frigga_add_module(pokemon
   src/systems/PokemonHudSystem.cpp
   src/ui/HudTextureCache.cpp
   src/ui/PortraitRenderer.cpp
+  src/ui/PortraitStudio.cpp
   src/ui/PortraitImage.cpp
   src/systems/PokemonPartyOps.cpp
   src/systems/PokemonPartySystem.cpp
 )
-target_link_libraries(pokemon PRIVATE Frigga::assimp Frigga::sdl3 ZLIB::ZLIB)
+target_link_libraries(pokemon PRIVATE Frigga::assimp Frigga::sdl3)
 target_include_directories(pokemon PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/../charactermovement/src/components"
   "${CMAKE_CURRENT_SOURCE_DIR}/../thirdpersoncamera/src/components"

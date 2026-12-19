@@ -163,6 +163,9 @@ struct SpeciesDef
     std::string      portrait;
     /// Resources-relative GLB rendered into a portrait snapshot when no portrait file exists.
     std::string      model;
+    /// World height (meters) the portrait snapshot shows around the face. 0 = automatic, from
+    /// the head-to-jaw distance. Wide heads (Bulbasaur) need a larger window than that gives.
+    float            portraitFrame = 0.0f;
     SpeciesClips     clips;
     SpeciesLocomotion locomotion;
     /// Default attack slots 1–4 as catalog ids. Empty entries are allowed.
