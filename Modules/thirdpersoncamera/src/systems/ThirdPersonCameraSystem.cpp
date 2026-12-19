@@ -4,7 +4,9 @@
 
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
+#include <Frigga/Physics/Physics.hpp>
 #include <Frigga/Physics/PhysicsTypes.hpp>
+#include <Frigga/Scene/SceneSimulationState.hpp>
 
 #include <glm/gtc/quaternion.hpp>
 
@@ -13,8 +15,9 @@
 
 ThirdPersonCameraSystem::ThirdPersonCameraSystem(const skr::Arc<fr::Registry> &registry,
                                                  const skr::Arc<fg::Input> &input,
-                                                 const skr::Arc<fg::Physics> &physics)
-    : fr::System(registry), mInput(input), mPhysics(physics)
+                                                 const skr::Arc<fg::Physics> &physics,
+                                                 const skr::Arc<fg::SceneSimulationState> &simulation)
+    : fr::System(registry), mInput(input), mPhysics(physics), mSimulation(simulation)
 {
 }
 
@@ -41,6 +44,18 @@ void ThirdPersonCameraSystem::Update(float deltaTime)
             {
                 targetEntity = orbit.target.id;
                 targetPos = fg::TransformUtil::GetWorldPose(*mRegistry, targetEntity).position;
+            }
+
+            // The mesh is drawn at the interpolated physics pose while the simulation runs, and
+            // at the ECS pose when paused. Follow the same pose or the camera-to-target distance
+            // changes with the frame's sub-tick phase, which reads as shake.
+            if(targetEntity != fr::NullEntity && mPhysics && mSimulation && mSimulation->IsRunning())
+            {
+                glm::vec3 presented {};
+                if(mPhysics->GetPresentedPosition(targetEntity, presented))
+                {
+                    targetPos = presented;
+                }
             }
 
             const glm::vec3 pivot = targetPos + orbit.pivotOffset;

@@ -681,7 +681,12 @@ void CharacterMovementSystem::Update(float deltaTime)
             // Face only while there is input or the body is still turning (keeps last facing).
             if(in.hasFacing || Locomotion::HasLength(intent) || step.turning)
             {
-                mPhysics->SetCharacterFacing(entity, Locomotion::YawToQuat(step.yaw));
+                // Only turn when the heading changes; pose.rotation is the last facing we set.
+                const glm::quat facing = Locomotion::YawToQuat(step.yaw);
+                if(std::abs(glm::dot(pose.rotation, facing)) < 1.0f - 1e-6f)
+                {
+                    mPhysics->SetCharacterFacing(entity, facing);
+                }
             }
 
             mPhysics->MoveCharacter(entity, desired3);
