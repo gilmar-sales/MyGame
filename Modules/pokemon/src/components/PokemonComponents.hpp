@@ -165,6 +165,8 @@ struct WildPokemonAI
     std::int64_t state       = 0;
     std::int64_t target      = -1;
     std::int64_t lastAttacker = -1;
+    /// A party Pokémon thrown onto this wild: it must fight it, whatever its personality.
+    std::int64_t challenger = -1;
     /// Last entity that hurt this Pokémon. Unlike lastAttacker it survives the AI tick, so the
     /// knockout (even from a lingering status) credits the right attacker with experience.
     std::int64_t expCredit = -1;

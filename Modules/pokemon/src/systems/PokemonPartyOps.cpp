@@ -245,7 +245,8 @@ namespace
     }
 
     bool Summon(const PartyServices &svc, PokemonParty &party, fr::Entity trainer, int slot,
-                const glm::vec3 &pos, std::string &error)
+                const glm::vec3 &pos, const glm::vec3 *faceToward, fr::Entity &pokemon,
+                std::string &error)
     {
         PartyMember &member = party.slots[static_cast<std::size_t>(slot)];
         if(member.state != PartySlotState::Available)
@@ -255,9 +256,16 @@ namespace
         }
 
         const auto       pose = fg::TransformUtil::GetWorldPose(svc.registry, trainer);
-        fr::Entity       pokemon = fr::NullEntity;
+        glm::quat        facing = pose.rotation;
+        if(faceToward)
+        {
+            const glm::vec3 to {faceToward->x - pos.x, 0.0f, faceToward->z - pos.z};
+            if(glm::length(to) > 0.001f)
+                facing = glm::angleAxis(std::atan2(to.x, to.z), glm::vec3(0.0f, 1.0f, 0.0f));
+        }
+        pokemon                = fr::NullEntity;
         member.state           = PartySlotState::Switching;
-        if(!SpawnPokemon(svc, member, pos, pose.rotation, PartyOps::kPendingName, pokemon, error))
+        if(!SpawnPokemon(svc, member, pos, facing, PartyOps::kPendingName, pokemon, error))
         {
             member.state = PartySlotState::Available;
             return false;
@@ -378,17 +386,17 @@ namespace PartyOps
         SetNotice(party, DisplayName(*slot) + " entrou para a equipe!");
     }
 
-    void HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
-                           int slot, const glm::vec3 &landing)
+    fr::Entity HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
+                                 int slot, const glm::vec3 &landing, const glm::vec3 *faceToward)
     {
         if(!party.trainerControlled() || slot < 0 || slot >= static_cast<int>(PokemonParty::kSlotCount))
         {
-            return;
+            return fr::NullEntity;
         }
         if(party.switchTimer > 0.0f)
         {
             SetNotice(party, "Aguarde antes de trocar novamente.");
-            return;
+            return fr::NullEntity;
         }
 
         const PartyMember &member = party.slots[static_cast<std::size_t>(slot)];
@@ -397,26 +405,26 @@ namespace PartyOps
         {
         case PartySlotState::Empty:
             SetNotice(party, "Posição vazia.");
-            return;
+            return fr::NullEntity;
         case PartySlotState::KnockedOut:
             SetNotice(party, "K.O. Use a máquina de cura.");
-            return;
+            return fr::NullEntity;
         case PartySlotState::Switching:
-            return;
+            return fr::NullEntity;
         default:
             break;
         }
 
         std::string error;
-        if(Summon(svc, party, trainer, slot, landing, error))
+        fr::Entity  pokemon = fr::NullEntity;
+        if(Summon(svc, party, trainer, slot, landing, faceToward, pokemon, error))
         {
             party.switchTimer = party.switchCooldown;
             SetNotice(party, "Liberado: " + name);
+            return pokemon;
         }
-        else
-        {
-            SetNotice(party, error.empty() ? "Não foi possível trocar." : error);
-        }
+        SetNotice(party, error.empty() ? "Não foi possível trocar." : error);
+        return fr::NullEntity;
     }
 
     void HoldFallen(const PartyServices &svc, fr::Entity pokemon)

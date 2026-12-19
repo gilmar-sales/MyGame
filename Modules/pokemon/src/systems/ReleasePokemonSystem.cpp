@@ -19,6 +19,7 @@
 #include <Frigga/Scene/Prefab.hpp>
 #include <Freya/Asset/Pose.hpp>
 #include <cstdio>
+#include <optional>
 #include <string>
 namespace
 {
@@ -162,6 +163,88 @@ namespace
         shot = {};
     }
 
+    bool ActiveWild(fr::Registry &registry, fr::Entity entity)
+    {
+        if(!registry.HasComponent<WildPokemonAI>(entity) || !registry.IsEnabled(entity)) return false;
+        bool standing = false;
+        registry.TryGetComponents<PokemonVitals>(entity, [&](PokemonVitals &v) {
+            standing = !v.knockedOut && v.hp > 0.f;
+        });
+        return standing;
+    }
+
+    std::optional<fr::Entity> Opponent(fr::Registry &registry, const PartyThrow &shot)
+    {
+        if(shot.opponent.entity == fr::NullEntity) return std::nullopt;
+        return registry.Resolve(shot.opponent);
+    }
+
+    /// Lands the Pokémon between the trainer and the wild, ready to fight it.
+    bool AimForBattle(fr::Registry &registry, fg::Physics &physics, const fg::QueryFilter &filter,
+                      fr::Entity wild, glm::vec3 feet, PartyThrow &shot)
+    {
+        if(!ActiveWild(registry, wild)) return false;
+        const auto foe = fg::TransformUtil::GetWorldPose(registry, wild).position;
+        glm::vec3 back {feet.x - foe.x, 0.f, feet.z - foe.z};
+        back = glm::length(back) > .001f ? glm::normalize(back) : glm::vec3(0, 0, 1);
+        const auto spot = foe + back * 2.f;
+        const auto ground = physics.Raycast(spot + glm::vec3(0, 1.5f, 0), {0, -1, 0}, 8.f, filter);
+        shot.opponent = registry.HandleOf(wild);
+        shot.wildTarget = true;
+        shot.spawn = ground.hit ? ground.point : spot;
+        shot.valid = ground.hit && ground.normal.y > .65f && LandingClear(physics, shot.spawn);
+        return true;
+    }
+
+    /// Releases the Pokémon at the landing and, when aimed at a wild, makes it fight.
+    void ReleaseInto(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
+                     const PartyThrow &shot)
+    {
+        const auto wild = Opponent(svc.registry, shot);
+        if(shot.opponent.entity != fr::NullEntity && (!wild || !ActiveWild(svc.registry, *wild)))
+        {
+            party.notice = "O Pokémon selvagem não está mais em campo.";
+            party.noticeTimer = 2.f;
+            return;
+        }
+        if(!LandingClear(*svc.physics, shot.spawn))
+        {
+            party.notice = "O local de pouso foi ocupado.";
+            party.noticeTimer = 2.f;
+            return;
+        }
+        glm::vec3 foe {};
+        if(wild) foe = fg::TransformUtil::GetWorldPose(svc.registry, *wild).position;
+        const auto pokemon = PartyOps::HandleSlotRequest(svc, party, trainer, shot.slot, shot.spawn,
+                                                         wild ? &foe : nullptr);
+        if(!wild || pokemon == fr::NullEntity) return;
+        svc.registry.TryGetComponents<WildPokemonAI>(*wild, [&](WildPokemonAI &ai) {
+            ai.challenger = static_cast<std::int64_t>(pokemon);
+        });
+        party.notice = PartyOps::DisplayName(party.slots[shot.slot]) + " desafiou o Pokémon selvagem!";
+        party.noticeTimer = 2.5f;
+    }
+
+    /// First body the thrown arc touches, sampled the same way the flight sweeps it.
+    fr::Entity FirstOnPath(fg::Physics &physics, const PartyThrow &shot, const fg::QueryFilter &filter)
+    {
+        constexpr int steps = 12;
+        auto previous = shot.position(0.f);
+        for(int i = 1; i <= steps; ++i)
+        {
+            const auto next = shot.position(float(i) / steps);
+            const auto segment = next - previous;
+            const float length = glm::length(segment);
+            if(length > .0001f)
+            {
+                const auto hit = physics.SphereCast(previous, segment / length, .14f, length, filter);
+                if(hit.hit) return static_cast<fr::Entity>(hit.entityId);
+            }
+            previous = next;
+        }
+        return fr::NullEntity;
+    }
+
     void UpdateTarget(fr::Registry &registry, fg::Physics &physics, fr::Entity source, PartyThrow &shot)
     {
         const auto feet = fg::TransformUtil::GetWorldPose(registry, source).position;
@@ -171,34 +254,56 @@ namespace
                 forward = fg::TransformUtil::GetWorldPose(registry, entity).rotation *
                           glm::vec3(0, 0, -1);
         });
-        forward.y = 0.f;
-        if(glm::length(forward) < .001f)
+        glm::vec3 flat {forward.x, 0.f, forward.z};
+        if(glm::length(flat) < .001f)
         {
             shot.valid = false;
-            shot.landing = feet;
+            shot.landing = shot.spawn = feet;
             return;
         }
-        forward = glm::normalize(forward);
+        flat = glm::normalize(flat);
+        // The camera rests 18° below the horizon; from there, looking up or down tilts the throw.
+        constexpr float kRestPitch = glm::radians(18.f);
+        const float cameraPitch = std::asin(std::clamp(glm::normalize(forward).y, -1.f, 1.f));
+        const float elevation = std::clamp(cameraPitch + kRestPitch, glm::radians(-45.f), glm::radians(55.f));
+        const auto direction = flat * std::cos(elevation) + glm::vec3(0, std::sin(elevation), 0);
         fg::QueryFilter filter {};
         filter.ignoreEntity = static_cast<std::uint64_t>(source);
-        // A low probe catches wild bodies even when the throwing hand is above them.
         const bool capture = shot.capturing();
         shot.wildTarget = false;
-        const auto probe = capture ? feet + glm::vec3(0, .7f, 0) : shot.origin;
-        const auto wall = physics.SphereCast(probe, forward, .45f, shot.range(), filter);
-        if(capture && wall.hit && AimAtWild(registry, static_cast<fr::Entity>(wall.entityId), shot))
+        shot.opponent = {};
+        const auto wall = physics.SphereCast(shot.origin, direction, .25f, shot.range(), filter);
+        const float distance = wall.hit ? std::max(0.f, wall.distance - .1f) : shot.range();
+        shot.landing = shot.origin + direction * distance;
+        // A Pokémon stands on the floor under the landing, backed off any wall it struck.
+        const auto above = shot.landing - flat * (wall.hit ? .4f : 0.f);
+        const auto ground = physics.Raycast(above + glm::vec3(0, 1.5f, 0), {0, -1, 0}, 40.f, filter);
+        shot.spawn = ground.hit ? ground.point : above;
+        const glm::vec2 reach {shot.spawn.x - feet.x, shot.spawn.z - feet.z};
+        // A ball needs no room to land; a Pokémon needs open floor.
+        shot.valid = capture ? distance >= 1.f :
+                     glm::length(reach) >= 1.3f && ground.hit && ground.normal.y > .65f &&
+                     !registry.HasComponent<CharacterControllerComponent>(
+                         static_cast<fr::Entity>(ground.entityId)) &&
+                     LandingClear(physics, shot.spawn);
+
+        // No lock-on: the aim stays where the player points, and the preview only reports
+        // whether a wild currently stands on the path.
+        const auto struck = FirstOnPath(physics, shot, filter);
+        if(struck == fr::NullEntity || !ActiveWild(registry, struck)) return;
+        if(!capture)
+        {
+            shot.wildTarget = true;
+            shot.valid = true;
             return;
-        const float distance = wall.hit ? wall.distance - .25f : shot.range();
-        const auto target = feet + forward * distance;
-        const auto ground = physics.Raycast(target + glm::vec3(0, 1.5f, 0),
-                                               {0, -1, 0}, 8.f, filter);
-        if(capture && ground.hit && AimAtWild(registry, static_cast<fr::Entity>(ground.entityId), shot))
-            return;
-        shot.valid = distance >= 1.3f && ground.hit &&
-                     ground.normal.y > .65f && !registry.HasComponent<CharacterControllerComponent>(
-                         static_cast<fr::Entity>(ground.entityId));
-        shot.landing = ground.hit ? ground.point : target;
-        shot.valid = shot.valid && LandingClear(physics, shot.landing);
+        }
+        PartyThrow probe = shot;
+        if(AimAtWild(registry, struck, probe) && probe.valid)
+        {
+            shot.wildTarget = true;
+            shot.capture.chance = probe.capture.chance;
+            shot.valid = true;
+        }
     }
 }
 
@@ -277,32 +382,36 @@ void ReleasePokemonSystem::Update(float dt)
     else if(shot.phase == Phase::Flight)
     {
         const auto previous = shot.position(shot.progress);
-        shot.progress = std::min(1.f, shot.progress + dt / (.32f + .48f * shot.power));
+        shot.progress = std::min(1.f, shot.progress + dt / shot.flightTime());
+        // Test each section of the arc so a moving wild can enter or leave the path.
+        const auto segment = shot.position(shot.progress) - previous;
+        const float length = glm::length(segment);
+        fg::QueryFilter filter {};
+        filter.ignoreEntity = static_cast<std::uint64_t>(trainer);
+        fg::RaycastHit hit {};
+        if(length > .0001f)
+            hit = mPhysics->SphereCast(previous, segment / length, .14f, length, filter);
+        const auto struck = hit.hit ? static_cast<fr::Entity>(hit.entityId) : fr::NullEntity;
         if(shot.capturing())
         {
-            // Test each section of the arc so a moving wild can enter or leave the path.
-            const auto segment = shot.position(shot.progress) - previous;
-            const float length = glm::length(segment);
-            fg::QueryFilter filter {};
-            filter.ignoreEntity = static_cast<std::uint64_t>(trainer);
-            fg::RaycastHit hit {};
-            if(length > .0001f)
-                hit = mPhysics->SphereCast(previous, segment / length, .14f, length, filter);
-            if(hit.hit || shot.progress >= 1.f)
+            if(hit.hit || shot.progress >= 1.f) BeginCapture(services, party, struck);
+        }
+        else if(struck != fr::NullEntity && ActiveWild(*mRegistry, struck))
+        {
+            // The Pokémon struck a wild on the way: it lands in front of it and battles.
+            const auto feet = fg::TransformUtil::GetWorldPose(*mRegistry, trainer).position;
+            if(AimForBattle(*mRegistry, *mPhysics, filter, struck, feet, shot) && shot.valid)
+                ReleaseInto(services, party, trainer, shot);
+            else
             {
-                const auto target = hit.hit ? static_cast<fr::Entity>(hit.entityId) : fr::NullEntity;
-                BeginCapture(services, party, target);
+                party.notice = "Sem espaço para lançar.";
+                party.noticeTimer = 2.f;
             }
+            shot = {};
         }
         else if(shot.progress >= 1.f)
         {
-            if(LandingClear(*mPhysics, shot.landing))
-                PartyOps::HandleSlotRequest(services, party, trainer, shot.slot, shot.landing);
-            else
-            {
-                party.notice = "O local de pouso foi ocupado.";
-                party.noticeTimer = 2.f;
-            }
+            ReleaseInto(services, party, trainer, shot);
             shot = {};
         }
     }

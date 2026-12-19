@@ -34,6 +34,8 @@ struct PartyThrow
     bool wildTarget = false;
     CaptureSequence capture {};
     fr::EntityHandle captureTarget {};
+    /// Wild the released Pokémon will challenge on landing (empty for a plain landing).
+    fr::EntityHandle opponent {};
     glm::vec3 targetScale {1.f};
     bool capturing() const { return slot < 0 && ball.count > 0; }
     bool showWheel() const { return scrolled || wheelTime >= .15f; }
@@ -52,7 +54,9 @@ struct PartyThrow
     float power = 0.f;
     float windupTime = 0.f;
     float progress = 0.f;
-    glm::vec3 origin {}, landing {};
+    /// The ball flies from origin to landing; a released Pokémon then stands at spawn, the
+    /// floor under the landing (they differ when the throw ends in the air or on a wall).
+    glm::vec3 origin {}, landing {}, spawn {};
     bool valid = false;
 
     bool busy() const { return phase != Phase::Idle; }
@@ -75,13 +79,17 @@ struct PartyThrow
         if(clipTime >= .23f || windupTime >= .45f) phase = Phase::Flight;
     }
 
-    float range() const { return 2.f + 14.f * power; }
+    float range() const { return 3.f + 47.f * power; }
     void charge(float dt) { power = std::clamp(power + dt / 1.2f, 0.f, 1.f); }
 
     glm::vec3 position(float t) const
     {
         auto p = glm::mix(origin, landing, t);
-        p.y += 4.f * t * (1.f - t) * (1.f + 2.f * power);
+        // Low, nearly flat arc: peaks about 35 cm above the straight line.
+        p.y += 4.f * t * (1.f - t) * .35f;
         return p;
     }
+
+    /// Fast flight: 0.2 s at no charge up to 0.3 s at full charge.
+    float flightTime() const { return .2f + .1f * power; }
 };

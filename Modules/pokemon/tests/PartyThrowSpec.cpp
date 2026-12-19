@@ -20,17 +20,19 @@ TEST(PartyThrowSpec, FullChargeWaitsForReleaseAndArcEndsAtTarget)
 {
     PartyThrow shot;
     shot.phase = PartyThrow::Phase::Charge;
-    EXPECT_FLOAT_EQ(shot.range(), 2.f);
+    EXPECT_FLOAT_EQ(shot.range(), 3.f);
     shot.charge(.6f);
-    EXPECT_FLOAT_EQ(shot.range(), 9.f);
+    EXPECT_FLOAT_EQ(shot.range(), 16.5f);
     shot.charge(3.f);
-    EXPECT_FLOAT_EQ(shot.range(), 16.f);
+    EXPECT_FLOAT_EQ(shot.range(), 30.f);
     EXPECT_TRUE(shot.aiming());
-    shot.origin = {1, 2, 3};
+    shot.origin = {1, 0, 3};
     shot.landing = {1, 0, 19};
     EXPECT_EQ(shot.position(0), shot.origin);
-    EXPECT_GT(shot.position(.5f).y, shot.origin.y);
+    // A low, flat arc: about 35 cm at the top, and a quick flight.
+    EXPECT_NEAR(shot.position(.5f).y, .35f, 1e-5f);
     EXPECT_EQ(shot.position(1), shot.landing);
+    EXPECT_LE(shot.flightTime(), .3f);
 }
 
 TEST(PartyThrowSpec, ReleaseUsesLastPalmPositionAndKeepsThePreviewTarget)

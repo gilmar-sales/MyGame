@@ -493,6 +493,14 @@ namespace
                 const float r = i == count ? 10.f : 3.5f;
                 draw.Rect({p.x-r, p.y-r, 2*r, 2*r}, color, r, 1, kInk);
             }
+            // Where the Pokémon will stand, when the throw ends in the air or on a wall.
+            if(!shot.capturing() && glm::distance(shot.spawn, shot.landing) > .5f)
+            {
+                const auto v = glm::inverse(pose.rotation) * (shot.spawn - pose.position);
+                if(v.z >= -.05f) return;
+                const auto p = c + glm::vec2(v.x, -v.y) * (focal / -v.z);
+                draw.Rect({p.x-8, p.y-5, 16, 10}, {glm::vec3(color), .45f}, 5, 2, color);
+            }
         });
         const float y = 2*c.y - 232;
         Card(draw, {c.x-210, y, 420, 104}, kPanel, kInk);
@@ -891,7 +899,8 @@ void PokemonHudSystem::drawHud(float deltaTime)
         }
     }
     else if(shot.aiming() && shot.slot >= 0 && shot.slot < int(slots.size()))
-        DrawThrow(ui, *mRegistry, shot, slots[shot.slot].title);
+        DrawThrow(ui, *mRegistry, shot, slots[shot.slot].title +
+                  (shot.wildTarget ? "   •   Batalha!" : ""));
     ui.End();
     ui.Style().font = previousFont;
 }

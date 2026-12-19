@@ -53,9 +53,11 @@ namespace PartyOps
 
     void Capture(const PartyServices &svc, PokemonParty &party, fr::Entity target);
 
-    /// Commits a landing or recall. Sets the notice and the switch cooldown.
-    void HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
-                           int slot, const glm::vec3 &landing);
+    /// Commits a landing or recall. Sets the notice and the switch cooldown. Returns the
+    /// released Pokémon, or NullEntity. With `faceToward` it lands looking at that point.
+    fr::Entity HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
+                                 int slot, const glm::vec3 &landing,
+                                 const glm::vec3 *faceToward = nullptr);
 
     /// Frozen KO handling for the field Pokémon: keeps it on the ground and steady.
     void HoldFallen(const PartyServices &svc, fr::Entity pokemon);

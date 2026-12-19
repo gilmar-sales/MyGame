@@ -582,6 +582,24 @@ void WildAISystem::Update(float deltaTime) {
                         ai.lastAttacker = -1;
                     }
 
+                    // --- Threat events: challenge ---------------------------------------------
+                    if (ai.challenger >= 0) {
+                        const auto challenger = static_cast<fr::Entity>(ai.challenger);
+                        bool valid = mRegistry->HasComponent<PokemonVitals>(challenger) &&
+                                     mRegistry->HasComponent<fg::TransformComponent>(challenger);
+                        if (valid) {
+                            mRegistry->TryGetComponents<PokemonVitals>(
+                                challenger, [&](PokemonVitals &v) { valid = !v.knockedOut; });
+                        }
+                        if (valid) {
+                            setState(WildAIState::kCombat, "challenge");
+                            ai.target = ai.challenger;
+                            ai.reengageLocked = false;
+                            ai.alertTimer = 0.0f;
+                        }
+                        ai.challenger = -1;
+                    }
+
                     // --- Threat events: proximity ---------------------------------------------
                     if (ai.state == WildAIState::kPassive && hasPlayer && !ai.reengageLocked &&
                         distPlayer <= ai.alertRadius) {
