@@ -9,6 +9,7 @@
     {"path":"Models/Gen1/001_Bulbasaur.glb","type":"model","guid":"asset-877bece2cc5feff1","sourceSize":2074176,"sourceHash":16013915879708989885,"sourceTimestamp":-4640117011328318389,"settings":"","dependencies":[]},
     {"path":"Models/Gen1/004_Charmander.glb","type":"model","guid":"asset-6ca91e00a764bb0c","sourceSize":1442488,"sourceHash":15268077542679862598,"sourceTimestamp":-4640117011315318468,"settings":"","dependencies":[]},
     {"path":"Models/Gen1/007_Squirtle.glb","type":"model","guid":"asset-210d6144062cf607","sourceSize":1191520,"sourceHash":3330169291786669855,"sourceTimestamp":-4640117011309318505,"settings":"","dependencies":[]},
+    {"path":"Models/Gen1/016_Pidgey.glb","type":"model","guid":"asset-0327c80cdceab0f2","sourceSize":57812,"sourceHash":16216672383389638021,"sourceTimestamp":-4640824498786081100,"settings":"","dependencies":[]},
     {"path":"Models/HealingMachine.glb","type":"model","guid":"asset-06e1c99555ac4309","sourceSize":2708608,"sourceHash":17873141331348980670,"sourceTimestamp":-4640055725269345694,"settings":"","dependencies":[]},
     {"path":"Models/Items/Pokeball.glb","type":"model","guid":"asset-c2c0deac6a82318f","sourceSize":3094864,"sourceHash":3842755744232599020,"sourceTimestamp":-4640053454482865964,"settings":"","dependencies":[]},
     {"path":"Models/Items/SuperPotion.glb","type":"model","guid":"asset-0b5153047f464d0b","sourceSize":209932,"sourceHash":13918963010806786509,"sourceTimestamp":-4640053454480151104,"settings":"","dependencies":[]},
