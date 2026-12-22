@@ -12,8 +12,7 @@
 #include <Freya/Core/BillboardDraw.hpp>
 #include <Freya/Core/SplineRope.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <array>
@@ -35,30 +34,30 @@ namespace
         return t * t * (3.0f - 2.0f * t);
     }
 
-    glm::vec4 WithAlpha(glm::vec4 color, float alpha)
+    fra::Vec4 WithAlpha(fra::Vec4 color, float alpha)
     {
-        color.a *= Clamp01(alpha);
+        color.w *= Clamp01(alpha);
         return color;
     }
 
     /// Horizontal vector perpendicular to @p n (falls back to world X for vertical input).
-    glm::vec3 Side(const glm::vec3 &n)
+    fra::Vec3 Side(const fra::Vec3 &n)
     {
-        glm::vec3 side = glm::cross(glm::vec3 {0.0f, 1.0f, 0.0f}, n);
-        if(glm::dot(side, side) < 1e-6f)
+        fra::Vec3 side = fra::Cross(fra::Vec3 {0.0f, 1.0f, 0.0f}, n);
+        if(fra::Dot(side, side) < 1e-6f)
         {
             return {1.0f, 0.0f, 0.0f};
         }
-        return glm::normalize(side);
+        return fra::Normalize(side);
     }
 
     /// Camera-facing ring around @p center, lying in the plane whose normal is @p n.
-    void DrawRing(fra::BillboardDraw &bb, const glm::vec3 &center, const glm::vec3 &n,
-                  float radius, float width, const glm::vec4 &color, fra::BillboardBlend blend,
-                  const glm::vec3 &right, const glm::vec3 &up)
+    void DrawRing(fra::BillboardDraw &bb, const fra::Vec3 &center, const fra::Vec3 &n,
+                  float radius, float width, const fra::Vec4 &color, fra::BillboardBlend blend,
+                  const fra::Vec3 &right, const fra::Vec3 &up)
     {
-        const glm::vec3 u = Side(n);
-        const glm::vec3 v = glm::normalize(glm::cross(n, u));
+        const fra::Vec3 u = Side(n);
+        const fra::Vec3 v = fra::Normalize(fra::Cross(n, u));
         std::vector<fra::StripPoint> points;
         points.reserve(25);
         for(int k = 0; k <= 24; ++k)
@@ -79,11 +78,11 @@ namespace
     // Headbutt moves the caster itself. Sweep its body from the feet position,
     // then mark the corridor and the predicted center at the end of the dash.
     void DrawDash(fra::BillboardDraw &bb, const skr::Arc<fg::Physics> &physics,
-                  fr::Entity owner, const glm::vec3 &origin, const glm::vec3 &forward,
-                  float radius, float distance, const glm::vec4 &color,
-                  const glm::vec3 &right, const glm::vec3 &up)
+                  fr::Entity owner, const fra::Vec3 &origin, const fra::Vec3 &forward,
+                  float radius, float distance, const fra::Vec4 &color,
+                  const fra::Vec3 &right, const fra::Vec3 &up)
     {
-        constexpr glm::vec3 vertical {0, 1, 0};
+        constexpr fra::Vec3 vertical {0, 1, 0};
         const auto side = Side(forward);
         const auto start = origin + vertical * 0.06f;
         bool blocked = false;
@@ -101,11 +100,11 @@ namespace
         }
 
         const auto end = start + forward * distance;
-        const auto tip = blocked ? glm::vec4 {1.f, 0.55f, 0.15f, 1.f} : color;
+        const auto tip = blocked ? fra::Vec4 {1.f, 0.55f, 0.15f, 1.f} : color;
         fra::StripStyle style;
         style.blend = fra::BillboardBlend::Alpha;
-        auto line = [&](glm::vec3 a, glm::vec3 b, float width, glm::vec4 tint) {
-            if(glm::distance(a, b) < 0.001f)
+        auto line = [&](fra::Vec3 a, fra::Vec3 b, float width, fra::Vec4 tint) {
+            if(fra::Distance(a, b) < 0.001f)
                 return;
             std::array<fra::StripPoint, 2> points {};
             points[0].pos = a;
@@ -130,8 +129,8 @@ namespace
     }
 
     void DrawAim(fra::BillboardDraw &bb, const skr::Arc<fg::Physics> &physics,
-                 fr::Entity owner, const MoveDef &move, const glm::vec3 &origin,
-                 const glm::vec4 &tintColor, const glm::vec3 &forward, const glm::vec3 &right, const glm::vec3 &up)
+                 fr::Entity owner, const MoveDef &move, const fra::Vec3 &origin,
+                 const fra::Vec4 &tintColor, const fra::Vec3 &forward, const fra::Vec3 &right, const fra::Vec3 &up)
     {
         const bool shot = move.projectileCount > 0;
         const bool ember = shot && move.projectileStyle == ProjectileStyle::Ember;
@@ -153,8 +152,8 @@ namespace
         {
             const float lane = lanes == 1 ? 0.f : 2.f * i / (lanes - 1) - 1.f;
             const auto dir = MoveTrajectory::LaneDirection(move, forward, lane);
-            glm::vec3 start = shot ? MoveTrajectory::Spawn(origin, forward)
-                : origin + glm::vec3 {0, 0.6f, 0} + forward * (move.lungeDistance > 0 ? 0.35f : 0.4f);
+            fra::Vec3 start = shot ? MoveTrajectory::Spawn(origin, forward)
+                : origin + fra::Vec3 {0, 0.6f, 0} + forward * (move.lungeDistance > 0 ? 0.35f : 0.4f);
             if(bubble)
                 start += MoveTrajectory::BubbleOffset(dir, lane);
 
@@ -174,7 +173,7 @@ namespace
                 {
                     const auto from = path.back().pos;
                     const auto delta = point.pos - from;
-                    const float distance = glm::length(delta);
+                    const float distance = fra::Length(delta);
                     if(distance > 1e-5f)
                     {
                         const auto unit = delta / distance;
@@ -190,7 +189,7 @@ namespace
                 if(contact)
                     break;
             }
-            if(glm::distance(start, path.back().pos) > 0.001f)
+            if(fra::Distance(start, path.back().pos) > 0.001f)
             {
                 bb.Strip(path, style, right, up);
                 if(move.id == "water_gun")
@@ -198,21 +197,21 @@ namespace
                     for(auto &point : path)
                     {
                         point.width = 2.f * radius;
-                        point.color.a = 0.18f;
+                        point.color.w = 0.18f;
                     }
                     bb.Strip(path, style, right, up);
                 }
             }
             if(central || ember || bubble)
             {
-                const auto tint = contact ? glm::vec4 {1.f, 0.75f, 0.2f, color.a} : color;
+                const auto tint = contact ? fra::Vec4 {1.f, 0.75f, 0.2f, color.w} : color;
                 DrawRing(bb, path.back().pos, {0, 1, 0}, ember ? MoveTrajectory::kScorchRadius : radius,
                          0.045f, tint, style.blend, right, up);
             }
         }
     }
 
-    void Sprite(fra::BillboardDraw &bb, std::uint32_t texture, glm::vec3 pos,
+    void Sprite(fra::BillboardDraw &bb, std::uint32_t texture, fra::Vec3 pos,
                 float size, float opacity, float angle = 0.0f)
     {
         if(!texture || opacity <= 0 || size <= 0)
@@ -220,24 +219,24 @@ namespace
         fra::Billboard sprite;
         sprite.textureIndex = texture;
         sprite.worldPos = pos;
-        sprite.size = glm::vec2(size);
-        sprite.color.a = Clamp01(opacity);
+        sprite.size = fra::Vec2(size);
+        sprite.color.w = Clamp01(opacity);
         sprite.rotation = angle;
         bb.Quad(sprite);
     }
 
-    void DrawStream(fra::BillboardDraw &bb, std::uint32_t texture, glm::vec3 start,
-                    glm::vec3 end, float width, float opacity, const glm::vec3 &right,
-                    const glm::vec3 &up)
+    void DrawStream(fra::BillboardDraw &bb, std::uint32_t texture, fra::Vec3 start,
+                    fra::Vec3 end, float width, float opacity, const fra::Vec3 &right,
+                    const fra::Vec3 &up)
     {
-        if(!texture || glm::distance(start, end) < 0.001f)
+        if(!texture || fra::Distance(start, end) < 0.001f)
             return;
         std::array<fra::StripPoint, 2> points {};
         for(int i = 0; i < 2; ++i)
         {
             points[i].pos = i ? end : start;
             points[i].width = width;
-            points[i].color = glm::vec4(1, 1, 1, opacity);
+            points[i].color = fra::Vec4(1, 1, 1, opacity);
             points[i].u = static_cast<float>(i);
         }
         fra::StripStyle style;
@@ -247,18 +246,18 @@ namespace
     }
 
     void DrawProjectileTrail(fra::BillboardDraw &bb, const PokemonProjectile &shot,
-                             const glm::vec3 &head, const glm::vec3 &right, const glm::vec3 &up)
+                             const fra::Vec3 &head, const fra::Vec3 &right, const fra::Vec3 &up)
     {
-        const glm::vec3 velocity {shot.velX, shot.velY, shot.velZ};
+        const fra::Vec3 velocity {shot.velX, shot.velY, shot.velZ};
         const float duration = MoveTrajectory::TrailDuration(velocity, shot.flightTime);
         if(duration <= 0.f)
             return;
 
         const bool fire = shot.moveId == "ember";
-        const glm::vec4 tail = fire ? glm::vec4 {1.f, 0.12f, 0.01f, 0.f}
-                                    : glm::vec4 {1.f, 1.f, 1.f, 0.f};
-        const glm::vec4 front = fire ? glm::vec4 {1.f, 0.78f, 0.18f, 0.9f}
-                                     : glm::vec4 {1.f, 1.f, 1.f, 0.85f};
+        const fra::Vec4 tail = fire ? fra::Vec4 {1.f, 0.12f, 0.01f, 0.f}
+                                    : fra::Vec4 {1.f, 1.f, 1.f, 0.f};
+        const fra::Vec4 front = fire ? fra::Vec4 {1.f, 0.78f, 0.18f, 0.9f}
+                                     : fra::Vec4 {1.f, 1.f, 1.f, 0.85f};
         std::array<fra::StripPoint, 11> points {};
         for(std::size_t i = 0; i < points.size(); ++i)
         {
@@ -267,17 +266,17 @@ namespace
             point.u = u;
             point.pos = head + MoveTrajectory::TrailOffset(velocity, duration * (1.f - u));
             point.width = (fire ? 0.19f : 0.22f) * (0.05f + 0.95f * u);
-            point.color = glm::mix(tail, front, Smooth(u));
+            point.color = fra::Mix(tail, front, Smooth(u));
         }
         fra::StripStyle style;
         style.blend = fra::BillboardBlend::Alpha;
         bb.Strip(points, style, right, up);
     }
 
-    void DrawBeam(fra::BillboardDraw &bb, const glm::vec3 &origin,
-                  const glm::vec3 &dir, float length, bool hit, float age, float duration,
-                  const glm::vec4 &core, const glm::vec4 &outer, const glm::vec3 &right,
-                  const glm::vec3 &up, float widthScale = 1.f)
+    void DrawBeam(fra::BillboardDraw &bb, const fra::Vec3 &origin,
+                  const fra::Vec3 &dir, float length, bool hit, float age, float duration,
+                  const fra::Vec4 &core, const fra::Vec4 &outer, const fra::Vec3 &right,
+                  const fra::Vec3 &up, float widthScale = 1.f)
     {
         const float alpha = 1.0f - Clamp01(age / duration);
         if(alpha <= 0.0f || length <= 0.0f)
@@ -287,10 +286,10 @@ namespace
         // The jet grows out of the muzzle over the first 50 ms, then holds its line.
         const float     grow = Smooth(age / 0.05f);
         const float     reach = length * grow;
-        const glm::vec3 side = Side(dir);
+        const fra::Vec3 side = Side(dir);
         constexpr int   kSamples = 8;
 
-        auto sample = [&](int k, float lateral, float width, const glm::vec4 &color) {
+        auto sample = [&](int k, float lateral, float width, const fra::Vec4 &color) {
             const float s = static_cast<float>(k) / static_cast<float>(kSamples);
             fra::StripPoint p;
             p.pos = origin + dir * (reach * s) + side * (lateral * widthScale);
@@ -332,28 +331,28 @@ namespace
     }
 
     void DrawFlameJet(fra::BillboardDraw &bb, const MoveFxInstance &fx, std::uint32_t texture,
-                      const glm::vec3 &towardCamera)
+                      const fra::Vec3 &towardCamera)
     {
         const float grow = Smooth(fx.age / 0.075f);
         const float sustain = Smooth((fx.duration - fx.age) / 0.12f);
         const float reach = fx.length * grow;
-        if(reach < 0.01f || sustain <= 0.0f || glm::dot(fx.dir, fx.dir) < 1e-6f)
+        if(reach < 0.01f || sustain <= 0.0f || fra::Dot(fx.dir, fx.dir) < 1e-6f)
         {
             return;
         }
 
-        const auto axis = glm::normalize(fx.dir);
+        const auto axis = fra::Normalize(fx.dir);
         const auto side = Side(axis);
-        const auto vertical = glm::cross(axis, side);
+        const auto vertical = fra::Cross(axis, side);
         const float radius = std::min(reach * 0.55f, std::clamp(fx.length * 0.25f, 0.425f, 1.45f)
                                                       * std::sqrt(grow * sustain));
         constexpr int steps = 24;
         constexpr int sides = 10;
         struct Section
         {
-            glm::vec3 core[sides];
-            glm::vec3 edge[sides];
-            glm::vec4 heat;
+            fra::Vec3 core[sides];
+            fra::Vec3 edge[sides];
+            fra::Vec4 heat;
             float u[sides / 2];
         };
         Section prev {};
@@ -370,9 +369,9 @@ namespace
             const float coreRadius = radius * (0.07f + 0.38f * t) * Smooth(t / 0.08f)
                                      * Smooth((1.0f - t) / 0.23f);
             Section cur {};
-            cur.heat = glm::mix(glm::vec4 {1.f, 0.92f, 0.28f, 0.94f},
-                                glm::vec4 {1.f, 0.24f, 0.01f, 0.72f}, t * t);
-            cur.heat.a *= sustain * (1.f - Smooth((t - 0.55f) / 0.45f));
+            cur.heat = fra::Mix(fra::Vec4 {1.f, 0.92f, 0.28f, 0.94f},
+                                fra::Vec4 {1.f, 0.24f, 0.01f, 0.72f}, t * t);
+            cur.heat.w *= sustain * (1.f - Smooth((t - 0.55f) / 0.45f));
             for(int j = 0; j < sides; ++j)
             {
                 const float phase = kTwoPi * j / sides;
@@ -418,7 +417,7 @@ namespace
 
         // Connected alpha quads are submitted in draw order.
         auto depth = [&](const fra::ConnectedBillboard &q) {
-            return glm::dot(q.c0 + q.c1 + q.c2 + q.c3, towardCamera);
+            return fra::Dot(q.c0 + q.c1 + q.c2 + q.c3, towardCamera);
         };
         std::sort(quads.begin(), quads.end(), [&](const auto &a, const auto &b) {
             return depth(a) < depth(b);
@@ -427,26 +426,26 @@ namespace
     }
 
     void DrawVineWhip(fra::BillboardDraw &bb, const MoveFxInstance &fx,
-                      const glm::vec3 &right, const glm::vec3 &up)
+                      const fra::Vec3 &right, const fra::Vec3 &up)
     {
-        const glm::vec3 flat {fx.dir.x, 0.0f, fx.dir.z};
-        const glm::vec3 dir = glm::dot(flat, flat) > 1e-6f ? glm::normalize(flat)
-                                                           : glm::vec3 {0.0f, 0.0f, 1.0f};
+        const fra::Vec3 flat {fx.dir.x, 0.0f, fx.dir.z};
+        const fra::Vec3 dir = fra::Dot(flat, flat) > 1e-6f ? fra::Normalize(flat)
+                                                           : fra::Vec3 {0.0f, 0.0f, 1.0f};
         const bool released = fx.releaseAge >= 0.0f;
         const float elapsed = fx.age - fx.releaseAge;
         const float charge = Smooth((released ? fx.releaseAge : fx.age) / 0.2f);
         const float strike = released ? Smooth(elapsed / 0.04f) : 0.0f;
         const float retract = released ? Smooth((elapsed - 0.04f) / 0.16f) : 0.0f;
-        const glm::vec3 reach = glm::mix(dir * (1.1f * charge), fx.end - fx.origin, strike)
+        const fra::Vec3 reach = fra::Mix(dir * (1.1f * charge), fx.end - fx.origin, strike)
                                 * (1.0f - retract);
-        const float length = glm::length(reach);
+        const float length = fra::Length(reach);
         if(length < 0.05f)
         {
             return;
         }
 
-        const glm::vec3 side = Side(reach / length);
-        constexpr glm::vec3 vertical {0.0f, 1.0f, 0.0f};
+        const fra::Vec3 side = Side(reach / length);
+        constexpr fra::Vec3 vertical {0.0f, 1.0f, 0.0f};
         const float spread = std::min(0.85f, length * 0.65f);
         fra::SplineRope rope;
         rope.baseRadius = 0.035f;
@@ -518,8 +517,8 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
     }
 
     // Camera basis for ribbons and rings (same lookup as LeechSeedRenderSystem).
-    glm::vec3 right {1.0f, 0.0f, 0.0f};
-    glm::vec3 up {0.0f, 1.0f, 0.0f};
+    fra::Vec3 right {1.0f, 0.0f, 0.0f};
+    fra::Vec3 up {0.0f, 1.0f, 0.0f};
     fr::Entity camera = fr::NullEntity;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::WorldTransformComponent &, fg::CameraComponent &component) {
@@ -530,9 +529,9 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
         });
     if(camera != fr::NullEntity)
     {
-        const glm::quat rot = fg::TransformUtil::GetWorldPose(*mRegistry, camera).rotation;
-        right               = glm::normalize(rot * glm::vec3 {1.0f, 0.0f, 0.0f});
-        up                  = glm::normalize(rot * glm::vec3 {0.0f, 1.0f, 0.0f});
+        const fra::Quat rot = fg::TransformUtil::GetWorldPose(*mRegistry, camera).rotation;
+        right               = fra::Normalize(rot * fra::Vec3 {1.0f, 0.0f, 0.0f});
+        up                  = fra::Normalize(rot * fra::Vec3 {0.0f, 1.0f, 0.0f});
     }
 
     auto &bb = renderer->GetBillboardDraw();
@@ -550,8 +549,8 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 mark.worldPos = pose.position;
                 mark.align = fra::BillboardAlign::Planar;
                 mark.axisUp = shot.groundNormal;
-                mark.size = glm::vec2(shot.radius * 2.13f);
-                mark.color.a = Smooth(shot.life / 0.35f) * (0.9f + 0.1f * std::sin(shot.life * 14));
+                mark.size = fra::Vec2(shot.radius * 2.13f);
+                mark.color.w = Smooth(shot.life / 0.35f) * (0.9f + 0.1f * std::sin(shot.life * 14));
                 mark.rotation = shot.wavePhase;
                 bb.Quad(mark);
             }
@@ -569,8 +568,8 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                     const auto aim = camera == fr::NullEntity ? PokemonCombat::ForwardFlat(pose.rotation)
                         : PokemonCombat::ForwardFlat(fg::TransformUtil::GetWorldPose(*mRegistry, camera).rotation) * -1.f;
                     const auto charged = MoveCharge::Apply(*move, state.aimCharge);
-                    const auto tint = glm::mix(glm::vec4 {0.2f, 0.95f, 1.f, 1.f},
-                                               glm::vec4 {0.45f, 1.f, 0.25f, 1.f}, state.aimCharge);
+                    const auto tint = fra::Mix(fra::Vec4 {0.2f, 0.95f, 1.f, 1.f},
+                                               fra::Vec4 {0.45f, 1.f, 0.25f, 1.f}, state.aimCharge);
                     if(charged.chargeSpeed > 0.f)
                     {
                         DrawDash(bb, mPhysics, entity, pose.position, aim,
@@ -586,8 +585,8 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             if(state.phase != PokemonCombat::kPhaseLunging || state.activeMove != "headbutt")
                 return;
             const auto center = fg::TransformUtil::GetWorldPose(*mRegistry, entity).position +
-                                glm::vec3 {0, 0.45f, 0};
-            const glm::vec3 forward {state.forwardX, 0, state.forwardZ};
+                                fra::Vec3 {0, 0.45f, 0};
+            const fra::Vec3 forward {state.forwardX, 0, state.forwardZ};
             const float reach = std::min(1.6f, state.motionT * 4.0f);
             DrawStream(bb, mSpeed, center - forward * reach, center + forward * 0.18f,
                        0.88f, 0.92f, right, up);
@@ -598,7 +597,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             const float life  = inst.duration > 0.0f ? inst.age / inst.duration : 1.0f;
             const float alpha = 1.0f - Clamp01(life);
             // Contact events use the target center. Bring the ink onto the visible surface.
-            const auto contact = inst.origin + glm::cross(right, up) * 0.36f;
+            const auto contact = inst.origin + fra::Cross(right, up) * 0.36f;
             switch(inst.kind)
             {
             case MoveFxKind::HeadbuttRing: {
@@ -615,7 +614,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 const float r = 0.1f + 0.2f * Clamp01(inst.age / 0.08f);
                 const float fade = inst.age <= 0.08f ? 1.0f
                                    : 1.0f - Clamp01((inst.age - 0.08f) / (inst.duration - 0.08f));
-                DrawRing(bb, contact, glm::cross(right, up), r, 0.045f,
+                DrawRing(bb, contact, fra::Cross(right, up), r, 0.045f,
                          WithAlpha({0.7f, 0.9f, 1.0f, 1.0f}, fade), fra::BillboardBlend::Alpha,
                          right, up);
                 break;
@@ -652,7 +651,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             case MoveFxKind::FlameBeam:
                 if(mFlameTexture != 0)
                 {
-                    DrawFlameJet(bb, inst, mFlameTexture, glm::cross(right, up));
+                    DrawFlameJet(bb, inst, mFlameTexture, fra::Cross(right, up));
                     break;
                 }
                 DrawBeam(bb, inst.origin, inst.dir, inst.length, inst.hit, inst.age,
@@ -685,7 +684,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             {
                 const float angle = fx.age * 4.0f + static_cast<float>(i) * kTwoPi / 3.0f;
                 fra::Billboard star;
-                star.worldPos = transform.position + glm::vec3 {std::cos(angle) * 0.28f, 0.0f,
+                star.worldPos = transform.position + fra::Vec3 {std::cos(angle) * 0.28f, 0.0f,
                                                                 std::sin(angle) * 0.28f};
                 star.size     = {scale, scale};
                 star.color    = {1.0f, 0.85f, 0.2f, 1.0f};

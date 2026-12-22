@@ -6,8 +6,7 @@
 #include <Frigga/ECS/Components/WorldTransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <cmath>
 #include <iterator>
@@ -24,10 +23,10 @@ namespace
 
     /// Helical root path around `base`, matching the CellBulbasaur reference:
     /// 1.5 turns, radius tapering toward the tip.
-    [[nodiscard]] std::vector<glm::vec3> MakeHelix(const glm::vec3 &base, float startAngle)
+    [[nodiscard]] std::vector<fra::Vec3> MakeHelix(const fra::Vec3 &base, float startAngle)
     {
         constexpr int          kPts = 16;
-        std::vector<glm::vec3> pts;
+        std::vector<fra::Vec3> pts;
         pts.reserve(kPts);
         for(int j = 0; j < kPts; ++j)
         {
@@ -47,8 +46,8 @@ LeechSeedRenderSystem::LeechSeedRenderSystem(const skr::Arc<fr::Registry> &regis
 {
 }
 
-void LeechSeedRenderSystem::CameraBasis(glm::vec3 &outRight, glm::vec3 &outUp,
-                                        glm::vec3 &outForward) const
+void LeechSeedRenderSystem::CameraBasis(fra::Vec3 &outRight, fra::Vec3 &outUp,
+                                        fra::Vec3 &outForward) const
 {
     // Freya/OpenGL convention: the camera looks along local -Z.
     outForward = {0.0f, 0.0f, -1.0f};
@@ -88,13 +87,13 @@ void LeechSeedRenderSystem::CameraBasis(glm::vec3 &outRight, glm::vec3 &outUp,
         return;
     }
 
-    const glm::quat rot = fg::TransformUtil::GetWorldPose(*mRegistry, camera).rotation;
-    const auto      normalizeOr = [](const glm::vec3 &v, const glm::vec3 &fallback) {
-        return glm::dot(v, v) > 1e-6f ? glm::normalize(v) : fallback;
+    const fra::Quat rot = fg::TransformUtil::GetWorldPose(*mRegistry, camera).rotation;
+    const auto      normalizeOr = [](const fra::Vec3 &v, const fra::Vec3 &fallback) {
+        return fra::Dot(v, v) > 1e-6f ? fra::Normalize(v) : fallback;
     };
-    outForward = normalizeOr(rot * glm::vec3 {0.0f, 0.0f, -1.0f}, outForward);
-    outRight   = normalizeOr(rot * glm::vec3 {1.0f, 0.0f, 0.0f}, outRight);
-    outUp      = normalizeOr(rot * glm::vec3 {0.0f, 1.0f, 0.0f}, outUp);
+    outForward = normalizeOr(rot * fra::Vec3 {0.0f, 0.0f, -1.0f}, outForward);
+    outRight   = normalizeOr(rot * fra::Vec3 {1.0f, 0.0f, 0.0f}, outRight);
+    outUp      = normalizeOr(rot * fra::Vec3 {0.0f, 1.0f, 0.0f}, outUp);
 }
 
 void LeechSeedRenderSystem::PostUpdate(float deltaTime)
@@ -109,9 +108,9 @@ void LeechSeedRenderSystem::PostUpdate(float deltaTime)
         return;
     }
 
-    glm::vec3 right {};
-    glm::vec3 up {};
-    glm::vec3 forward {};
+    fra::Vec3 right {};
+    fra::Vec3 up {};
+    fra::Vec3 forward {};
     CameraBasis(right, up, forward);
     (void)forward;
 
@@ -137,10 +136,10 @@ void LeechSeedRenderSystem::PostUpdate(float deltaTime)
 
     for(const auto &[entity, pulse] : anchors)
     {
-        const glm::vec3 anchorPos =
+        const fra::Vec3 anchorPos =
             fg::TransformUtil::GetWorldPose(*mRegistry, entity).position;
         // Anchor sits at body + 0.55 (see LeechSeedFxSystem); roots grow from the feet.
-        const glm::vec3 base = anchorPos - glm::vec3 {0.0f, 0.55f, 0.0f};
+        const fra::Vec3 base = anchorPos - fra::Vec3 {0.0f, 0.55f, 0.0f};
 
         RootFx &fx = mRoots[entity];
         const float growT = std::clamp(pulse / kGrowSec, 0.0f, 1.0f);
@@ -150,7 +149,7 @@ void LeechSeedRenderSystem::PostUpdate(float deltaTime)
             fra::SplineRope &rope = fx.ropes[static_cast<std::size_t>(k)];
             // Gentle sway while the roots are holding the victim.
             const float  sway = std::sin(pulse * 2.2f + static_cast<float>(k) * 1.7f) * 0.03f;
-            glm::vec3    rootBase = base;
+            fra::Vec3    rootBase = base;
             rootBase.y += sway;
             rope.controlPoints = MakeHelix(rootBase, kTwoPi / 3.0f * static_cast<float>(k));
             rope.baseRadius    = 0.045f;

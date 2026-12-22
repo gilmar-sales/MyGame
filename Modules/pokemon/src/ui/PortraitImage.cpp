@@ -3,7 +3,7 @@
 #include <SDL3/SDL_surface.h>
 #include <assimp/Importer.hpp>
 #include <assimp/scene.h>
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 #include <simdjson.h>
 
 #include <algorithm>
@@ -12,7 +12,7 @@
 
 namespace
 {
-    glm::vec3 Vec(const aiVector3D &v)
+    fra::Vec3 Vec(const aiVector3D &v)
     {
         return {v.x, v.y, v.z};
     }
@@ -26,17 +26,17 @@ namespace
 
     struct Bounds
     {
-        glm::vec3 lo{INFINITY}, hi{-INFINITY};
-        void Add(glm::vec3 p)
+        fra::Vec3 lo{INFINITY}, hi{-INFINITY};
+        void Add(fra::Vec3 p)
         {
-            lo = glm::min(lo, p);
-            hi = glm::max(hi, p);
+            lo = fra::Min(lo, p);
+            hi = fra::Max(hi, p);
         }
         bool Valid() const
         {
             return hi.x > lo.x;
         }
-        glm::vec3 Center() const
+        fra::Vec3 Center() const
         {
             return (lo + hi) * .5f;
         }
@@ -44,7 +44,7 @@ namespace
 
     struct Shot
     {
-        glm::vec3 target;
+        fra::Vec3 target;
         float width, yaw, pitch;
     };
 
@@ -78,7 +78,7 @@ namespace
         {
             if(eyes.Valid()) return {eyes.Center(), (eyes.hi.x - eyes.lo.x) * 1.55f, -12.f, 5.f};
             const float height = body.hi.y - body.lo.y;
-            return {body.Center() + glm::vec3(0, .25f * height, 0), std::max(.65f * height, .01f),
+            return {body.Center() + fra::Vec3(0, .25f * height, 0), std::max(.65f * height, .01f),
                     -12.f, 5.f};
         }
 
@@ -93,8 +93,8 @@ namespace
             const float distance = std::hypot(front.x, front.z);
             if(distance > .01f * size.x)
             {
-                yaw   = glm::degrees(std::atan2(front.x, front.z));
-                pitch = glm::clamp(glm::degrees(std::atan2(front.y, distance)), -3.f, 3.f);
+                yaw   = fra::Degrees(std::atan2(front.x, front.z));
+                pitch = fra::Clamp(fra::Degrees(std::atan2(front.y, distance)), -3.f, 3.f);
             }
         }
         target.y -= .055f * size.y;
@@ -103,11 +103,11 @@ namespace
 
     struct Vertex
     {
-        glm::vec3 position, normal;
-        glm::vec2 uv;
+        fra::Vec3 position, normal;
+        fra::Vec2 uv;
     };
 
-    float Cross(glm::vec2 a, glm::vec2 b)
+    float Cross(fra::Vec2 a, fra::Vec2 b)
     {
         return a.x * b.y - a.y * b.x;
     }
@@ -127,19 +127,19 @@ namespace
 
         void Triangle(const Vertex &a, const Vertex &b, const Vertex &c, const SDL_Surface &map)
         {
-            const glm::vec2 p = a.position, u = b.position - a.position,
-                            v = c.position - a.position;
+            const fra::Vec2 p {a.position}, u {b.position - a.position},
+                            v {c.position - a.position};
             const float area  = Cross(u, v);
             if(std::abs(area) < 1e-6f) return;
-            const glm::ivec2 lo =
-                glm::max(glm::ivec2(0), glm::ivec2(glm::min(p, glm::min(p + u, p + v))));
-            const glm::ivec2 hi =
-                glm::min(glm::ivec2(N - 1), glm::ivec2(glm::max(p, glm::max(p + u, p + v))));
-            const auto light = glm::normalize(glm::vec3(-0.55f, 0.65f, 0.68f));
+            const fra::IVec2 lo =
+                fra::IVec2(fra::Max(fra::Vec2(0.0f), fra::Min(p, fra::Min(p + u, p + v))));
+            const fra::IVec2 hi =
+                fra::IVec2(fra::Min(fra::Vec2(N - 1), fra::Max(p, fra::Max(p + u, p + v))));
+            const auto light = fra::Normalize(fra::Vec3(-0.55f, 0.65f, 0.68f));
             for(int y = lo.y; y <= hi.y; ++y)
                 for(int x = lo.x; x <= hi.x; ++x)
                 {
-                    const glm::vec2 d = glm::vec2(x + 0.5f, y + 0.5f) - p;
+                    const fra::Vec2 d = fra::Vec2(x + 0.5f, y + 0.5f) - p;
                     const float s = Cross(d, v) / area, t = Cross(u, d) / area, r = 1.f - s - t;
                     if(std::min({s, t, r}) < -1e-5f) continue;
                     const int i   = y * N + x;
@@ -150,12 +150,12 @@ namespace
                     const auto *src = static_cast<const std::uint8_t *>(map.pixels) +
                                       Texel(uv.y, map.h) * map.pitch + Texel(uv.x, map.w) * 4;
                     if(src[3] < 128) continue;
-                    const auto normal = glm::normalize(a.normal * r + b.normal * s + c.normal * t);
-                    const float l     = glm::dot(normal, light);
+                    const auto normal = fra::Normalize(a.normal * r + b.normal * s + c.normal * t);
+                    const float l     = fra::Dot(normal, light);
                     // Three cel bands in sRGB, with a cooler shadow.
-                    const glm::vec3 shade = l < 0.08f   ? glm::vec3(.66f, .63f, .74f)
-                                            : l < 0.48f ? glm::vec3(.86f, .84f, .91f)
-                                                        : glm::vec3(1.f);
+                    const fra::Vec3 shade = l < 0.08f   ? fra::Vec3(.66f, .63f, .74f)
+                                            : l < 0.48f ? fra::Vec3(.86f, .84f, .91f)
+                                                        : fra::Vec3(1.f);
                     for(int k = 0; k < 3; ++k)
                         pixels[i * 4 + k] = static_cast<std::uint8_t>(src[k] * shade[k]);
                     pixels[i * 4 + 3] = 255;
@@ -172,19 +172,19 @@ namespace
                         SDL_DestroySurface);
             if(!map) return false;
 
-            const float yaw = glm::radians(shot.yaw), pitch = glm::radians(shot.pitch);
-            const glm::vec3 eye(std::sin(yaw) * std::cos(pitch), std::sin(pitch),
+            const float yaw = fra::Radians(shot.yaw), pitch = fra::Radians(shot.pitch);
+            const fra::Vec3 eye(std::sin(yaw) * std::cos(pitch), std::sin(pitch),
                                 std::cos(yaw) * std::cos(pitch));
-            const glm::vec3 right(std::cos(yaw), 0, -std::sin(yaw));
-            const glm::vec3 up = glm::cross(eye, right);
+            const fra::Vec3 right(std::cos(yaw), 0, -std::sin(yaw));
+            const fra::Vec3 up = fra::Cross(eye, right);
             std::vector<Vertex> vertices(mesh.mNumVertices);
             for(unsigned i = 0; i < mesh.mNumVertices; ++i)
             {
                 auto p      = Vec(mesh.mVertices[i]) - shot.target;
                 auto uv     = mesh.mTextureCoords[0][i];
                 vertices[i] = {
-                    {N * (.5f + glm::dot(p, right) / shot.width),
-                     N * (.5f - glm::dot(p, up) / shot.width), glm::dot(p, eye)},
+                    {N * (.5f + fra::Dot(p, right) / shot.width),
+                     N * (.5f - fra::Dot(p, up) / shot.width), fra::Dot(p, eye)},
                     Vec(mesh.mNormals[i]),
                     {uv.x, 1.f - uv.y}
                 };

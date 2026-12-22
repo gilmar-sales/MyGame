@@ -115,7 +115,7 @@ class CharacterMovementSystem: public fr::System
     Locomotion::Settings mLocomotion {};
     Locomotion::State    mLoco {};
     fr::Entity           mLocoEntity = fr::NullEntity;
-    glm::vec2            mLastPosXZ {0.0f};
+    fra::Vec2            mLastPosXZ {0.0f};
     bool                 mMoving  = false;
     bool                 mRunning = false;
     std::mt19937 mRng;

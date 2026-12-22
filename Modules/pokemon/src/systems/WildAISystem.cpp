@@ -14,8 +14,7 @@
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -43,9 +42,9 @@ namespace {
     struct LocoCmd {
         bool active = false;
         bool hasVel = false;
-        glm::vec3 vel{};
+        fra::Vec3 vel{};
         bool hasFace = false;
-        glm::vec3 face{};
+        fra::Vec3 face{};
     };
 
     void PlayLoco(fr::Registry &registry, const skr::Arc<fg::AnimationController> &animation,
@@ -200,13 +199,13 @@ void WildAISystem::drainPendingDestroys() {
     }
 }
 
-void WildAISystem::buildSnapshot(float deltaTime, bool hasPlayer, const glm::vec3 &playerPos) {
+void WildAISystem::buildSnapshot(float deltaTime, bool hasPlayer, const fra::Vec3 &playerPos) {
     FREYR_TRACE("APP", "WildAI.Snapshot");
     mGrid.Clear();
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, WildPokemonAI &ai, fg::TransformComponent &transform) {
-            const glm::vec3 pos = transform.position;
+            const fra::Vec3 pos = transform.position;
             mGrid.Add({static_cast<std::uint64_t>(entity), pos, WildBehavior::kBodyRadius});
 
             if (ai.state == WildAIState::kFainted || !mPhysics) {
@@ -220,16 +219,16 @@ void WildAISystem::buildSnapshot(float deltaTime, bool hasPlayer, const glm::vec
                                                                static_cast<std::uint64_t>(mTime * 5.0f));
                 fg::QueryFilter filter{};
                 filter.ignoreEntity = static_cast<std::uint64_t>(entity);
-                const glm::vec3 dir{ai.cmdDirX, 0.0f, ai.cmdDirZ};
-                if (glm::dot(dir, dir) < 0.25f) {
+                const fra::Vec3 dir{ai.cmdDirX, 0.0f, ai.cmdDirZ};
+                if (fra::Dot(dir, dir) < 0.25f) {
                     ai.clearF = ai.clearL = ai.clearR = 9.0f;
                 } else {
-                    const glm::vec3 origin = pos + glm::vec3{0.0f, 0.7f, 0.0f};
+                    const fra::Vec3 origin = pos + fra::Vec3{0.0f, 0.7f, 0.0f};
                     const std::uint64_t ignore =
                             ai.state == WildAIState::kCombat && ai.target >= 0
                                 ? static_cast<std::uint64_t>(ai.target)
                                 : 0ull;
-                    const auto probe = [&](const glm::vec3 &d) {
+                    const auto probe = [&](const fra::Vec3 &d) {
                         const auto hit = mPhysics->SphereCast(origin, d, 0.3f, 1.6f, filter);
                         // Hits at ~0 start inside geometry (own body / ground contact): not a blocker.
                         if (!hit.hit || hit.distance < 0.05f ||
@@ -248,12 +247,12 @@ void WildAISystem::buildSnapshot(float deltaTime, bool hasPlayer, const glm::vec
             if (ai.state == WildAIState::kCombat && ai.target >= 0) {
                 const auto target = static_cast<fr::Entity>(ai.target);
                 if (mRegistry->HasComponent<fg::TransformComponent>(target)) {
-                    glm::vec3 tpos = pos;
+                    fra::Vec3 tpos = pos;
                     mRegistry->TryGetComponents<fg::TransformComponent>(
                         target, [&](fg::TransformComponent &t) { tpos = t.position; });
-                    const glm::vec3 from = pos + glm::vec3{0.0f, 0.6f, 0.0f};
-                    const glm::vec3 to = tpos + glm::vec3{0.0f, 0.6f, 0.0f};
-                    const float len = glm::length(to - from);
+                    const fra::Vec3 from = pos + fra::Vec3{0.0f, 0.6f, 0.0f};
+                    const fra::Vec3 to = tpos + fra::Vec3{0.0f, 0.6f, 0.0f};
+                    const float len = fra::Length(to - from);
                     if (len > 0.3f) {
                         fg::QueryFilter filter{};
                         filter.ignoreEntity = static_cast<std::uint64_t>(entity);
@@ -288,7 +287,7 @@ void WildAISystem::Update(float deltaTime) {
         }
     }
 
-    glm::vec3 playerPos{};
+    fra::Vec3 playerPos{};
     bool playerAlive = false;
     if (mPlayer != fr::NullEntity &&
         mRegistry->HasComponent<PokemonVitals>(mPlayer) &&
@@ -313,23 +312,23 @@ void WildAISystem::Update(float deltaTime) {
                 [&, deltaTime, hasPlayer, playerPos](fr::Entity entity, WildPokemonAI &ai, PokemonVitals &vitals, PokemonMoveset &moves,
                     PokemonCombatState &combat, PokemonStatus &status, fg::RigidBodyComponent &rb,
                     fg::TransformComponent &transform) {
-                    const glm::vec3 &pos = transform.position;
+                    const fra::Vec3 &pos = transform.position;
                     const float dt = deltaTime;
                     const auto selfId = static_cast<std::uint64_t>(entity);
 
                     LocoCmd cmd;
-                    const auto faceFlat = [&](const glm::vec3 &dir) {
-                        if (glm::dot(dir, dir) < 1e-6f) {
+                    const auto faceFlat = [&](const fra::Vec3 &dir) {
+                        if (fra::Dot(dir, dir) < 1e-6f) {
                             return;
                         }
                         cmd.active = true;
                         cmd.hasFace = true;
-                        cmd.face = glm::vec3{dir.x, 0.0f, dir.z};
+                        cmd.face = fra::Vec3{dir.x, 0.0f, dir.z};
                     };
-                    const auto moveFlat = [&](const glm::vec3 &vel, const glm::vec3 *face) {
+                    const auto moveFlat = [&](const fra::Vec3 &vel, const fra::Vec3 *face) {
                         cmd.active = true;
                         cmd.hasVel = true;
-                        cmd.vel = glm::vec3{vel.x, 0.0f, vel.z};
+                        cmd.vel = fra::Vec3{vel.x, 0.0f, vel.z};
                         if (face != nullptr) {
                             faceFlat(*face);
                         }
@@ -337,7 +336,7 @@ void WildAISystem::Update(float deltaTime) {
                     const auto haltPlanar = [&]() {
                         cmd.active = true;
                         cmd.hasVel = true;
-                        cmd.vel = glm::vec3{};
+                        cmd.vel = fra::Vec3{};
                     };
                     // Drop stale commands when something else (KO, knockback, combat) owned
                     // the body; the next drive re-seeds from the real pose.
@@ -398,11 +397,11 @@ void WildAISystem::Update(float deltaTime) {
                     // One locomotion path for wander, flee, return and combat: steering around
                     // scenery and neighbours, braking on arrival, and a progress watchdog.
                     // Returns true once within `arrive` of the destination.
-                    const auto locomote = [&](const glm::vec3 &dest, float speed, ClipRole clip,
-                                              std::uint64_t ignoreId, const glm::vec3 *face,
+                    const auto locomote = [&](const fra::Vec3 &dest, float speed, ClipRole clip,
+                                              std::uint64_t ignoreId, const fra::Vec3 *face,
                                               float arrive, bool brake = true) -> bool {
-                        const glm::vec3 to = Flat(dest - pos);
-                        const float dist = glm::length(to);
+                        const fra::Vec3 to = Flat(dest - pos);
+                        const float dist = fra::Length(to);
                         // Finite goals stop with hysteresis (resume radius > stop radius);
                         // directional goals (flee) keep the plain threshold.
                         ai.holding = brake ? WildBehavior::UpdateHolding(ai.holding, dist, arrive)
@@ -411,13 +410,13 @@ void WildAISystem::Update(float deltaTime) {
                             stopMoving(ClipRole::Idle);
                             return true;
                         }
-                        const glm::vec3 desired = to / dist;
-                        const glm::vec3 perp{-desired.z, 0.0f, desired.x};
+                        const fra::Vec3 desired = to / dist;
+                        const fra::Vec3 perp{-desired.z, 0.0f, desired.x};
 
                         if (ai.backoffTimer > 0.0f) {
                             // Step back/aside, then re-plan with the opposite side preferred.
                             ai.backoffTimer -= dt;
-                            const glm::vec3 dir =
+                            const fra::Vec3 dir =
                                     SafeNormalize(desired * -0.5f + perp * ai.sideSign * 0.9f, desired);
                             ai.cmdDirX = dir.x;
                             ai.cmdDirZ = dir.z;
@@ -554,12 +553,12 @@ void WildAISystem::Update(float deltaTime) {
                     }
                     ai.safeTimer = std::max(ai.safeTimer, 0.0f);
 
-                    const glm::vec3 toPlayer =
-                            hasPlayer ? glm::vec3{playerPos.x - pos.x, 0.0f, playerPos.z - pos.z}
-                                      : glm::vec3{};
-                    const float distPlayer = hasPlayer ? glm::length(toPlayer) : 1e9f;
-                    const glm::vec3 home{ai.homeX, pos.y, ai.homeZ};
-                    const float homeDist = glm::length(Flat(pos - home));
+                    const fra::Vec3 toPlayer =
+                            hasPlayer ? fra::Vec3{playerPos.x - pos.x, 0.0f, playerPos.z - pos.z}
+                                      : fra::Vec3{};
+                    const float distPlayer = hasPlayer ? fra::Length(toPlayer) : 1e9f;
+                    const fra::Vec3 home{ai.homeX, pos.y, ai.homeZ};
+                    const float homeDist = fra::Length(Flat(pos - home));
 
                     // --- Threat events: damage ------------------------------------------------
                     if (ai.lastAttacker >= 0) {
@@ -629,7 +628,7 @@ void WildAISystem::Update(float deltaTime) {
                     if (ai.state == WildAIState::kFleeing) {
                         FREYR_TRACE("APP", "WildAI.Flee");
                         const auto threat = static_cast<fr::Entity>(ai.target);
-                        glm::vec3 threatPos = pos;
+                        fra::Vec3 threatPos = pos;
                         bool threatValid = ai.target >= 0 &&
                                            mRegistry->HasComponent<fg::TransformComponent>(threat) &&
                                            mRegistry->HasComponent<PokemonVitals>(threat);
@@ -646,12 +645,12 @@ void WildAISystem::Update(float deltaTime) {
                             return;
                         }
 
-                        const glm::vec3 toThreat = Flat(threatPos - pos);
-                        const float distThreat = glm::length(toThreat);
-                        const glm::vec3 away = SafeNormalize(-toThreat, glm::vec3{0.0f, 0.0f, 1.0f});
+                        const fra::Vec3 toThreat = Flat(threatPos - pos);
+                        const float distThreat = fra::Length(toThreat);
+                        const fra::Vec3 away = SafeNormalize(-toThreat, fra::Vec3{0.0f, 0.0f, 1.0f});
 
                         bool hasShelter = false;
-                        glm::vec3 shelterPos{};
+                        fra::Vec3 shelterPos{};
                         float shelterR = 2.0f;
                         if (ai.spawnArea >= 0) {
                             const auto spawn = static_cast<fr::Entity>(ai.spawnArea);
@@ -676,20 +675,20 @@ void WildAISystem::Update(float deltaTime) {
                         }
 
                         if (hasShelter) {
-                            const glm::vec3 toShelter = Flat(shelterPos - pos);
-                            const float distShelter = glm::length(toShelter);
+                            const fra::Vec3 toShelter = Flat(shelterPos - pos);
+                            const float distShelter = fra::Length(toShelter);
                             if (distShelter <= shelterR) {
                                 mPendingDestroy.emplace(entity);
                                 return;
                             }
                             // The first stretch must not run into the threat.
                             const bool blocked =
-                                    glm::dot(SafeNormalize(toShelter), SafeNormalize(toThreat)) > 0.5f &&
+                                    fra::Dot(SafeNormalize(toShelter), SafeNormalize(toThreat)) > 0.5f &&
                                     distThreat < distShelter;
                             if (!blocked) {
                                 // Spread arrivals around the shelter instead of one point.
                                 const float a = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), 77) * 6.2831853f;
-                                const glm::vec3 spot = shelterPos + glm::vec3{std::cos(a), 0.0f, std::sin(a)} *
+                                const fra::Vec3 spot = shelterPos + fra::Vec3{std::cos(a), 0.0f, std::sin(a)} *
                                                                            (shelterR * 0.5f);
                                 locomote(spot, ai.moveSpeed * 1.85f, ClipRole::Run, 0, nullptr, 0.3f, false);
                                 return;
@@ -709,12 +708,12 @@ void WildAISystem::Update(float deltaTime) {
                             return;
                         }
                         ai.safeTimer = 0.0f;
-                        glm::vec3 dest = pos + away * 4.0f;
-                        const glm::vec3 fromHome = Flat(dest - home);
+                        fra::Vec3 dest = pos + away * 4.0f;
+                        const fra::Vec3 fromHome = Flat(dest - home);
                         const float maxFromHome = ai.spawnRadius + ai.alertRadius;
-                        if (glm::length(fromHome) > maxFromHome) {
+                        if (fra::Length(fromHome) > maxFromHome) {
                             // Slide along the leash circle rather than into the wall of it.
-                            const glm::vec3 tangent{-fromHome.z, 0.0f, fromHome.x};
+                            const fra::Vec3 tangent{-fromHome.z, 0.0f, fromHome.x};
                             const float side = ai.sideSign;
                             dest = home + SafeNormalize(fromHome) * maxFromHome + SafeNormalize(tangent) * side * 2.0f;
                         }
@@ -762,17 +761,17 @@ void WildAISystem::Update(float deltaTime) {
                             return;
                         }
 
-                        glm::vec3 tpos = pos;
+                        fra::Vec3 tpos = pos;
                         mRegistry->TryGetComponents<fg::TransformComponent>(
                             target, [&](fg::TransformComponent &t) { tpos = t.position; });
-                        glm::vec3 toT = Flat(tpos - pos);
-                        const float dist = glm::length(toT);
-                        toT = SafeNormalize(toT, glm::vec3{0.0f, 0.0f, 1.0f});
+                        fra::Vec3 toT = Flat(tpos - pos);
+                        const float dist = fra::Length(toT);
+                        toT = SafeNormalize(toT, fra::Vec3{0.0f, 0.0f, 1.0f});
 
                         // Territory leash and contact loss (with hysteresis).
                         const float leash = ai.spawnRadius +
                                             ai.alertRadius * WildBehavior::LeashAlertFactor(ai.personality);
-                        const float targetHome = glm::length(Flat(tpos - home));
+                        const float targetHome = fra::Length(Flat(tpos - home));
                         if (targetHome > leash || homeDist > leash + 2.0f) {
                             ai.target = -1;
                             setState(WildAIState::kReturning, "leash");
@@ -867,7 +866,7 @@ void WildAISystem::Update(float deltaTime) {
                             } else if (dist > 4.5f) {
                                 locomote(tpos, runSpeed, ClipRole::Run, targetId, nullptr, 3.5f);
                             } else {
-                                const glm::vec3 side{-toT.z * ai.strafeSign, 0.0f, toT.x * ai.strafeSign};
+                                const fra::Vec3 side{-toT.z * ai.strafeSign, 0.0f, toT.x * ai.strafeSign};
                                 locomote(pos + side * 2.0f, ai.moveSpeed * 0.6f, ClipRole::Walk, targetId, &toT, 0.1f, false);
                                 if (ai.stuckCount > 0) {
                                     ai.strafeSign = -ai.strafeSign;
@@ -880,8 +879,8 @@ void WildAISystem::Update(float deltaTime) {
                         // slot on the perimeter so several attackers do not stack on one point.
                         const float standOff = std::max(0.9f, ai.desiredReach * 0.8f);
                         const float slotAngle = (static_cast<float>(ai.seed % 5) - 2.0f) * 0.3f;
-                        const glm::vec3 fromTarget = WildBehavior::RotateY(-toT, slotAngle);
-                        const glm::vec3 spot = tpos + fromTarget * standOff;
+                        const fra::Vec3 fromTarget = WildBehavior::RotateY(-toT, slotAngle);
+                        const fra::Vec3 spot = tpos + fromTarget * standOff;
                         // Same convention as the attack check (dist <= reach*0.9 + 0.3): the
                         // stop radius never lets the stop point fall outside it.
                         const float strikeLimit = ai.desiredReach * 0.9f + 0.3f;
@@ -906,7 +905,7 @@ void WildAISystem::Update(float deltaTime) {
                         if (playerNear && ai.personality == WildPersonality::kCowardly) {
                             // Give space, then keep watching.
                             if (distPlayer < ai.alertRadius * 0.85f) {
-                                const glm::vec3 away = SafeNormalize(-toPlayer);
+                                const fra::Vec3 away = SafeNormalize(-toPlayer);
                                 locomote(pos + away * 3.0f, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.2f, false);
                             } else {
                                 faceFlat(toPlayer);
@@ -973,7 +972,7 @@ void WildAISystem::Update(float deltaTime) {
                             return;
                         }
                         if (ai.activity == kLook) {
-                            faceFlat(glm::vec3{ai.wanderDirX, 0.0f, ai.wanderDirZ});
+                            faceFlat(fra::Vec3{ai.wanderDirX, 0.0f, ai.wanderDirZ});
                             stopMoving(ClipRole::Idle);
                             return;
                         }
@@ -983,27 +982,27 @@ void WildAISystem::Update(float deltaTime) {
                             const std::uint64_t n =
                                     static_cast<std::uint64_t>(ai.decisionCount++) * 16 + 1000003ull;
                             float bestScore = -1e9f;
-                            glm::vec3 best = pos;
+                            fra::Vec3 best = pos;
                             const float minStep = 2.0f;
                             const float maxStep = std::max(minStep, (3.0f + ai.spawnRadius * 0.6f) * ai.wanderRange);
                             const float limit = std::max(1.0f, ai.spawnRadius * 0.9f);
                             // Continue from the current pose with a bounded turn (+-35 deg); the
                             // pull toward home grows smoothly near the territory limit.
                             const float yaw = Locomotion::QuatToYaw(transform.rotation);
-                            const glm::vec3 base{std::sin(yaw), 0.0f, std::cos(yaw)};
+                            const fra::Vec3 base{std::sin(yaw), 0.0f, std::cos(yaw)};
                             const float edge = WildBehavior::EdgeWeight(homeDist, limit);
                             const float dev = WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), n) * 2.0f - 1.0f;
-                            const glm::vec3 heading = WildBehavior::ExploreHeading(base, Flat(home - pos), edge, dev);
+                            const fra::Vec3 heading = WildBehavior::ExploreHeading(base, Flat(home - pos), edge, dev);
                             // A few lateral alternatives if the first goal is crowded; never an open search.
                             const float extras[3] = {0.0f, 0.9f * ai.sideSign, -0.9f * ai.sideSign};
                             for (int i = 0; i < 3; ++i) {
                                 const std::uint64_t k = n + 1 + static_cast<std::uint64_t>(i) * 3;
                                 const float len = minStep + (maxStep - minStep) *
                                                   WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), k + 1);
-                                glm::vec3 cand = pos + WildBehavior::RotateY(heading, extras[i]) * len;
+                                fra::Vec3 cand = pos + WildBehavior::RotateY(heading, extras[i]) * len;
                                 // Soft edge: pull candidates back inside 90% of the territory.
-                                const glm::vec3 fromHome = Flat(cand - home);
-                                const float fh = glm::length(fromHome);
+                                const fra::Vec3 fromHome = Flat(cand - home);
+                                const float fh = fra::Length(fromHome);
                                 if (fh > limit) {
                                     cand = home + fromHome / fh * limit;
                                 }
@@ -1012,12 +1011,12 @@ void WildAISystem::Update(float deltaTime) {
                                     if (o.id == selfId) {
                                         return;
                                     }
-                                    const float d = glm::length(Flat(o.pos - cand));
+                                    const float d = fra::Length(Flat(o.pos - cand));
                                     score -= std::max(0.0f, 3.0f - d);
                                 });
                                 // Prefer places away from the previous goal (fewer repeats).
                                 if (ai.destX != 0.0f || ai.destZ != 0.0f) {
-                                    score += 0.3f * std::min(glm::length(Flat(cand - glm::vec3{ai.destX, 0.0f, ai.destZ})), 6.0f);
+                                    score += 0.3f * std::min(fra::Length(Flat(cand - fra::Vec3{ai.destX, 0.0f, ai.destZ})), 6.0f);
                                 }
                                 score += WildBehavior::Unit(static_cast<std::uint64_t>(ai.seed), k + 2) * 0.5f;
                                 if (score > bestScore) {
@@ -1030,11 +1029,11 @@ void WildAISystem::Update(float deltaTime) {
                             ai.hasDest = true;
                             ai.holding = false;
                             ai.stuckCount = 0;
-                            const float travel = glm::length(Flat(best - pos));
+                            const float travel = fra::Length(Flat(best - pos));
                             ai.activityTimer = travel / std::max(ai.moveSpeed, 0.1f) * 1.8f + 1.0f;
                         }
 
-                        const glm::vec3 dest{ai.destX, pos.y, ai.destZ};
+                        const fra::Vec3 dest{ai.destX, pos.y, ai.destZ};
                         if (locomote(dest, ai.moveSpeed, ClipRole::Walk, 0, nullptr, 0.4f)) {
                             ai.activity = kRest;
                             ai.activityTimer = 0.5f * ai.restMin + 0.6f * (ai.restMax - ai.restMin) *

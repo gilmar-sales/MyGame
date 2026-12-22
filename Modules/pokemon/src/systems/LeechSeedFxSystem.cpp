@@ -13,7 +13,7 @@
 
 #include <Freya/Asset/Material.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -55,9 +55,9 @@ namespace
         return alive;
     }
 
-    [[nodiscard]] glm::vec3 BodyPos(fr::Registry &registry, fr::Entity entity, float height)
+    [[nodiscard]] fra::Vec3 BodyPos(fr::Registry &registry, fr::Entity entity, float height)
     {
-        glm::vec3 pos {};
+        fra::Vec3 pos {};
         if(registry.HasComponent<fg::TransformComponent>(entity))
         {
             pos = fg::TransformUtil::GetWorldPose(registry, entity).position;
@@ -69,16 +69,16 @@ namespace
     /// Freya ParticleEmitter driving the "life being sucked back" stream from the
     /// victim to the caster. Frigga's RenderSystem ticks it each frame using the
     /// owning entity's world position, so only direction/speed need updating.
-    [[nodiscard]] fg::ParticleEmitterComponent MakeDrainStream(const glm::vec3 &toCaster)
+    [[nodiscard]] fg::ParticleEmitterComponent MakeDrainStream(const fra::Vec3 &toCaster)
     {
-        const float dist  = glm::length(toCaster);
+        const float dist  = fra::Length(toCaster);
         const float speed = std::clamp(dist / 0.9f, 1.5f, 12.0f);
-        const glm::vec3 dir =
-            dist > 1e-4f ? toCaster / dist : glm::vec3 {0.0f, 1.0f, 0.0f};
+        const fra::Vec3 dir =
+            dist > 1e-4f ? toCaster / dist : fra::Vec3 {0.0f, 1.0f, 0.0f};
 
         fra::ParticleEmitter emitter {};
         emitter.velocity       = dir * speed;
-        emitter.velocityJitter = glm::vec3 {0.22f};
+        emitter.velocityJitter = fra::Vec3 {0.22f};
         emitter.spawnRate      = 46.0f;
         emitter.lifetime       = std::clamp(dist / std::max(speed, 1e-3f), 0.25f, 1.3f);
         emitter.size0          = 0.1f;
@@ -154,8 +154,8 @@ void LeechSeedFxSystem::Update(float deltaTime)
         {
             continue;
         }
-        const glm::vec3   at     = BodyPos(*mRegistry, target, 0.55f);
-        const glm::vec3   caster = BodyPos(*mRegistry, static_cast<fr::Entity>(source), 1.0f);
+        const fra::Vec3   at     = BodyPos(*mRegistry, target, 0.55f);
+        const fra::Vec3   caster = BodyPos(*mRegistry, static_cast<fr::Entity>(source), 1.0f);
 
         const auto seedEntity = PokemonProjectileUtil::SpawnSeedVisual(
             *mRegistry, *mPrimitives, mAssets.get(), mScene.get());
@@ -172,7 +172,7 @@ void LeechSeedFxSystem::Update(float deltaTime)
 
         mRegistry->SetParent(seedEntity, anchor);
         mRegistry->TryGetComponents<fg::TransformComponent>(
-            seedEntity, [&](fg::TransformComponent &ct) { ct.position = glm::vec3 {0.0f, 0.55f, 0.0f}; });
+            seedEntity, [&](fg::TransformComponent &ct) { ct.position = fra::Vec3 {0.0f, 0.55f, 0.0f}; });
         fg::TransformUtil::MarkDirty(*mRegistry, seedEntity);
         fg::TransformUtil::MarkDirty(*mRegistry, anchor);
     }
@@ -193,7 +193,7 @@ void LeechSeedFxSystem::Update(float deltaTime)
             {
                 return;
             }
-            const glm::vec3 at = BodyPos(*mRegistry, target, 0.55f);
+            const fra::Vec3 at = BodyPos(*mRegistry, target, 0.55f);
             transform.position = at;
             anchor.pulse += deltaTime;
             fg::TransformUtil::MarkDirty(*mRegistry, entity);
@@ -203,10 +203,10 @@ void LeechSeedFxSystem::Update(float deltaTime)
             if(mRegistry->HasComponent<fg::ParticleEmitterComponent>(entity) &&
                CasterAlive(*mRegistry, source))
             {
-                const glm::vec3 toCaster = BodyPos(*mRegistry, source, 1.0f) - at;
-                const float     dist     = glm::length(toCaster);
-                const glm::vec3 dir =
-                    dist > 1e-4f ? toCaster / dist : glm::vec3 {0.0f, 1.0f, 0.0f};
+                const fra::Vec3 toCaster = BodyPos(*mRegistry, source, 1.0f) - at;
+                const float     dist     = fra::Length(toCaster);
+                const fra::Vec3 dir =
+                    dist > 1e-4f ? toCaster / dist : fra::Vec3 {0.0f, 1.0f, 0.0f};
                 const float speed = std::clamp(dist / 0.9f, 1.5f, 12.0f);
                 mRegistry->TryGetComponents<fg::ParticleEmitterComponent>(
                     entity, [&](fg::ParticleEmitterComponent &component) {
@@ -230,11 +230,11 @@ void LeechSeedFxSystem::Update(float deltaTime)
 
     for(const OrbSpawn &spawn : orbSpawns)
     {
-        const glm::vec3 from = BodyPos(*mRegistry, spawn.victim, 0.9f);
+        const fra::Vec3 from = BodyPos(*mRegistry, spawn.victim, 0.9f);
 
         fra::ParticleEmitter trail {};
         trail.velocity       = {0.0f, 0.6f, 0.0f};
-        trail.velocityJitter = glm::vec3 {0.18f};
+        trail.velocityJitter = fra::Vec3 {0.18f};
         trail.spawnRate      = 55.0f;
         trail.lifetime       = 0.32f;
         trail.size0          = 0.09f;
@@ -251,7 +251,7 @@ void LeechSeedFxSystem::Update(float deltaTime)
         const fr::Entity orb =
             mRegistry->CreateEntity(fg::NameComponent {.name = "LeechDrainOrb"},
                                     fg::TransformComponent {.position = from,
-                                                            .scale = glm::vec3 {0.14f}},
+                                                            .scale = fra::Vec3 {0.14f}},
                                     fg::MeshComponent {.meshId = mPrimitives->GetMesh(
                                                            fg::PrimitiveType::Sphere),
                                                        .castShadows = false},
@@ -280,25 +280,25 @@ void LeechSeedFxSystem::Update(float deltaTime)
             orb.t += deltaTime / std::max(orb.duration, 0.05f);
             const float t = std::clamp(orb.t, 0.0f, 1.0f);
             const float s = t * t * (3.0f - 2.0f * t);
-            const glm::vec3 from = BodyPos(*mRegistry, victim, 0.9f);
-            const glm::vec3 to   = BodyPos(*mRegistry, caster, 1.0f);
+            const fra::Vec3 from = BodyPos(*mRegistry, victim, 0.9f);
+            const fra::Vec3 to   = BodyPos(*mRegistry, caster, 1.0f);
             // Arc upward so the stream reads as sucked back, not a straight line.
-            glm::vec3 pos = from + (to - from) * s;
+            fra::Vec3 pos = from + (to - from) * s;
             pos.y += std::sin(s * 3.14159265f) * 0.5f;
             transform.position = pos;
             const float shrink = 1.0f - 0.5f * s;
-            transform.scale    = glm::vec3 {0.14f * shrink};
+            transform.scale    = fra::Vec3 {0.14f * shrink};
 
             // Trail streams out behind the orb as it homes back to the caster.
             if(mRegistry->HasComponent<fg::ParticleEmitterComponent>(entity))
             {
-                glm::vec3 back = from - to;
+                fra::Vec3 back = from - to;
                 back.y        = 0.0f;
-                const float backLen = glm::length(back);
-                back = backLen > 1e-4f ? back / backLen : glm::vec3 {0.0f, 0.0f, 0.0f};
+                const float backLen = fra::Length(back);
+                back = backLen > 1e-4f ? back / backLen : fra::Vec3 {0.0f, 0.0f, 0.0f};
                 mRegistry->TryGetComponents<fg::ParticleEmitterComponent>(
                     entity, [&](fg::ParticleEmitterComponent &component) {
-                        component.runtime.velocity = back * 1.4f + glm::vec3 {0.0f, 0.5f, 0.0f};
+                        component.runtime.velocity = back * 1.4f + fra::Vec3 {0.0f, 0.5f, 0.0f};
                     });
             }
             fg::TransformUtil::MarkDirty(*mRegistry, entity);

@@ -25,7 +25,7 @@ namespace
 {
     // Red's animator is on the trainer, but the skinned body carries the model scale.
     bool SamplePalm(fr::Registry &registry, fg::AssetRegistry &assets, fg::AnimationController *animation,
-                    fr::Entity trainer, glm::vec3 &point, float &releaseTime)
+                    fr::Entity trainer, fra::Vec3 &point, float &releaseTime)
     {
         fr::Entity body = fr::NullEntity;
         for(auto child : registry.Children(trainer))
@@ -63,16 +63,16 @@ namespace
             const auto wrist = fg::TransformUtil::GetWorldMatrix(registry, body) *
                                joints[hand - skeleton.names.begin()];
             // Centre between the thumb and curled middle finger in Hand.R space.
-            point = glm::vec3(wrist * glm::vec4(-.004f, .046f, -.028f, 1.f));
+            point = fra::Vec3(wrist * fra::Vec4(-.004f, .046f, -.028f, 1.f));
             found = true;
         });
         return found;
     }
 
-    bool LandingClear(fg::Physics &physics, glm::vec3 point)
+    bool LandingClear(fg::Physics &physics, fra::Vec3 point)
     {
         // Probe the character volume above the floor, including on the frame of arrival.
-        return physics.OverlapSphere(point + glm::vec3(0, .75f, 0), .45f).empty();
+        return physics.OverlapSphere(point + fra::Vec3(0, .75f, 0), .45f).empty();
     }
 
     bool AimAtWild(fr::Registry &registry, fr::Entity entity, PartyThrow &shot)
@@ -88,7 +88,7 @@ namespace
         registry.TryGetComponents<PokemonEffects>(entity, [&](PokemonEffects &fx) {
             bonus = Bag::StatusBonus(fx, stunned);
         });
-        shot.landing = fg::TransformUtil::GetWorldPose(registry, entity).position + glm::vec3(0, .5f, 0);
+        shot.landing = fg::TransformUtil::GetWorldPose(registry, entity).position + fra::Vec3(0, .5f, 0);
         shot.valid = false;
         registry.TryGetComponents<PokemonVitals>(entity, [&](PokemonVitals &v) {
             shot.capture.chance = Bag::CatchChance(shot.ball.id, v.hp, v.maxHp, level, bonus);
@@ -181,14 +181,14 @@ namespace
 
     /// Lands the Pokémon between the trainer and the wild, ready to fight it.
     bool AimForBattle(fr::Registry &registry, fg::Physics &physics, const fg::QueryFilter &filter,
-                      fr::Entity wild, glm::vec3 feet, PartyThrow &shot)
+                      fr::Entity wild, fra::Vec3 feet, PartyThrow &shot)
     {
         if(!ActiveWild(registry, wild)) return false;
         const auto foe = fg::TransformUtil::GetWorldPose(registry, wild).position;
-        glm::vec3 back {feet.x - foe.x, 0.f, feet.z - foe.z};
-        back = glm::length(back) > .001f ? glm::normalize(back) : glm::vec3(0, 0, 1);
+        fra::Vec3 back {feet.x - foe.x, 0.f, feet.z - foe.z};
+        back = fra::Length(back) > .001f ? fra::Normalize(back) : fra::Vec3(0, 0, 1);
         const auto spot = foe + back * 2.f;
-        const auto ground = physics.Raycast(spot + glm::vec3(0, 1.5f, 0), {0, -1, 0}, 8.f, filter);
+        const auto ground = physics.Raycast(spot + fra::Vec3(0, 1.5f, 0), {0, -1, 0}, 8.f, filter);
         shot.opponent = registry.HandleOf(wild);
         shot.wildTarget = true;
         shot.spawn = ground.hit ? ground.point : spot;
@@ -213,7 +213,7 @@ namespace
             party.noticeTimer = 2.f;
             return;
         }
-        glm::vec3 foe {};
+        fra::Vec3 foe {};
         if(wild) foe = fg::TransformUtil::GetWorldPose(svc.registry, *wild).position;
         const auto pokemon = PartyOps::HandleSlotRequest(svc, party, trainer, shot.slot, shot.spawn,
                                                          wild ? &foe : nullptr);
@@ -234,7 +234,7 @@ namespace
         {
             const auto next = shot.position(float(i) / steps);
             const auto segment = next - previous;
-            const float length = glm::length(segment);
+            const float length = fra::Length(segment);
             if(length > .0001f)
             {
                 const auto hit = physics.SphereCast(previous, segment / length, .14f, length, filter);
@@ -248,25 +248,25 @@ namespace
     void UpdateTarget(fr::Registry &registry, fg::Physics &physics, fr::Entity source, PartyThrow &shot)
     {
         const auto feet = fg::TransformUtil::GetWorldPose(registry, source).position;
-        glm::vec3 forward {};
+        fra::Vec3 forward {};
         registry.CreateMutation()->Each([&](fr::Entity entity, fg::CameraComponent &camera) {
             if(camera.primary)
                 forward = fg::TransformUtil::GetWorldPose(registry, entity).rotation *
-                          glm::vec3(0, 0, -1);
+                          fra::Vec3(0, 0, -1);
         });
-        glm::vec3 flat {forward.x, 0.f, forward.z};
-        if(glm::length(flat) < .001f)
+        fra::Vec3 flat {forward.x, 0.f, forward.z};
+        if(fra::Length(flat) < .001f)
         {
             shot.valid = false;
             shot.landing = shot.spawn = feet;
             return;
         }
-        flat = glm::normalize(flat);
+        flat = fra::Normalize(flat);
         // The camera rests 18° below the horizon; from there, looking up or down tilts the throw.
-        constexpr float kRestPitch = glm::radians(18.f);
-        const float cameraPitch = std::asin(std::clamp(glm::normalize(forward).y, -1.f, 1.f));
-        const float elevation = std::clamp(cameraPitch + kRestPitch, glm::radians(-45.f), glm::radians(55.f));
-        const auto direction = flat * std::cos(elevation) + glm::vec3(0, std::sin(elevation), 0);
+        constexpr float kRestPitch = fra::Radians(18.f);
+        const float cameraPitch = std::asin(std::clamp(fra::Normalize(forward).y, -1.f, 1.f));
+        const float elevation = std::clamp(cameraPitch + kRestPitch, fra::Radians(-45.f), fra::Radians(55.f));
+        const auto direction = flat * std::cos(elevation) + fra::Vec3(0, std::sin(elevation), 0);
         fg::QueryFilter filter {};
         filter.ignoreEntity = static_cast<std::uint64_t>(source);
         const bool capture = shot.capturing();
@@ -277,12 +277,12 @@ namespace
         shot.landing = shot.origin + direction * distance;
         // A Pokémon stands on the floor under the landing, backed off any wall it struck.
         const auto above = shot.landing - flat * (wall.hit ? .4f : 0.f);
-        const auto ground = physics.Raycast(above + glm::vec3(0, 1.5f, 0), {0, -1, 0}, 40.f, filter);
+        const auto ground = physics.Raycast(above + fra::Vec3(0, 1.5f, 0), {0, -1, 0}, 40.f, filter);
         shot.spawn = ground.hit ? ground.point : above;
-        const glm::vec2 reach {shot.spawn.x - feet.x, shot.spawn.z - feet.z};
+        const fra::Vec2 reach {shot.spawn.x - feet.x, shot.spawn.z - feet.z};
         // A ball needs no room to land; a Pokémon needs open floor.
         shot.valid = capture ? distance >= 1.f :
-                     glm::length(reach) >= 1.3f && ground.hit && ground.normal.y > .65f &&
+                     fra::Length(reach) >= 1.3f && ground.hit && ground.normal.y > .65f &&
                      !registry.HasComponent<CharacterControllerComponent>(
                          static_cast<fr::Entity>(ground.entityId)) &&
                      LandingClear(physics, shot.spawn);
@@ -385,7 +385,7 @@ void ReleasePokemonSystem::Update(float dt)
         shot.progress = std::min(1.f, shot.progress + dt / shot.flightTime());
         // Test each section of the arc so a moving wild can enter or leave the path.
         const auto segment = shot.position(shot.progress) - previous;
-        const float length = glm::length(segment);
+        const float length = fra::Length(segment);
         fg::QueryFilter filter {};
         filter.ignoreEntity = static_cast<std::uint64_t>(trainer);
         fg::RaycastHit hit {};
@@ -454,7 +454,7 @@ void ReleasePokemonSystem::Update(float dt)
         if(!SamplePalm(*mRegistry, *mAssets, mAnimation.get(), trainer,
                                             shot.origin, clipTime))
             shot.origin = fg::TransformUtil::GetWorldPose(*mRegistry, trainer).position +
-                          glm::vec3(0, 1.2f, 0);
+                          fra::Vec3(0, 1.2f, 0);
         UpdateTarget(*mRegistry, *mPhysics, trainer, shot);
         if(shot.phase == Phase::Charge && !held)
         {
@@ -538,17 +538,17 @@ void ReleasePokemonSystem::updateBall(const PartyThrow &shot)
         });
     }
     if(resolving && mBallAnimation) mBallAnimation->apply(*mRegistry, shot.capture);
-    const glm::vec3 pos = shot.position(shot.progress);
-    glm::quat spin = glm::angleAxis(shot.progress * 12.56637f, glm::vec3(1, 0, 0));
+    const fra::Vec3 pos = shot.position(shot.progress);
+    fra::Quat spin = fra::AngleAxis(shot.progress * 12.56637f, fra::Vec3(1, 0, 0));
     if(resolving)
     {
         const auto back = shot.origin - shot.landing;
-        spin = glm::angleAxis(std::atan2(back.x, back.z), glm::vec3(0, 1, 0));
+        spin = fra::AngleAxis(std::atan2(back.x, back.z), fra::Vec3(0, 1, 0));
     }
     mRegistry->TryGetComponents<fg::TransformComponent>(mBall, [&](fg::TransformComponent &t) {
         t.position = pos;
         t.rotation = spin;
-        t.scale = glm::vec3(resolving ? .11f : .072f);
+        t.scale = fra::Vec3(resolving ? .11f : .072f);
     });
     fg::TransformUtil::MarkDirty(*mRegistry, mBall);
 }

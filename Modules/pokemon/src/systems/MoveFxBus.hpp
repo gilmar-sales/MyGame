@@ -2,7 +2,7 @@
 
 #include <Freyr/Freyr.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -28,10 +28,10 @@ struct MoveFxEvent
     std::string moveId;
     fr::Entity  author   = fr::NullEntity;
     fr::Entity  target   = fr::NullEntity;
-    glm::vec3   origin {};
-    glm::vec3   dir {0.0f, 0.0f, 1.0f};
-    glm::vec3   end {};
-    glm::vec3   normal {0.0f, 1.0f, 0.0f};
+    fra::Vec3   origin {};
+    fra::Vec3   dir {0.0f, 0.0f, 1.0f};
+    fra::Vec3   end {};
+    fra::Vec3   normal {0.0f, 1.0f, 0.0f};
     float       value = 0.0f;
     float       beamWidth = 0.0f;
 };

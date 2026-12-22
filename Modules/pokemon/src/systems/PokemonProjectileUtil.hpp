@@ -22,8 +22,7 @@
 #include <Freya/Asset/Material.hpp>
 #include <Freya/Core/ParticleEmitter.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -67,7 +66,7 @@ namespace PokemonProjectileUtil
         return id;
     }
 
-    [[nodiscard]] inline glm::vec3 SpreadDir(const glm::vec3 &forward, float spreadRad)
+    [[nodiscard]] inline fra::Vec3 SpreadDir(const fra::Vec3 &forward, float spreadRad)
     {
         thread_local std::mt19937 rng {std::random_device {}()};
         if(spreadRad <= 1e-4f)
@@ -75,17 +74,17 @@ namespace PokemonProjectileUtil
             return forward;
         }
 
-        glm::vec3 up {0.0f, 1.0f, 0.0f};
-        glm::vec3 right = glm::cross(forward, up);
-        if(glm::dot(right, right) < 1e-6f)
+        fra::Vec3 up {0.0f, 1.0f, 0.0f};
+        fra::Vec3 right = fra::Cross(forward, up);
+        if(fra::Dot(right, right) < 1e-6f)
         {
-            right = glm::cross(forward, glm::vec3 {1.0f, 0.0f, 0.0f});
+            right = fra::Cross(forward, fra::Vec3 {1.0f, 0.0f, 0.0f});
         }
-        right           = glm::normalize(right);
-        const glm::vec3 bilat = glm::normalize(glm::cross(right, forward));
+        right           = fra::Normalize(right);
+        const fra::Vec3 bilat = fra::Normalize(fra::Cross(right, forward));
 
         std::uniform_real_distribution<float> dist(-spreadRad, spreadRad);
-        return glm::normalize(forward + right * dist(rng) + bilat * dist(rng));
+        return fra::Normalize(forward + right * dist(rng) + bilat * dist(rng));
     }
 
     [[nodiscard]] inline bool TryResolveRazorLeaf(fg::AssetRegistry *assets,
@@ -129,7 +128,7 @@ namespace PokemonProjectileUtil
 
         return registry.CreateEntity(
             fg::NameComponent {.name = "LeechSeed"},
-            fg::TransformComponent {.scale = glm::vec3 {0.22f}},
+            fg::TransformComponent {.scale = fra::Vec3 {0.22f}},
             fg::MeshComponent {.meshId = primitives.GetMesh(fg::PrimitiveType::Sphere)},
             fg::MaterialComponent {.materialId = SeedMaterial(primitives)});
     }
@@ -148,7 +147,7 @@ namespace PokemonProjectileUtil
                 if(auto texture = assets->LoadTexture("Textures/VFX/coal.png"))
                 {
                     info.albedo = fg::AsTextureHandle(texture->textureId);
-                    info.albedoFactor = glm::vec4(1.0f);
+                    info.albedoFactor = fra::Vec4(1.0f);
                     info.emissive = info.albedo;
                     info.emissiveFactor = {0.75f, 0.55f, 0.25f};
                 }
@@ -159,7 +158,7 @@ namespace PokemonProjectileUtil
     }
 
     [[nodiscard]] inline fg::ParticleEmitterComponent MakeTrail(ProjectileStyle style,
-                                                               const glm::vec3 &dir)
+                                                               const fra::Vec3 &dir)
     {
         fg::ParticleEmitterComponent component {};
         if(style != ProjectileStyle::Leaf && style != ProjectileStyle::Ember)
@@ -168,7 +167,7 @@ namespace PokemonProjectileUtil
         }
         fra::ParticleEmitter emitter {};
         emitter.velocity       = -dir * 0.6f;
-        emitter.velocityJitter = glm::vec3 {0.12f};
+        emitter.velocityJitter = fra::Vec3 {0.12f};
         emitter.blend          = fra::BillboardBlend::Additive;
         emitter.maxParticles   = 32;
         if(style == ProjectileStyle::Leaf)
@@ -197,7 +196,7 @@ namespace PokemonProjectileUtil
 
     inline void SpawnForMove(fr::Registry &registry, fg::PrimitiveMeshFactory &primitives,
                              fg::AssetRegistry *assets, fr::Entity owner, const MoveDef &base,
-                             const glm::vec3 &origin, const glm::vec3 &forwardFlat, float charge = 0.f,
+                             const fra::Vec3 &origin, const fra::Vec3 &forwardFlat, float charge = 0.f,
                              fg::Scene *scene = nullptr)
     {
         const MoveDef move = MoveCharge::Apply(base, charge);
@@ -234,7 +233,7 @@ namespace PokemonProjectileUtil
         const float damageScale = leech ? 1.0f : (1.35f / static_cast<float>(count));
         const std::int64_t kind = leech ? 1 : 0;
 
-        const glm::vec3 spawnBase =
+        const fra::Vec3 spawnBase =
             MoveTrajectory::Spawn(origin, forwardFlat);
 
         for(int i = 0; i < count; ++i)
@@ -243,7 +242,7 @@ namespace PokemonProjectileUtil
             {
                 // Reserve the central lane for the aim direction.
                 const float lane = count > 1 ? 2.0f * i / (count - 1) - 1.0f : 0.0f;
-                const glm::vec3 direction =
+                const fra::Vec3 direction =
                     MoveTrajectory::LaneDirection(move, forwardFlat, lane);
                 const bool fire = style == ProjectileStyle::Ember;
                 PokemonProjectile shot {.owner = static_cast<std::int64_t>(owner),
@@ -265,7 +264,7 @@ namespace PokemonProjectileUtil
                     registry.CreateEntity(
                         fg::NameComponent {.name = "Ember"},
                         fg::TransformComponent {.position = spawnBase,
-                                                .scale = glm::vec3(2.0f, 1.75f, 2.2f) * scale},
+                                                .scale = fra::Vec3(2.0f, 1.75f, 2.2f) * scale},
                         fg::MeshComponent {.meshId = fallbackMesh, .castShadows = true},
                         fg::MaterialComponent {.materialId = CoalMaterial(primitives, assets)},
                         MakeTrail(style, direction), shot);
@@ -273,7 +272,7 @@ namespace PokemonProjectileUtil
                 else
                 {
                     fg::BillboardComponent bubble;
-                    bubble.size = glm::vec2(radius * 2.45f);
+                    bubble.size = fra::Vec2(radius * 2.45f);
                     if(assets)
                     {
                         if(auto image = assets->LoadTexture("Textures/VFX/bubble.png"))
@@ -287,49 +286,49 @@ namespace PokemonProjectileUtil
                 }
                 continue;
             }
-            glm::vec3 dir = SpreadDir(forwardFlat, move.projectileSpread);
+            fra::Vec3 dir = SpreadDir(forwardFlat, move.projectileSpread);
             // Slight vertical bias so the volley reads as a leaf burst.
             if(leafStyle)
             {
                 thread_local std::mt19937 rng {std::random_device {}()};
                 std::uniform_real_distribution<float> lift(-0.12f, 0.18f);
-                dir = glm::normalize(dir + glm::vec3 {0.0f, lift(rng), 0.0f});
+                dir = fra::Normalize(dir + fra::Vec3 {0.0f, lift(rng), 0.0f});
             }
 
-            glm::vec3 vel = dir * speed;
+            fra::Vec3 vel = dir * speed;
             vel.y += MoveTrajectory::LaunchLift(move);
-            glm::vec3       pos = spawnBase;
+            fra::Vec3       pos = spawnBase;
             if(!leech)
             {
                 // Stagger flakes a bit so the burst isn't a single blob.
                 thread_local std::mt19937 rng {std::random_device {}()};
                 std::uniform_real_distribution<float> jitter(-0.12f, 0.12f);
-                pos += glm::vec3 {jitter(rng), jitter(rng) * 0.5f, jitter(rng)};
+                pos += fra::Vec3 {jitter(rng), jitter(rng) * 0.5f, jitter(rng)};
             }
 
-            const glm::quat baseRot =
-                glm::quatLookAt(-glm::normalize(vel), glm::vec3 {0.0f, 1.0f, 0.0f});
+            const fra::Quat baseRot =
+                fra::LookRotation(-fra::Normalize(vel), fra::Vec3 {0.0f, 1.0f, 0.0f});
 
             // Razor leaves spin in flight; seeds keep a stable facing.
-            glm::vec3 spinAxis {0.0f, 1.0f, 0.0f};
+            fra::Vec3 spinAxis {0.0f, 1.0f, 0.0f};
             float     spinSpeed = 0.0f;
             float     spinAngle = 0.0f;
-            glm::quat rot       = baseRot;
+            fra::Quat rot       = baseRot;
             if(leafStyle)
             {
                 thread_local std::mt19937 rng {std::random_device {}()};
                 std::uniform_real_distribution<float> axisDist(-1.0f, 1.0f);
                 std::uniform_real_distribution<float> speedDist(9.0f, 18.0f);
                 std::uniform_real_distribution<float> angleDist(0.0f, 6.2831853f);
-                glm::vec3 axis {axisDist(rng), axisDist(rng), axisDist(rng)};
-                if(glm::dot(axis, axis) < 1e-4f)
+                fra::Vec3 axis {axisDist(rng), axisDist(rng), axisDist(rng)};
+                if(fra::Dot(axis, axis) < 1e-4f)
                 {
-                    axis = glm::vec3 {0.0f, 1.0f, 0.0f};
+                    axis = fra::Vec3 {0.0f, 1.0f, 0.0f};
                 }
-                spinAxis  = glm::normalize(axis);
+                spinAxis  = fra::Normalize(axis);
                 spinSpeed = speedDist(rng);
                 spinAngle = angleDist(rng);
-                rot = baseRot * glm::angleAxis(spinAngle, spinAxis);
+                rot = baseRot * fra::AngleAxis(spinAngle, spinAxis);
             }
 
             const PokemonProjectile shot {.owner       = static_cast<std::int64_t>(owner),
@@ -361,7 +360,7 @@ namespace PokemonProjectileUtil
             }
             registry.CreateEntity(
                 fg::NameComponent {.name = "RazorLeaf"},
-                fg::TransformComponent {.position = pos, .scale = glm::vec3 {scale}, .rotation = rot},
+                fg::TransformComponent {.position = pos, .scale = fra::Vec3 {scale}, .rotation = rot},
                 fg::MeshComponent {.meshId = leafMesh, .castShadows = true},
                 fg::MaterialComponent {.materialId = leafMat},
                 MakeTrail(style, dir), shot);
@@ -370,8 +369,8 @@ namespace PokemonProjectileUtil
 
     // Back-compat for callers without an AssetRegistry (falls back to spheres).
     inline void SpawnForMove(fr::Registry &registry, fg::PrimitiveMeshFactory &primitives,
-                             fr::Entity owner, const MoveDef &move, const glm::vec3 &origin,
-                             const glm::vec3 &forwardFlat)
+                             fr::Entity owner, const MoveDef &move, const fra::Vec3 &origin,
+                             const fra::Vec3 &forwardFlat)
     {
         SpawnForMove(registry, primitives, nullptr, owner, move, origin, forwardFlat);
     }

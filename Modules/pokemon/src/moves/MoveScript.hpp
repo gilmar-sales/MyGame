@@ -24,7 +24,7 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <memory>
 #include <string_view>
@@ -38,7 +38,7 @@ struct MoveHitCtx
     fr::Entity caster = fr::NullEntity;
     fr::Entity target = fr::NullEntity;
     const MoveDef &move;
-    glm::vec3 hitPos {};
+    fra::Vec3 hitPos {};
 };
 
 struct MoveCastCtx
@@ -50,8 +50,8 @@ struct MoveCastCtx
     fg::AssetRegistry *assets = nullptr;
     fr::Entity caster = fr::NullEntity;
     const MoveDef &move;
-    glm::vec3 origin {};
-    glm::vec3 forward {};
+    fra::Vec3 origin {};
+    fra::Vec3 forward {};
 };
 
 class MoveScript

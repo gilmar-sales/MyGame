@@ -1,6 +1,6 @@
 #pragma once
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -29,7 +29,7 @@ struct StatusEffectInfo
 {
     std::string_view name;
     std::string_view abbrev;
-    glm::vec4        color;
+    fra::Vec4        color;
     /// Relative to Resources/. Missing files fall back to a solid chip in the HUD.
     std::string_view iconPath;
     /// Timers stop while the Pokémon waits in the party (it is not simulated there).

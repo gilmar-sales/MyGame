@@ -9,7 +9,7 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 namespace WildPhysics
 {
@@ -19,8 +19,8 @@ namespace WildPhysics
     inline constexpr float     kMass         = 70.0f;
     inline constexpr float     kFriction     = 0.5f;
     inline constexpr float     kRestitution  = 0.0f;
-    inline constexpr glm::vec3 kCenterOffset {0.0f, 0.5f, 0.0f};
-    inline constexpr glm::vec3 kHalfExtents {0.5f, 0.5f, 0.5f};
+    inline constexpr fra::Vec3 kCenterOffset {0.0f, 0.5f, 0.0f};
+    inline constexpr fra::Vec3 kHalfExtents {0.5f, 0.5f, 0.5f};
 
     inline void EnsureRigidBody(fr::Registry &registry, fr::Entity entity)
     {

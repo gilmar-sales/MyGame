@@ -11,8 +11,7 @@
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <optional>
@@ -532,7 +531,7 @@ void CharacterMovementSystem::Update(float deltaTime)
     const bool sprint = mInput->IsDown("Sprint") || mSprintToggled;
     const float speed      = crouch ? kCrouchSpeed : (sprint ? kRunSpeed : kMoveSpeed);
 
-    glm::quat cameraRotation {1.0f, 0.0f, 0.0f, 0.0f};
+    fra::Quat cameraRotation {0.0f, 0.0f, 0.0f, 1.0f};
     bool      hasCamera = false;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::NameComponent &name, fg::TransformComponent &) {
@@ -561,20 +560,20 @@ void CharacterMovementSystem::Update(float deltaTime)
                 return;
             }
 
-            glm::vec3 desired;
+            fra::Vec3 desired;
             if(hasCamera)
             {
-                const glm::vec3 forward = cameraRotation * glm::vec3 {0.0f, 0.0f, -1.0f};
-                glm::vec3       flatForward {forward.x, 0.0f, forward.z};
-                if(glm::dot(flatForward, flatForward) < 1e-8f)
+                const fra::Vec3 forward = cameraRotation * fra::Vec3 {0.0f, 0.0f, -1.0f};
+                fra::Vec3       flatForward {forward.x, 0.0f, forward.z};
+                if(fra::Dot(flatForward, flatForward) < 1e-8f)
                 {
                     desired = {horizontal, 0.0f, -vertical};
                 }
                 else
                 {
-                    flatForward = glm::normalize(flatForward);
-                    const glm::vec3 right =
-                        glm::normalize(glm::cross(flatForward, glm::vec3 {0.0f, 1.0f, 0.0f}));
+                    flatForward = fra::Normalize(flatForward);
+                    const fra::Vec3 right =
+                        fra::Normalize(fra::Cross(flatForward, fra::Vec3 {0.0f, 1.0f, 0.0f}));
                     desired = right * horizontal + flatForward * vertical;
                 }
             }
@@ -583,12 +582,12 @@ void CharacterMovementSystem::Update(float deltaTime)
                 desired = {horizontal, 0.0f, -vertical};
             }
 
-            const glm::vec3 planarInput {desired.x, 0.0f, desired.z};
-            const float     planarLenSq = glm::dot(planarInput, planarInput);
-            glm::vec2       intent {0.0f};
+            const fra::Vec3 planarInput {desired.x, 0.0f, desired.z};
+            const float     planarLenSq = fra::Dot(planarInput, planarInput);
+            fra::Vec2       intent {0.0f};
             if(planarLenSq > 1e-8f)
             {
-                const glm::vec3 n = glm::normalize(planarInput) * speed;
+                const fra::Vec3 n = fra::Normalize(planarInput) * speed;
                 intent            = {n.x, n.z};
             }
 
@@ -605,15 +604,15 @@ void CharacterMovementSystem::Update(float deltaTime)
                     });
             }
             const bool grounded = ground.grounded && !onCharacter;
-            const glm::vec3 measured = mPhysics->GetCharacterVelocity(entity);
+            const fra::Vec3 measured = mPhysics->GetCharacterVelocity(entity);
             const float verticalSpeed = measured.y;
 
             // Seed from the real pose on spawn, control switch, teleport or after a lock.
             const auto  pose = fg::TransformUtil::GetWorldPose(*mRegistry, entity);
-            const glm::vec2 posXZ {pose.position.x, pose.position.z};
+            const fra::Vec2 posXZ {pose.position.x, pose.position.z};
             const bool  teleported =
                 mLoco.initialized && entity == mLocoEntity &&
-                glm::length(posXZ - mLastPosXZ) >
+                fra::Length(posXZ - mLastPosXZ) >
                     kTeleportDistance + kRunSpeed * deltaTime * 2.0f;
             if(!mLoco.initialized || entity != mLocoEntity || teleported)
             {
@@ -642,7 +641,7 @@ void CharacterMovementSystem::Update(float deltaTime)
             in.intent      = intent;
             if(controller.throwAiming && hasCamera)
             {
-                const auto forward = cameraRotation * glm::vec3(0, 0, -1);
+                const auto forward = cameraRotation * fra::Vec3(0, 0, -1);
                 in.facing = {forward.x, forward.z};
                 in.hasFacing = Locomotion::HasLength(in.facing);
             }
@@ -668,22 +667,22 @@ void CharacterMovementSystem::Update(float deltaTime)
             mIntentTime   = hasIntent ? mIntentTime + deltaTime : 0.0f;
             mNoIntentTime = hasIntent ? 0.0f : mNoIntentTime + deltaTime;
 
-            glm::vec2 velocity = step.velocity;
+            fra::Vec2 velocity = step.velocity;
             if(onCharacter && verticalSpeed <= ground.velocity.y)
             {
                 velocity = Locomotion::SlideOffCharacter(
                     velocity, {ground.velocity.x, ground.velocity.z},
                     {ground.normal.x, ground.normal.z}, step.yaw);
             }
-            const glm::vec3 desired3 {velocity.x, desiredY, velocity.y};
-            const float     planarSpeed = glm::length(velocity);
+            const fra::Vec3 desired3 {velocity.x, desiredY, velocity.y};
+            const float     planarSpeed = fra::Length(velocity);
 
             // Face only while there is input or the body is still turning (keeps last facing).
             if(in.hasFacing || Locomotion::HasLength(intent) || step.turning)
             {
                 // Only turn when the heading changes; pose.rotation is the last facing we set.
-                const glm::quat facing = Locomotion::YawToQuat(step.yaw);
-                if(std::abs(glm::dot(pose.rotation, facing)) < 1.0f - 1e-6f)
+                const fra::Quat facing = Locomotion::YawToQuat(step.yaw);
+                if(std::abs(fra::Dot(pose.rotation, facing)) < 1.0f - 1e-6f)
                 {
                     mPhysics->SetCharacterFacing(entity, facing);
                 }

@@ -75,7 +75,7 @@ void WildLocomotionSystem::Update(float deltaTime)
                 return;
             }
 
-            const glm::vec3 meas = mPhysics->GetCharacterVelocity(entity);
+            const fra::Vec3 meas = mPhysics->GetCharacterVelocity(entity);
 
             const Locomotion::Settings settings = Locomotion::Scale(
                 baseSettings, {ai.profAccel, ai.profBrake, ai.profTurn});
@@ -119,7 +119,7 @@ void WildLocomotionSystem::Update(float deltaTime)
 
             if(yawChanged)
             {
-                const glm::vec2 f = Locomotion::Front(o.yaw);
+                const fra::Vec2 f = Locomotion::Front(o.yaw);
                 ai.faceDirX       = f.x;
                 ai.faceDirZ       = f.y;
                 mPhysics->SetCharacterFacing(entity, Locomotion::YawToQuat(o.yaw));

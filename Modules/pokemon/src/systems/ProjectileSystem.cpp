@@ -12,7 +12,7 @@
 #include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -33,7 +33,7 @@ void ProjectileSystem::Update(float deltaTime)
         return;
     }
 
-    std::vector<std::pair<fr::Entity, glm::vec3>> candidates;
+    std::vector<std::pair<fr::Entity, fra::Vec3>> candidates;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, PokemonVitals &vitals, fg::TransformComponent &) {
             if(vitals.knockedOut)
@@ -83,9 +83,9 @@ void ProjectileSystem::Update(float deltaTime)
                 for(const auto &[target, feet] : candidates)
                 {
                     const auto offset = feet - transform.position;
-                    const float height = glm::dot(offset, proj.groundNormal);
+                    const float height = fra::Dot(offset, proj.groundNormal);
                     if(target == owner || std::abs(height) > 0.36f ||
-                       glm::length(offset - height * proj.groundNormal) > proj.radius ||
+                       fra::Length(offset - height * proj.groundNormal) > proj.radius ||
                        !PokemonCombat::IsHostile(*mRegistry, owner, target) ||
                        StatusEffects::Has(*mRegistry, target, StatusEffectKind::Burn))
                     {
@@ -103,7 +103,7 @@ void ProjectileSystem::Update(float deltaTime)
             }
 
             const bool coal = def->projectileStyle == ProjectileStyle::Ember;
-            glm::vec3 vel {proj.velX, proj.velY, proj.velZ};
+            fra::Vec3 vel {proj.velX, proj.velY, proj.velZ};
             const float t = proj.flightTime;
             proj.flightTime += deltaTime;
             const bool ballistic = MoveTrajectory::IsBallistic(def->projectileStyle);
@@ -119,44 +119,44 @@ void ProjectileSystem::Update(float deltaTime)
                 mRegistry->TryGetComponents<fg::BillboardComponent>(entity,
                     [&](fg::BillboardComponent &bubble) {
                         const float pulse = std::sin(t * 12 + proj.wavePhase);
-                        bubble.size = glm::vec2(proj.radius * (2.45f + pulse * 0.22f));
+                        bubble.size = fra::Vec2(proj.radius * (2.45f + pulse * 0.22f));
                     });
-                const auto side = glm::normalize(glm::vec3 {vel.z, 0, -vel.x});
+                const auto side = fra::Normalize(fra::Vec3 {vel.z, 0, -vel.x});
                 auto drift = [&](float age) {
                     const float phase = proj.wavePhase;
                     return side * (0.18f * std::sin(11 * age + phase) +
                                    0.055f * std::sin(23 * age - phase)) +
-                           glm::vec3 {0, 0.22f * age + 0.13f * std::sin(14 * age + phase), 0};
+                           fra::Vec3 {0, 0.22f * age + 0.13f * std::sin(14 * age + phase), 0};
                 };
                 vel += (drift(proj.flightTime) - drift(t)) / deltaTime;
             }
-            const float     speed = glm::length(vel);
+            const float     speed = fra::Length(vel);
             if(speed < 1e-4f)
             {
                 toDestroy.push_back(entity);
                 return;
             }
 
-            const glm::vec3 dir      = vel / speed;
-            const glm::vec3 oldPos   = transform.position;
-            const glm::vec3 newPos   = oldPos + vel * deltaTime;
+            const fra::Vec3 dir      = vel / speed;
+            const fra::Vec3 oldPos   = transform.position;
+            const fra::Vec3 newPos   = oldPos + vel * deltaTime;
             transform.position       = newPos;
-            const glm::quat baseRot =
+            const fra::Quat baseRot =
                 std::abs(dir.y) > 0.999f ? transform.rotation :
-                glm::quatLookAt(-dir, glm::vec3 {0.0f, 1.0f, 0.0f});
+                fra::LookRotation(-dir, fra::Vec3 {0.0f, 1.0f, 0.0f});
             if(proj.kind == 0 && std::abs(proj.spinSpeed) > 1e-4f)
             {
                 proj.spinAngle += proj.spinSpeed * deltaTime;
-                glm::vec3 axis {proj.spinAxisX, proj.spinAxisY, proj.spinAxisZ};
-                if(glm::dot(axis, axis) < 1e-6f)
+                fra::Vec3 axis {proj.spinAxisX, proj.spinAxisY, proj.spinAxisZ};
+                if(fra::Dot(axis, axis) < 1e-6f)
                 {
-                    axis = glm::vec3 {0.0f, 1.0f, 0.0f};
+                    axis = fra::Vec3 {0.0f, 1.0f, 0.0f};
                 }
                 else
                 {
-                    axis = glm::normalize(axis);
+                    axis = fra::Normalize(axis);
                 }
-                transform.rotation = baseRot * glm::angleAxis(proj.spinAngle, axis);
+                transform.rotation = baseRot * fra::AngleAxis(proj.spinAngle, axis);
             }
             else
             {
@@ -166,7 +166,7 @@ void ProjectileSystem::Update(float deltaTime)
 
             fr::Entity hit = fr::NullEntity;
             const bool bubble = def->projectileStyle == ProjectileStyle::Bubble;
-            glm::vec3 contact = newPos;
+            fra::Vec3 contact = newPos;
 
             if(mPhysics)
             {
@@ -242,8 +242,8 @@ void ProjectileSystem::Update(float deltaTime)
                     {
                         continue;
                     }
-                    const glm::vec3 to = pos + glm::vec3 {0.0f, 0.55f, 0.0f} - newPos;
-                    const float     d  = glm::length(to);
+                    const fra::Vec3 to = pos + fra::Vec3 {0.0f, 0.55f, 0.0f} - newPos;
+                    const float     d  = fra::Length(to);
                     if(d < bestDist)
                     {
                         bestDist = d;
@@ -261,7 +261,7 @@ void ProjectileSystem::Update(float deltaTime)
             // Leech Seed sticks + links here; its visuals tick in LeechSeedFxSystem.
             if(MoveScript *script = FindMoveScript(def->id))
             {
-                const glm::vec3 hitPos = newPos;
+                const fra::Vec3 hitPos = newPos;
                 MoveHitCtx ctx {.registry  = *mRegistry,
                                 .physics   = mPhysics,
                                 .animation = mAnimation,

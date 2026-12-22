@@ -25,7 +25,7 @@ MoveCombatSystem::MoveCombatSystem(const skr::Arc<fr::Registry> &registry,
 
 void MoveCombatSystem::Update(float deltaTime)
 {
-    std::vector<std::pair<fr::Entity, glm::vec3>> candidates;
+    std::vector<std::pair<fr::Entity, fra::Vec3>> candidates;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, PokemonVitals &vitals, fg::TransformComponent &) {
             if(vitals.knockedOut)
@@ -44,8 +44,8 @@ void MoveCombatSystem::Update(float deltaTime)
     {
         fr::Entity owner = fr::NullEntity;
         const MoveDef *def = nullptr;
-        glm::vec3 origin {};
-        glm::vec3 forward {};
+        fra::Vec3 origin {};
+        fra::Vec3 forward {};
         float charge = 0.f;
     };
     std::vector<PendingSpawn> pendingSpawns;
@@ -95,8 +95,8 @@ void MoveCombatSystem::Update(float deltaTime)
 
             const MoveDef charged = MoveCharge::Apply(*base, combat.castCharge);
             const MoveDef *def = &charged;
-            const glm::vec3 forward {combat.forwardX, 0.0f, combat.forwardZ};
-            const glm::vec3 origin {combat.originX, combat.originY, combat.originZ};
+            const fra::Vec3 forward {combat.forwardX, 0.0f, combat.forwardZ};
+            const fra::Vec3 origin {combat.originX, combat.originY, combat.originZ};
 
             auto finishAndCooldown = [&]() {
                 if(def->chargeSpeed > 0.0f || combat.savedMaxStrength >= 0.0f)
@@ -120,13 +120,13 @@ void MoveCombatSystem::Update(float deltaTime)
                 combat.busyTimer = 0.25f;
             };
 
-            auto applyHitIfNeeded = [&](const glm::vec3 &probePos) -> bool {
+            auto applyHitIfNeeded = [&](const fra::Vec3 &probePos) -> bool {
                 if(combat.damageApplied)
                 {
                     return false;
                 }
-                const glm::vec3 probe =
-                    probePos + glm::vec3 {0.0f, 0.6f, 0.0f} + forward * 0.35f;
+                const fra::Vec3 probe =
+                    probePos + fra::Vec3 {0.0f, 0.6f, 0.0f} + forward * 0.35f;
                 const fr::Entity target = PokemonCombat::FindTarget(
                     *mRegistry, mPhysics, entity, probe, forward, *def, candidates);
                 if(target == fr::NullEntity)
@@ -177,15 +177,15 @@ void MoveCombatSystem::Update(float deltaTime)
                         std::min(1.0f, combat.motionT + deltaTime / duration);
                     combat.phaseTimer = std::max(0.0f, combat.phaseTimer - deltaTime);
 
-                    const glm::vec3 pos =
+                    const fra::Vec3 pos =
                         fg::TransformUtil::GetWorldPose(*mRegistry, entity).position;
                     const float traveled =
-                        glm::length(glm::vec3 {pos.x - origin.x, 0.0f, pos.z - origin.z});
+                        fra::Length(fra::Vec3 {pos.x - origin.x, 0.0f, pos.z - origin.z});
 
                     const float remaining = std::max(0.f, def->lungeDistance - traveled);
                     const float speed = std::min(def->chargeSpeed, remaining / std::max(deltaTime, 1e-6f));
-                    glm::vec3 chargeVel = forward * speed;
-                    const glm::vec3 current = mPhysics->GetCharacterVelocity(entity);
+                    fra::Vec3 chargeVel = forward * speed;
+                    const fra::Vec3 current = mPhysics->GetCharacterVelocity(entity);
                     chargeVel.y            = current.y;
                     mPhysics->MoveCharacter(entity, chargeVel);
 
@@ -221,7 +221,7 @@ void MoveCombatSystem::Update(float deltaTime)
                 combat.motionT =
                     std::min(1.0f, combat.motionT + deltaTime / duration);
                 const float     t    = PokemonCombat::SmoothStep(combat.motionT);
-                const glm::vec3 pos  = origin + forward * (def->lungeDistance * t);
+                const fra::Vec3 pos  = origin + forward * (def->lungeDistance * t);
                 PokemonCombat::SetEntityWorldPos(*mRegistry, mPhysics, entity, pos);
                 applyHitIfNeeded(pos);
 
@@ -256,7 +256,7 @@ void MoveCombatSystem::Update(float deltaTime)
                 combat.motionT =
                     std::min(1.0f, combat.motionT + deltaTime / duration);
                 const float     t   = PokemonCombat::SmoothStep(combat.motionT);
-                const glm::vec3 pos = origin - forward * (def->recoilDistance * t);
+                const fra::Vec3 pos = origin - forward * (def->recoilDistance * t);
                 PokemonCombat::SetEntityWorldPos(*mRegistry, mPhysics, entity, pos);
                 if(combat.motionT < 1.0f)
                 {

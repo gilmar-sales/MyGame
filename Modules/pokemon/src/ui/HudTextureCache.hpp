@@ -2,7 +2,7 @@
 
 #include <Freya/Asset/TexturePool.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <cstdint>
 #include <filesystem>
@@ -24,7 +24,7 @@ class HudTextureCache
     [[nodiscard]] std::optional<fra::TextureHandle> File(const std::string &relativePath);
 
     /// Solid colour texture for @p color (cached per colour).
-    [[nodiscard]] fra::TextureHandle Solid(const glm::vec4 &color);
+    [[nodiscard]] fra::TextureHandle Solid(const fra::Vec4 &color);
 
   private:
     skr::Arc<fra::TexturePool>                                          mPool;

@@ -3,7 +3,7 @@
 #include <Frigga/ECS/Components/EntityRef.hpp>
 #include <Freyr/Freyr.hpp>
 
-#include <glm/vec3.hpp>
+#include <Freya/Math/Math.hpp>
 #include "components/Inventory.hpp"
 #include <cstdint>
 #include <string>
@@ -142,7 +142,7 @@ struct PokemonProjectile
     bool grounded = false;
     bool deflected = false;
     std::int64_t struck = -1;
-    glm::vec3 groundNormal {0.0f, 1.0f, 0.0f};
+    fra::Vec3 groundNormal {0.0f, 1.0f, 0.0f};
 };
 
 /// 0 = player, 1 = wild (same-team entities do not target each other).

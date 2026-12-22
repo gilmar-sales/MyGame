@@ -25,7 +25,7 @@ class WildAISystem: public fr::System
 
     /// Serial pre-pass: neighbour snapshot + obstacle/line-of-sight probes (physics queries
     /// stay out of the parallel phase).
-    void buildSnapshot(float deltaTime, bool hasPlayer, const glm::vec3 &playerPos);
+    void buildSnapshot(float deltaTime, bool hasPlayer, const fra::Vec3 &playerPos);
 
     WildBehavior::AgentGrid           mGrid;
     float                             mTime = 0.0f;

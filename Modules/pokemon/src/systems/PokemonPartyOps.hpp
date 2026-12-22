@@ -9,8 +9,7 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <string>
 #include <string_view>
@@ -56,8 +55,8 @@ namespace PartyOps
     /// Commits a landing or recall. Sets the notice and the switch cooldown. Returns the
     /// released Pokémon, or NullEntity. With `faceToward` it lands looking at that point.
     fr::Entity HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
-                                 int slot, const glm::vec3 &landing,
-                                 const glm::vec3 *faceToward = nullptr);
+                                 int slot, const fra::Vec3 &landing,
+                                 const fra::Vec3 *faceToward = nullptr);
 
     /// Frozen KO handling for the field Pokémon: keeps it on the ground and steady.
     void HoldFallen(const PartyServices &svc, fr::Entity pokemon);

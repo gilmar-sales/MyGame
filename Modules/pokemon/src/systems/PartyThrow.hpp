@@ -3,7 +3,7 @@
 #include "components/Inventory.hpp"
 #include "systems/CaptureSequence.hpp"
 #include <Freyr/Freyr.hpp>
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 #include <algorithm>
 #include <cmath>
 
@@ -27,7 +27,7 @@ struct PartyThrow
     enum class Phase { Idle, Wheel, Aim, Charge, Windup, Flight, Resolving };
     Phase phase = Phase::Idle;
     int slot = -1;
-    glm::vec2 cursor {};
+    fra::Vec2 cursor {};
     Bag::Stack ball {};
     float wheelTime = 0.f;
     bool scrolled = false;
@@ -36,10 +36,10 @@ struct PartyThrow
     fr::EntityHandle captureTarget {};
     /// Wild the released Pokémon will challenge on landing (empty for a plain landing).
     fr::EntityHandle opponent {};
-    glm::vec3 targetScale {1.f};
+    fra::Vec3 targetScale {1.f};
     bool capturing() const { return slot < 0 && ball.count > 0; }
     bool showWheel() const { return scrolled || wheelTime >= .15f; }
-    void wheelInput(float dt, glm::vec2 delta, int scroll)
+    void wheelInput(float dt, fra::Vec2 delta, int scroll)
     {
         wheelTime += dt;
         if(scroll)
@@ -48,7 +48,7 @@ struct PartyThrow
             slot = -1;
             cursor = {};
         }
-        else if(!scrolled || glm::length(delta) > .5f) point(delta);
+        else if(!scrolled || fra::Length(delta) > .5f) point(delta);
     }
 
     float power = 0.f;
@@ -56,7 +56,7 @@ struct PartyThrow
     float progress = 0.f;
     /// The ball flies from origin to landing; a released Pokémon then stands at spawn, the
     /// floor under the landing (they differ when the throw ends in the air or on a wall).
-    glm::vec3 origin {}, landing {}, spawn {};
+    fra::Vec3 origin {}, landing {}, spawn {};
     bool valid = false;
 
     bool busy() const { return phase != Phase::Idle; }
@@ -64,11 +64,11 @@ struct PartyThrow
 
     // Clockwise from twelve o'clock, in screen coordinates.
     static constexpr float sector = 3.14159265f / 3.f;
-    void point(glm::vec2 delta)
+    void point(fra::Vec2 delta)
     {
         cursor += delta / 12.f;
-        cursor /= std::max(1.f, glm::length(cursor));
-        slot = glm::length(cursor) < .18f ? -1 :
+        cursor /= std::max(1.f, fra::Length(cursor));
+        slot = fra::Length(cursor) < .18f ? -1 :
             (6 + int(std::round(std::atan2(cursor.x, -cursor.y) / sector))) % 6;
     }
 
@@ -82,9 +82,9 @@ struct PartyThrow
     float range() const { return 3.f + 47.f * power; }
     void charge(float dt) { power = std::clamp(power + dt / 1.2f, 0.f, 1.f); }
 
-    glm::vec3 position(float t) const
+    fra::Vec3 position(float t) const
     {
-        auto p = glm::mix(origin, landing, t);
+        auto p = fra::Mix(origin, landing, t);
         // Low, nearly flat arc: peaks about 35 cm above the straight line.
         p.y += 4.f * t * (1.f - t) * .35f;
         return p;

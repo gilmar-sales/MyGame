@@ -7,12 +7,12 @@
 
 namespace
 {
-    std::uint32_t PackColor(const glm::vec4 &c)
+    std::uint32_t PackColor(const fra::Vec4 &c)
     {
         const auto byte = [](float v) {
             return static_cast<std::uint32_t>(std::clamp(v, 0.0f, 1.0f) * 255.0f + 0.5f);
         };
-        return byte(c.r) | (byte(c.g) << 8) | (byte(c.b) << 16) | (byte(c.a) << 24);
+        return byte(c.x) | (byte(c.y) << 8) | (byte(c.z) << 16) | (byte(c.w) << 24);
     }
 } // namespace
 
@@ -44,7 +44,7 @@ std::optional<fra::TextureHandle> HudTextureCache::File(const std::string &relat
     return loaded;
 }
 
-fra::TextureHandle HudTextureCache::Solid(const glm::vec4 &color)
+fra::TextureHandle HudTextureCache::Solid(const fra::Vec4 &color)
 {
     const std::uint32_t key = PackColor(color);
     if(const auto cached = mSolids.find(key); cached != mSolids.end())

@@ -22,7 +22,7 @@ TEST(HudThemeSpec, MeterKeepsFillInsideFrame)
         ASSERT_EQ(quads.size(), fill > 0.f ? 2u : 1u);
         if(fill > 0.f)
         {
-            EXPECT_EQ(quads.back().rect, glm::vec4(13, 23, std::min(fill, 1.f) * 100, 10));
+            EXPECT_EQ(quads.back().rect, fra::Vec4(13, 23, std::min(fill, 1.f) * 100, 10));
         }
     }
 }

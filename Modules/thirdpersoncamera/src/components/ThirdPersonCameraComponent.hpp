@@ -2,14 +2,14 @@
 
 #include <Frigga/ECS/Components/EntityRef.hpp>
 #include <Freyr/Freyr.hpp>
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <string>
 
 struct ThirdPersonCameraComponent
 {
     fg::EntityRef target {};
-    glm::vec3     pivotOffset {0.0f, 1.4f, 0.0f};
+    fra::Vec3     pivotOffset {0.0f, 1.4f, 0.0f};
 
     float distance    = 6.0f;
     float minDistance = 1.5f;

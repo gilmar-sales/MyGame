@@ -13,7 +13,7 @@
 
 #include <Freya/Core/ParticleEmitter.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <random>
@@ -25,15 +25,15 @@ namespace
     struct Visual
     {
         MoveFxKind    kind      = MoveFxKind::ScratchSlash;
-        glm::vec3     origin {0.0f};
-        glm::vec3     dir {0.0f, 0.0f, 1.0f};
-        glm::vec3     end {0.0f};
-        glm::vec3     normal {0.0f, 1.0f, 0.0f};
+        fra::Vec3     origin {0.0f};
+        fra::Vec3     dir {0.0f, 0.0f, 1.0f};
+        fra::Vec3     end {0.0f};
+        fra::Vec3     normal {0.0f, 1.0f, 0.0f};
         float         duration  = 0.3f;
         float         emitUntil = 0.0f;
         fr::Entity    owner     = fr::NullEntity;
         bool          follow    = false;
-        glm::vec3     followOffset {0.0f};
+        fra::Vec3     followOffset {0.0f};
         float         length    = 0.0f;
         float         beamWidth = 0.0f;
         bool          hit       = false;
@@ -61,7 +61,7 @@ namespace
         return alive;
     }
 
-    [[nodiscard]] glm::vec3 WorldPos(fr::Registry &registry, fr::Entity entity)
+    [[nodiscard]] fra::Vec3 WorldPos(fr::Registry &registry, fr::Entity entity)
     {
         return fg::TransformUtil::GetWorldPose(registry, entity).position;
     }
@@ -115,7 +115,7 @@ namespace
                 art.textureId = image->textureId;
         }
         if(!art.textureId)
-            art.color = pop ? glm::vec4(0.3f, 0.85f, 1, 1) : glm::vec4(1, 0.8f, 0.25f, 1);
+            art.color = pop ? fra::Vec4(0.3f, 0.85f, 1, 1) : fra::Vec4(1, 0.8f, 0.25f, 1);
 
         for(int i = 0; i < (claw ? 3 : 1); ++i)
         {
@@ -128,8 +128,8 @@ namespace
             fx.age = -0.028f * i;
             const float offset = claw ? (i - 1) * 0.14f : 0.0f;
             art.localOffset = {offset, -offset};
-            art.size = glm::vec2(claw ? 0.92f : 0.74f);
-            art.color.a = i == 0 ? 1.0f : 0.0f;
+            art.size = fra::Vec2(claw ? 0.92f : 0.74f);
+            art.color.w = i == 0 ? 1.0f : 0.0f;
             registry.CreateEntity(fg::NameComponent {.name = "MoveContact"},
                                   fg::TransformComponent {.position = v.origin}, fx, art,
                                   ToComponent(v.emitter, v.hasEmitter));
@@ -138,8 +138,8 @@ namespace
 
     // --- Presets ---------------------------------------------------------------------------
 
-    fra::ParticleEmitter BurstEmitter(glm::vec3 velocity, glm::vec3 jitter, float rate,
-                                      float lifetime, glm::vec4 c0, glm::vec4 c1, float s0,
+    fra::ParticleEmitter BurstEmitter(fra::Vec3 velocity, fra::Vec3 jitter, float rate,
+                                      float lifetime, fra::Vec4 c0, fra::Vec4 c1, float s0,
                                       float s1, fra::BillboardBlend blend)
     {
         fra::ParticleEmitter e {};
@@ -166,7 +166,7 @@ namespace
                                                : MoveFxKind::WaterBeam;
         v.owner     = caster;
         v.follow    = true;
-        v.followOffset = glm::vec3 {0.0f, 0.9f, 0.0f} + e.dir * 0.4f;
+        v.followOffset = fra::Vec3 {0.0f, 0.9f, 0.0f} + e.dir * 0.4f;
         v.origin    = e.origin;
         v.dir       = e.dir;
         v.length    = length;
@@ -188,7 +188,7 @@ namespace
         v.hasEmitter = true;
         if(def.id == "flamethrower")
         {
-            v.emitter = BurstEmitter(e.normal * 1.5f, glm::vec3 {1.2f}, 40.0f, 0.3f,
+            v.emitter = BurstEmitter(e.normal * 1.5f, fra::Vec3 {1.2f}, 40.0f, 0.3f,
                                      {1.0f, 0.85f, 0.35f, 1.0f}, {1.0f, 0.3f, 0.05f, 0.0f},
                                      0.16f, 0.03f, fra::BillboardBlend::Additive);
         }
@@ -196,11 +196,11 @@ namespace
         {
             // Water foam; a solar beam's impact reads as green dust.
             const bool grass = def.id == "solar_beam";
-            v.emitter = BurstEmitter(e.normal * 1.5f, glm::vec3 {1.2f}, 40.0f, 0.3f,
-                                     grass ? glm::vec4 {0.7f, 1.0f, 0.5f, 0.9f}
-                                           : glm::vec4 {0.85f, 0.95f, 1.0f, 0.9f},
-                                     grass ? glm::vec4 {0.3f, 0.7f, 0.2f, 0.0f}
-                                           : glm::vec4 {0.3f, 0.6f, 1.0f, 0.0f},
+            v.emitter = BurstEmitter(e.normal * 1.5f, fra::Vec3 {1.2f}, 40.0f, 0.3f,
+                                     grass ? fra::Vec4 {0.7f, 1.0f, 0.5f, 0.9f}
+                                           : fra::Vec4 {0.85f, 0.95f, 1.0f, 0.9f},
+                                     grass ? fra::Vec4 {0.3f, 0.7f, 0.2f, 0.0f}
+                                           : fra::Vec4 {0.3f, 0.6f, 1.0f, 0.0f},
                                      0.12f, 0.02f, fra::BillboardBlend::Alpha);
         }
         return v;
@@ -214,14 +214,14 @@ namespace
             v.kind        = MoveFxKind::TackleDust;
             v.owner       = e.author;
             v.follow      = true;
-            v.followOffset = glm::vec3 {0.0f, 0.1f, 0.0f};
+            v.followOffset = fra::Vec3 {0.0f, 0.1f, 0.0f};
             v.origin      = e.origin;
             v.dir         = e.dir;
             v.duration    = 0.6f;
             v.emitUntil   = 0.16f; // dust stops as the recoil begins
             v.hasEmitter  = true;
-            v.emitter     = BurstEmitter(-e.dir * 1.2f + glm::vec3 {0.0f, 0.15f, 0.0f},
-                                         glm::vec3 {0.3f}, 36.0f, 0.35f, {0.78f, 0.72f, 0.6f, 0.7f},
+            v.emitter     = BurstEmitter(-e.dir * 1.2f + fra::Vec3 {0.0f, 0.15f, 0.0f},
+                                         fra::Vec3 {0.3f}, 36.0f, 0.35f, {0.78f, 0.72f, 0.6f, 0.7f},
                                          {0.6f, 0.55f, 0.45f, 0.0f}, 0.12f, 0.3f,
                                          fra::BillboardBlend::Alpha);
             Spawn(registry, v);
@@ -233,7 +233,7 @@ namespace
             v.owner       = e.author;
             v.follow      = true;
             // Midpoint of Bulbasaur's 0.78-unit model, measured from the feet.
-            v.followOffset = glm::vec3 {0.0f, 0.39f, 0.0f};
+            v.followOffset = fra::Vec3 {0.0f, 0.39f, 0.0f};
             v.origin      = WorldPos(registry, e.author) + v.followOffset;
             v.dir         = e.dir;
             v.duration    = 1.0f; // safety end if no resolution arrives; ReleaseWhip extends it
@@ -246,12 +246,12 @@ namespace
             v.kind        = MoveFxKind::SolarCharge;
             v.owner       = e.author;
             v.follow      = true;
-            v.followOffset = glm::vec3 {0.0f, 0.9f, 0.0f};
+            v.followOffset = fra::Vec3 {0.0f, 0.9f, 0.0f};
             v.origin      = e.origin;
             v.duration    = 1.0f;
             v.emitUntil   = 0.8f;
             v.hasEmitter  = true;
-            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, glm::vec3 {0.6f}, 30.0f, 0.6f,
+            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, fra::Vec3 {0.6f}, 30.0f, 0.6f,
                                          {0.75f, 1.0f, 0.5f, 1.0f}, {0.3f, 0.8f, 0.2f, 0.0f},
                                          0.1f, 0.02f, fra::BillboardBlend::Additive);
             v.emitter.shape       = fra::EmitterShape::Sphere;
@@ -261,7 +261,7 @@ namespace
         }
     }
 
-    void ReleaseWhip(fr::Registry &registry, fr::Entity author, const glm::vec3 &end, bool hit)
+    void ReleaseWhip(fr::Registry &registry, fr::Entity author, const fra::Vec3 &end, bool hit)
     {
         registry.CreateMutation()->Each([&](fr::Entity, MoveFxInstance &inst) {
             if(inst.kind != MoveFxKind::VineWhip || inst.owner != static_cast<std::int64_t>(author) ||
@@ -281,7 +281,7 @@ namespace
     {
         if(def.delivery == MoveDelivery::Beam)
         {
-            const float length = glm::length(e.end - e.origin);
+            const float length = fra::Length(e.end - e.origin);
             Spawn(registry, BeamVisual(def, e, e.author, std::max(0.5f, length), true));
             Spawn(registry, BeamImpact(def, e));
             return;
@@ -308,7 +308,7 @@ namespace
             v.duration    = 0.3f;
             v.hasEmitter  = true;
             v.emitUntil   = 0.05f; // radial fragments in the first frames of the push
-            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, glm::vec3 {2.5f}, 90.0f, 0.25f,
+            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, fra::Vec3 {2.5f}, 90.0f, 0.25f,
                                          {1.0f, 1.0f, 0.85f, 1.0f}, {1.0f, 0.8f, 0.3f, 0.0f},
                                          0.08f, 0.02f, fra::BillboardBlend::Additive);
             v.emitter.shape       = fra::EmitterShape::Sphere;
@@ -320,7 +320,7 @@ namespace
             v.duration    = 0.6f;
             v.hasEmitter  = true;
             v.emitUntil   = 0.05f; // three to five droplets
-            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, glm::vec3 {0.6f}, 60.0f, 0.5f,
+            v.emitter     = BurstEmitter({0.0f, 0.0f, 0.0f}, fra::Vec3 {0.6f}, 60.0f, 0.5f,
                                          {0.7f, 0.9f, 1.0f, 0.9f}, {0.3f, 0.6f, 1.0f, 0.0f},
                                          0.05f, 0.03f, fra::BillboardBlend::Alpha);
             v.emitter.gravity = {0.0f, -6.0f, 0.0f};
@@ -331,7 +331,7 @@ namespace
             v.duration    = 0.3f;
             v.hasEmitter  = true;
             v.emitUntil   = 0.05f;
-            v.emitter     = BurstEmitter(e.normal * 1.0f, glm::vec3 {2.0f}, 80.0f, 0.35f,
+            v.emitter     = BurstEmitter(e.normal * 1.0f, fra::Vec3 {2.0f}, 80.0f, 0.35f,
                                          {0.55f, 1.0f, 0.4f, 1.0f}, {0.15f, 0.5f, 0.1f, 0.0f},
                                          0.06f, 0.01f, fra::BillboardBlend::Alpha);
         }
@@ -341,7 +341,7 @@ namespace
             v.kind     = MoveFxKind::LeechPulse;
             v.owner    = e.target;
             v.follow   = e.target != fr::NullEntity;
-            v.followOffset = glm::vec3 {0.0f, 0.05f, 0.0f};
+            v.followOffset = fra::Vec3 {0.0f, 0.05f, 0.0f};
             v.duration = 0.35f;
         }
         else if(def.id == "ember")
@@ -350,7 +350,7 @@ namespace
             v.duration    = 0.5f;
             v.hasEmitter  = true;
             v.emitUntil   = 0.1f; // fan of sparks, then they fade in the air
-            v.emitter     = BurstEmitter(e.normal * 1.5f, glm::vec3 {1.8f}, 70.0f, 0.35f,
+            v.emitter     = BurstEmitter(e.normal * 1.5f, fra::Vec3 {1.8f}, 70.0f, 0.35f,
                                          {1.0f, 0.9f, 0.35f, 1.0f}, {1.0f, 0.4f, 0.08f, 0.0f},
                                          0.1f, 0.02f, fra::BillboardBlend::Additive);
         }
@@ -360,7 +360,7 @@ namespace
             v.duration    = 0.7f;
             v.hasEmitter  = true;
             v.emitUntil   = 0.1f;
-            v.emitter     = BurstEmitter({0.0f, 0.2f, 0.0f}, glm::vec3 {1.0f}, 40.0f, 0.6f,
+            v.emitter     = BurstEmitter({0.0f, 0.2f, 0.0f}, fra::Vec3 {1.0f}, 40.0f, 0.6f,
                                          {0.65f, 0.3f, 0.8f, 0.9f}, {0.35f, 0.1f, 0.5f, 0.0f},
                                          0.1f, 0.04f, fra::BillboardBlend::Alpha);
         }
@@ -379,7 +379,7 @@ namespace
     {
         if(def.delivery == MoveDelivery::Beam)
         {
-            Spawn(registry, BeamVisual(def, e, e.author, glm::length(e.end - e.origin), false));
+            Spawn(registry, BeamVisual(def, e, e.author, fra::Length(e.end - e.origin), false));
             return;
         }
         if(def.id == "scratch")
@@ -408,7 +408,7 @@ namespace
         Visual v;
         v.owner        = e.target;
         v.follow       = true;
-        v.followOffset = glm::vec3 {0.0f, 0.6f, 0.0f};
+        v.followOffset = fra::Vec3 {0.0f, 0.6f, 0.0f};
         v.origin       = WorldPos(registry, e.target) + v.followOffset;
         v.hasEmitter   = true;
         v.duration     = 0.5f;
@@ -417,21 +417,21 @@ namespace
         if(e.moveId == "burn")
         {
             v.kind    = MoveFxKind::BurnPulse;
-            v.emitter = BurstEmitter({0.0f, 1.2f, 0.0f}, glm::vec3 {0.3f}, 40.0f, 0.5f,
+            v.emitter = BurstEmitter({0.0f, 1.2f, 0.0f}, fra::Vec3 {0.3f}, 40.0f, 0.5f,
                                      {1.0f, 0.7f, 0.2f, 1.0f}, {1.0f, 0.25f, 0.05f, 0.0f},
                                      0.12f, 0.03f, fra::BillboardBlend::Additive);
         }
         else if(e.moveId == "poison")
         {
             v.kind    = MoveFxKind::PoisonPulse;
-            v.emitter = BurstEmitter({0.0f, 0.6f, 0.0f}, glm::vec3 {0.3f}, 20.0f, 0.9f,
+            v.emitter = BurstEmitter({0.0f, 0.6f, 0.0f}, fra::Vec3 {0.3f}, 20.0f, 0.9f,
                                      {0.7f, 0.35f, 0.9f, 0.9f}, {0.4f, 0.1f, 0.6f, 0.0f},
                                      0.1f, 0.12f, fra::BillboardBlend::Alpha);
         }
         else if(e.moveId == "leech_seed")
         {
             v.kind        = MoveFxKind::LeechPulse;
-            v.followOffset = glm::vec3 {0.0f, 0.05f, 0.0f};
+            v.followOffset = fra::Vec3 {0.0f, 0.05f, 0.0f};
             v.origin       = WorldPos(registry, e.target) + v.followOffset;
             v.duration     = 0.35f;
             v.hasEmitter   = false;
@@ -454,12 +454,12 @@ namespace
         v.kind         = MoveFxKind::HealFlash;
         v.owner        = e.target;
         v.follow       = true;
-        v.followOffset = glm::vec3 {0.0f, 0.6f, 0.0f};
+        v.followOffset = fra::Vec3 {0.0f, 0.6f, 0.0f};
         v.origin       = WorldPos(registry, e.target) + v.followOffset;
         v.duration     = 0.4f;
         v.emitUntil    = 0.15f;
         v.hasEmitter   = true;
-        v.emitter      = BurstEmitter({0.0f, 0.8f, 0.0f}, glm::vec3 {0.2f}, 20.0f, 0.5f,
+        v.emitter      = BurstEmitter({0.0f, 0.8f, 0.0f}, fra::Vec3 {0.2f}, 20.0f, 0.5f,
                                       {0.6f, 1.0f, 0.6f, 1.0f}, {0.3f, 0.9f, 0.4f, 0.0f}, 0.1f,
                                       0.03f, fra::BillboardBlend::Additive);
         Spawn(registry, v);
@@ -538,9 +538,9 @@ void MoveFxSystem::Update(float deltaTime)
                                   inst.kind == MoveFxKind::ScratchMiss;
                 float size = claw ? (art.localOffset.x == 0 ? 1.15f : 0.94f)
                                   : pop ? 1.05f : 1.48f;
-                art.size = glm::vec2(size * (0.62f + 0.38f * std::min(1.0f, t * 4)));
+                art.size = fra::Vec2(size * (0.62f + 0.38f * std::min(1.0f, t * 4)));
                 const float opacity = inst.kind == MoveFxKind::ScratchMiss ? 0.6f : 1.0f;
-                art.color.a = inst.age < 0 ? 0.0f : opacity * std::min(1.0f, (1 - t) * 1.8f);
+                art.color.w = inst.age < 0 ? 0.0f : opacity * std::min(1.0f, (1 - t) * 1.8f);
             });
 
             // Owner gone or knocked out: the effect ends now. Contact visuals have no owner

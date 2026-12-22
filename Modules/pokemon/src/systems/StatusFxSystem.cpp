@@ -12,7 +12,7 @@
 
 #include <Freya/Core/ParticleEmitter.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <map>
@@ -51,7 +51,7 @@ namespace
     }
 
     /// Where the visual sits relative to the Pokémon's feet.
-    glm::vec3 Offset(StatusEffectKind kind)
+    fra::Vec3 Offset(StatusEffectKind kind)
     {
         switch(kind)
         {
@@ -62,8 +62,8 @@ namespace
         }
     }
 
-    fra::ParticleEmitter Make(glm::vec3 velocity, glm::vec3 jitter, float rate, float lifetime,
-                              glm::vec4 c0, glm::vec4 c1, float s0, float s1,
+    fra::ParticleEmitter Make(fra::Vec3 velocity, fra::Vec3 jitter, float rate, float lifetime,
+                              fra::Vec4 c0, fra::Vec4 c1, float s0, float s1,
                               fra::BillboardBlend blend, std::uint32_t maxParticles)
     {
         fra::ParticleEmitter e {};
@@ -88,7 +88,7 @@ namespace
         {
             if(leaving)
             {
-                out.emitter = Make({0.0f, 0.6f, 0.0f}, glm::vec3 {0.1f}, 10.0f, 0.8f,
+                out.emitter = Make({0.0f, 0.6f, 0.0f}, fra::Vec3 {0.1f}, 10.0f, 0.8f,
                                    {0.4f, 0.4f, 0.4f, 0.6f}, {0.3f, 0.3f, 0.3f, 0.0f}, 0.1f,
                                    0.3f, fra::BillboardBlend::Alpha, 24);
             }
@@ -105,7 +105,7 @@ namespace
         {
             if(leaving)
             {
-                out.emitter = Make({0.0f, 0.8f, 0.0f}, glm::vec3 {0.05f}, 2.0f, 0.5f,
+                out.emitter = Make({0.0f, 0.8f, 0.0f}, fra::Vec3 {0.05f}, 2.0f, 0.5f,
                                    {0.5f, 0.3f, 0.6f, 0.5f}, {0.5f, 0.3f, 0.6f, 0.0f}, 0.06f,
                                    0.12f, fra::BillboardBlend::Alpha, 12);
             }
@@ -124,32 +124,32 @@ namespace
             switch(kind)
             {
             case StatusEffectKind::Paralysis:
-                out.emitter = Make(glm::vec3 {0.0f}, glm::vec3 {1.2f}, 12.0f, 0.12f, {1.0f, 0.9f, 0.3f, 1.0f},
+                out.emitter = Make(fra::Vec3 {0.0f}, fra::Vec3 {1.2f}, 12.0f, 0.12f, {1.0f, 0.9f, 0.3f, 1.0f},
                                    {1.0f, 0.8f, 0.0f, 0.0f}, 0.06f, 0.02f,
                                    fra::BillboardBlend::Additive, 24);
                 break;
             case StatusEffectKind::Freeze:
-                out.emitter = Make({0.0f, -0.4f, 0.0f}, glm::vec3 {0.2f}, 6.0f, 1.0f,
+                out.emitter = Make({0.0f, -0.4f, 0.0f}, fra::Vec3 {0.2f}, 6.0f, 1.0f,
                                    {0.7f, 0.9f, 1.0f, 0.9f}, {0.5f, 0.8f, 1.0f, 0.0f}, 0.07f,
                                    0.03f, fra::BillboardBlend::Alpha, 24);
                 break;
             case StatusEffectKind::Sleep:
-                out.emitter = Make({0.0f, 0.4f, 0.0f}, glm::vec3 {0.05f}, 1.2f, 1.6f,
+                out.emitter = Make({0.0f, 0.4f, 0.0f}, fra::Vec3 {0.05f}, 1.2f, 1.6f,
                                    {0.6f, 0.55f, 0.9f, 0.9f}, {0.45f, 0.4f, 0.7f, 0.0f}, 0.2f,
                                    0.05f, fra::BillboardBlend::Alpha, 8);
                 break;
             case StatusEffectKind::Confusion:
-                out.emitter = Make(glm::vec3 {0.0f}, glm::vec3 {0.8f}, 8.0f, 0.8f, {1.0f, 0.55f, 0.8f, 1.0f},
+                out.emitter = Make(fra::Vec3 {0.0f}, fra::Vec3 {0.8f}, 8.0f, 0.8f, {1.0f, 0.55f, 0.8f, 1.0f},
                                    {0.9f, 0.4f, 0.7f, 0.0f}, 0.07f, 0.02f,
                                    fra::BillboardBlend::Alpha, 24);
                 break;
             case StatusEffectKind::Slow:
-                out.emitter = Make({0.0f, -0.8f, 0.0f}, glm::vec3 {0.05f}, 2.0f, 1.2f,
+                out.emitter = Make({0.0f, -0.8f, 0.0f}, fra::Vec3 {0.05f}, 2.0f, 1.2f,
                                    {0.45f, 0.55f, 0.7f, 0.8f}, {0.45f, 0.55f, 0.7f, 0.0f}, 0.05f,
                                    0.05f, fra::BillboardBlend::Alpha, 12);
                 break;
             case StatusEffectKind::Regeneration:
-                out.emitter = Make({0.0f, 0.8f, 0.0f}, glm::vec3 {0.2f}, 3.0f, 1.0f,
+                out.emitter = Make({0.0f, 0.8f, 0.0f}, fra::Vec3 {0.2f}, 3.0f, 1.0f,
                                    {1.0f, 0.55f, 0.7f, 1.0f}, {1.0f, 0.55f, 0.7f, 0.0f}, 0.06f,
                                    0.03f, fra::BillboardBlend::Alpha, 12);
                 break;

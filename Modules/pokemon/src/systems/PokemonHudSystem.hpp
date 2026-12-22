@@ -37,7 +37,7 @@ class PokemonHudSystem: public fr::System
     void drawHud(float deltaTime);
 
     /// Use the catalog file or a colour chip while the runtime portrait is pending.
-    [[nodiscard]] fra::TextureHandle speciesImage(const std::string &speciesId, const glm::vec4 &color);
+    [[nodiscard]] fra::TextureHandle speciesImage(const std::string &speciesId, const fra::Vec4 &color);
 
     skr::Arc<fg::Scene> mScene;
     skr::Arc<fra::TexturePool> mTextures;

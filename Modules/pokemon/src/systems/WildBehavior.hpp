@@ -5,7 +5,7 @@
 
 #include "data/WildTypes.hpp"
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -95,18 +95,18 @@ namespace WildBehavior
         return static_cast<float>(Hash(seed, counter) & 0xffffffu) / 16777216.0f;
     }
 
-    [[nodiscard]] inline glm::vec3 Flat(const glm::vec3 &v)
+    [[nodiscard]] inline fra::Vec3 Flat(const fra::Vec3 &v)
     {
         return {v.x, 0.0f, v.z};
     }
 
-    [[nodiscard]] inline glm::vec3 SafeNormalize(const glm::vec3 &v, const glm::vec3 &fallback = {})
+    [[nodiscard]] inline fra::Vec3 SafeNormalize(const fra::Vec3 &v, const fra::Vec3 &fallback = {})
     {
         const float len2 = v.x * v.x + v.y * v.y + v.z * v.z;
         return len2 > 1e-10f ? v / std::sqrt(len2) : fallback;
     }
 
-    [[nodiscard]] inline glm::vec3 RotateY(const glm::vec3 &v, float radians)
+    [[nodiscard]] inline fra::Vec3 RotateY(const fra::Vec3 &v, float radians)
     {
         const float c = std::cos(radians);
         const float s = std::sin(radians);
@@ -118,7 +118,7 @@ namespace WildBehavior
     struct Agent
     {
         std::uint64_t id = 0;
-        glm::vec3     pos {};
+        fra::Vec3     pos {};
         float         radius = kBodyRadius;
     };
 
@@ -155,7 +155,7 @@ namespace WildBehavior
         }
 
         template <typename Fn>
-        void ForEachNear(const glm::vec3 &pos, float radius, Fn &&fn) const
+        void ForEachNear(const fra::Vec3 &pos, float radius, Fn &&fn) const
         {
             const int x0 = Cell(pos.x - radius);
             const int x1 = Cell(pos.x + radius);
@@ -212,8 +212,8 @@ namespace WildBehavior
 
     struct SteerInput
     {
-        glm::vec3     pos {};
-        glm::vec3     desired {};  ///< Unit planar direction toward the goal.
+        fra::Vec3     pos {};
+        fra::Vec3     desired {};  ///< Unit planar direction toward the goal.
         std::uint64_t selfId = 0;
         std::uint64_t ignoreId = 0; ///< e.g. the combat target: approached, never dodged.
         float         selfRadius = kBodyRadius;
@@ -236,7 +236,7 @@ namespace WildBehavior
 
     struct SteerOutput
     {
-        glm::vec3 dir {};
+        fra::Vec3 dir {};
         float     speedScale = 1.0f;
         /// Neither side nor forward is free: caller should back off and re-plan.
         bool      boxedIn = false;
@@ -281,13 +281,13 @@ namespace WildBehavior
     /// Direction of the next exploration walk. `base` is the current heading, `toHome` points to
     /// the origin, `edge` in [0,1] grows near the territory limit and blends the return in.
     /// `deviation` in [-1,1] scales the bounded turn (+-kExploreDeviation).
-    [[nodiscard]] inline glm::vec3 ExploreHeading(const glm::vec3 &base, const glm::vec3 &toHome,
+    [[nodiscard]] inline fra::Vec3 ExploreHeading(const fra::Vec3 &base, const fra::Vec3 &toHome,
                                                   float edge, float deviation)
     {
-        const glm::vec3 b = SafeNormalize(Flat(base), glm::vec3 {0.0f, 0.0f, 1.0f});
-        const glm::vec3 h = SafeNormalize(Flat(toHome), b);
+        const fra::Vec3 b = SafeNormalize(Flat(base), fra::Vec3 {0.0f, 0.0f, 1.0f});
+        const fra::Vec3 h = SafeNormalize(Flat(toHome), b);
         const float     w = std::clamp(edge, 0.0f, 1.0f);
-        const glm::vec3 blended = SafeNormalize(b * (1.0f - w) + h * w, b);
+        const fra::Vec3 blended = SafeNormalize(b * (1.0f - w) + h * w, b);
         return RotateY(blended, std::clamp(deviation, -1.0f, 1.0f) * kExploreDeviation);
     }
 
@@ -307,7 +307,7 @@ namespace WildBehavior
     {
         SteerOutput out;
         out.dir = in.desired;
-        if(glm::dot(in.desired, in.desired) < 1e-8f)
+        if(fra::Dot(in.desired, in.desired) < 1e-8f)
         {
             out.speedScale = 0.0f;
             return out;
@@ -315,8 +315,8 @@ namespace WildBehavior
 
         // Right-hand perpendicular of the desired heading (y up, -z forward convention is
         // irrelevant: only the consistent choice of side matters).
-        const glm::vec3 perp {-in.desired.z, 0.0f, in.desired.x};
-        glm::vec3       lateral {};
+        const fra::Vec3 perp {-in.desired.z, 0.0f, in.desired.x};
+        fra::Vec3       lateral {};
         float           scale = 1.0f;
 
         const float searchRadius = std::max(3.0f, in.selfRadius + grid.MaxRadius() + in.extraMargin + 1.0f);
@@ -325,7 +325,7 @@ namespace WildBehavior
             {
                 return;
             }
-            const glm::vec3 rel   = Flat(other.pos - in.pos);
+            const fra::Vec3 rel   = Flat(other.pos - in.pos);
             const float     dist  = std::sqrt(rel.x * rel.x + rel.z * rel.z);
             const float     reach = in.selfRadius + other.radius + in.extraMargin;
             if(dist < 1e-4f)
@@ -335,15 +335,15 @@ namespace WildBehavior
                                                         std::max(in.selfId, other.id)) & 0xffffu) /
                                 65536.0f * 6.2831853f;
                 const float s = in.selfId < other.id ? 1.0f : -1.0f;
-                lateral += glm::vec3 {std::cos(a), 0.0f, std::sin(a)} * s;
+                lateral += fra::Vec3 {std::cos(a), 0.0f, std::sin(a)} * s;
                 return;
             }
             if(dist > reach + 0.9f)
             {
                 return;
             }
-            const glm::vec3 relDir = rel / dist;
-            const float     ahead  = glm::dot(relDir, in.desired);
+            const fra::Vec3 relDir = rel / dist;
+            const float     ahead  = fra::Dot(relDir, in.desired);
 
             // Personal space: always push apart when touching.
             if(dist < reach + 0.15f)
@@ -359,7 +359,7 @@ namespace WildBehavior
             const float gap   = dist - reach;
             if(iYield)
             {
-                const float side = glm::dot(relDir, perp);
+                const float side = fra::Dot(relDir, perp);
                 // Pass on the stored side; if the other is already on that side, flip locally.
                 const float pass = (side * in.sideSign > 0.35f) ? -in.sideSign : in.sideSign;
                 lateral += perp * pass * ahead * std::clamp(0.9f - gap, 0.0f, 0.9f);
@@ -403,12 +403,12 @@ namespace WildBehavior
             }
         }
 
-        const float lateralLen = glm::length(lateral);
+        const float lateralLen = fra::Length(lateral);
         if(lateralLen > kMaxLateral)
         {
             lateral *= kMaxLateral / lateralLen;
         }
-        glm::vec3 steered = SafeNormalize(in.desired + lateral, in.desired);
+        fra::Vec3 steered = SafeNormalize(in.desired + lateral, in.desired);
         out.dir           = steered;
         out.speedScale    = scale;
 

@@ -1,16 +1,15 @@
 #pragma once
 
 // Pure locomotion math shared by the player (CharacterMovementSystem) and the wild AI
-// (WildAISystem). No engine dependencies: only glm and <cmath>, so it is unit-testable.
+// (WildAISystem). No engine dependencies: only the header-only Freya math module and <cmath>, so it is unit-testable.
 //
 // Conventions
-//  * Planar vectors are glm::vec2 (x, z).
+//  * Planar vectors are fra::Vec2 (x, z).
 //  * Yaw is a rotation about +Y in radians; the body's local +Z (mesh front) points to
 //    (sin yaw, cos yaw). YawToQuat(yaw) equals quatLookAt(-front, up) used by the old code.
 //  * The step only computes; the caller applies the result to physics (single writer).
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -85,8 +84,8 @@ namespace Locomotion
     /// Per-entity state. Zero-initialised means "not initialised yet".
     struct State
     {
-        glm::vec2 velocity {0.0f}; ///< Commanded XZ velocity (after limits and reconciliation)
-        glm::vec2 commanded {0.0f}; ///< Same, before reconciliation with measured velocity
+        fra::Vec2 velocity {0.0f}; ///< Commanded XZ velocity (after limits and reconciliation)
+        fra::Vec2 commanded {0.0f}; ///< Same, before reconciliation with measured velocity
         float     yaw        = 0.0f;
         float     turnSign   = 1.0f; ///< Last valid turn direction, used for exact 180° flips
         bool      initialized = false;
@@ -95,22 +94,22 @@ namespace Locomotion
     struct Input
     {
         /// Wanted XZ velocity. Its length is the wanted speed (preserved, never renormalised).
-        glm::vec2 intent {0.0f};
+        fra::Vec2 intent {0.0f};
         /// Optional independent look direction (AI). When set the body turns toward it and the
         /// velocity follows `intent` as given instead of the body front.
         bool      hasFacing = false;
-        glm::vec2 facing {0.0f};
+        fra::Vec2 facing {0.0f};
         Mode      mode = Mode::Ground;
         /// Velocity measured by physics (for reconciliation after collisions).
         bool      hasMeasured = false;
-        glm::vec2 measured {0.0f};
+        fra::Vec2 measured {0.0f};
     };
 
     struct Output
     {
         float     yaw = 0.0f;
-        glm::vec2 velocity {0.0f};
-        glm::vec2 commanded {0.0f}; ///< Pre-reconciliation velocity: expected progress for AI
+        fra::Vec2 velocity {0.0f};
+        fra::Vec2 commanded {0.0f}; ///< Pre-reconciliation velocity: expected progress for AI
         bool      turning = false; ///< Still rotating toward the target after this step.
     };
 
@@ -127,21 +126,21 @@ namespace Locomotion
     }
 
     /// Yaw of a planar direction; 0 for near-zero vectors (callers check length first).
-    [[nodiscard]] inline float YawOf(const glm::vec2 &dir)
+    [[nodiscard]] inline float YawOf(const fra::Vec2 &dir)
     {
         return std::atan2(dir.x, dir.y);
     }
 
-    [[nodiscard]] inline glm::vec2 Front(float yaw) { return {std::sin(yaw), std::cos(yaw)}; }
+    [[nodiscard]] inline fra::Vec2 Front(float yaw) { return {std::sin(yaw), std::cos(yaw)}; }
 
-    [[nodiscard]] inline glm::quat YawToQuat(float yaw)
+    [[nodiscard]] inline fra::Quat YawToQuat(float yaw)
     {
-        return glm::angleAxis(yaw, glm::vec3 {0.0f, 1.0f, 0.0f});
+        return fra::AngleAxis(yaw, fra::Vec3 {0.0f, 1.0f, 0.0f});
     }
 
-    [[nodiscard]] inline float QuatToYaw(const glm::quat &q)
+    [[nodiscard]] inline float QuatToYaw(const fra::Quat &q)
     {
-        const glm::vec3 f = q * glm::vec3 {0.0f, 0.0f, 1.0f};
+        const fra::Vec3 f = q * fra::Vec3 {0.0f, 0.0f, 1.0f};
         if(f.x * f.x + f.z * f.z < 1e-8f)
         {
             return 0.0f;
@@ -149,7 +148,7 @@ namespace Locomotion
         return std::atan2(f.x, f.z);
     }
 
-    [[nodiscard]] inline bool HasLength(const glm::vec2 &v, float eps = 1e-4f)
+    [[nodiscard]] inline bool HasLength(const fra::Vec2 &v, float eps = 1e-4f)
     {
         return v.x * v.x + v.y * v.y > eps * eps;
     }
@@ -157,15 +156,15 @@ namespace Locomotion
     /// Keep tangential motion and enforce a minimum outward speed relative to the
     /// support. At the exact apex there is no downhill direction, so use motion
     /// or, from rest, the character's facing.
-    [[nodiscard]] inline glm::vec2 SlideOffCharacter(glm::vec2 velocity, glm::vec2 support,
-                                                     glm::vec2 normalXZ, float yaw)
+    [[nodiscard]] inline fra::Vec2 SlideOffCharacter(fra::Vec2 velocity, fra::Vec2 support,
+                                                     fra::Vec2 normalXZ, float yaw)
     {
         constexpr float minSlideSpeed = 2.0f;
-        const glm::vec2 relative = velocity - support;
-        const glm::vec2 outward = HasLength(normalXZ) ? glm::normalize(normalXZ)
-                                : HasLength(relative) ? glm::normalize(relative)
+        const fra::Vec2 relative = velocity - support;
+        const fra::Vec2 outward = HasLength(normalXZ) ? fra::Normalize(normalXZ)
+                                : HasLength(relative) ? fra::Normalize(relative)
                                                       : Front(yaw);
-        return velocity + outward * std::max(0.0f, minSlideSpeed - glm::dot(relative, outward));
+        return velocity + outward * std::max(0.0f, minSlideSpeed - fra::Dot(relative, outward));
     }
 
     /// Shortest signed angle from `from` to `to` about Y (positive = increasing yaw), via
@@ -173,8 +172,8 @@ namespace Locomotion
     [[nodiscard]] inline float SignedAngle(float from, float to, float fallbackSign = 1.0f,
                                            float eps = 1e-4f)
     {
-        const glm::vec2 a = Front(from);
-        const glm::vec2 b = Front(to);
+        const fra::Vec2 a = Front(from);
+        const fra::Vec2 b = Front(to);
         const float     cross = a.y * b.x - a.x * b.y; // sin(to - from)
         const float     dot   = a.x * b.x + a.y * b.y; // cos(to - from)
         const float     angle = std::atan2(cross, dot);
@@ -235,10 +234,10 @@ namespace Locomotion
 
     /// Moves `current` toward `target` changing its vector by at most `maxDelta` (length-based,
     /// so diagonals get no advantage).
-    [[nodiscard]] inline glm::vec2 ApproachVector(const glm::vec2 &current, const glm::vec2 &target,
+    [[nodiscard]] inline fra::Vec2 ApproachVector(const fra::Vec2 &current, const fra::Vec2 &target,
                                                   float maxDelta)
     {
-        const glm::vec2 delta = target - current;
+        const fra::Vec2 delta = target - current;
         const float     len   = std::sqrt(delta.x * delta.x + delta.y * delta.y);
         if(len <= maxDelta || len < 1e-6f)
         {
@@ -247,16 +246,16 @@ namespace Locomotion
         return current + delta * (maxDelta / len);
     }
 
-    [[nodiscard]] inline bool IsFinite(const glm::vec2 &v)
+    [[nodiscard]] inline bool IsFinite(const fra::Vec2 &v)
     {
         return std::isfinite(v.x) && std::isfinite(v.y);
     }
 
     /// (Re)start from the real pose: drops any stale command.
-    inline void Reset(State &state, float yaw, const glm::vec2 &velocity = glm::vec2 {0.0f})
+    inline void Reset(State &state, float yaw, const fra::Vec2 &velocity = fra::Vec2 {0.0f})
     {
         state.yaw         = std::isfinite(yaw) ? yaw : 0.0f;
-        state.velocity    = IsFinite(velocity) ? velocity : glm::vec2 {0.0f};
+        state.velocity    = IsFinite(velocity) ? velocity : fra::Vec2 {0.0f};
         state.commanded   = state.velocity;
         state.turnSign    = 1.0f;
         state.initialized = true;
@@ -310,7 +309,7 @@ namespace Locomotion
             turning = remaining > 0.0f;
 
             // --- desired velocity ---------------------------------------------------------
-            glm::vec2 desired {0.0f};
+            fra::Vec2 desired {0.0f};
             if(hasIntent)
             {
                 if(in.hasFacing)
@@ -379,7 +378,7 @@ namespace Locomotion
         Input in = input;
         if(!IsFinite(in.intent))
         {
-            in.intent = glm::vec2 {0.0f};
+            in.intent = fra::Vec2 {0.0f};
         }
         if(!IsFinite(in.facing))
         {

@@ -8,7 +8,7 @@
 #include <Frigga/Physics/PhysicsTypes.hpp>
 #include <Frigga/Scene/SceneSimulationState.hpp>
 
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -37,7 +37,7 @@ void ThirdPersonCameraSystem::Update(float deltaTime)
                 orbit.distance = std::clamp(orbit.distance, orbit.minDistance, orbit.maxDistance);
             }
 
-            glm::vec3  targetPos    = fg::TransformUtil::GetWorldPose(*mRegistry, entity).position;
+            fra::Vec3  targetPos    = fg::TransformUtil::GetWorldPose(*mRegistry, entity).position;
             fr::Entity targetEntity = fr::NullEntity;
             if(orbit.target.id != fr::NullEntity &&
                mRegistry->HasComponent<fg::TransformComponent>(orbit.target.id))
@@ -51,31 +51,31 @@ void ThirdPersonCameraSystem::Update(float deltaTime)
             // changes with the frame's sub-tick phase, which reads as shake.
             if(targetEntity != fr::NullEntity && mPhysics && mSimulation && mSimulation->IsRunning())
             {
-                glm::vec3 presented {};
+                fra::Vec3 presented {};
                 if(mPhysics->GetPresentedPosition(targetEntity, presented))
                 {
                     targetPos = presented;
                 }
             }
 
-            const glm::vec3 pivot = targetPos + orbit.pivotOffset;
-            const float yawRad    = glm::radians(orbit.yaw);
-            const float pitchRad  = glm::radians(orbit.pitch);
+            const fra::Vec3 pivot = targetPos + orbit.pivotOffset;
+            const float yawRad    = fra::Radians(orbit.yaw);
+            const float pitchRad  = fra::Radians(orbit.pitch);
             const float cosPitch  = std::cos(pitchRad);
 
-            const glm::vec3 backward = glm::normalize(glm::vec3 {
+            const fra::Vec3 backward = fra::Normalize(fra::Vec3 {
                 cosPitch * std::sin(yawRad), std::sin(pitchRad), cosPitch * std::cos(yawRad)});
-            const glm::vec3 right {std::cos(yawRad), 0.0f, -std::sin(yawRad)};
+            const fra::Vec3 right {std::cos(yawRad), 0.0f, -std::sin(yawRad)};
             constexpr float transitionSeconds = 0.2f;
             const float step = deltaTime / transitionSeconds;
             orbit.aimBlend = std::clamp(orbit.aimBlend + (orbit.aiming ? step : -step), 0.f, 1.f);
-            const float shoulder = glm::mix(orbit.shoulderRatio, orbit.aimShoulderRatio,
-                                            glm::smoothstep(0.f, 1.f, orbit.aimBlend));
+            const float shoulder = fra::Mix(orbit.shoulderRatio, orbit.aimShoulderRatio,
+                                            fra::SmoothStep(0.f, 1.f, orbit.aimBlend));
 
             // Sweep the full diagonal from the target, keeping aim independent of the shoulder.
-            const glm::vec3 arm = backward + right * shoulder;
-            const float armLength = glm::length(arm);
-            const glm::vec3 offsetDir = arm / armLength;
+            const fra::Vec3 arm = backward + right * shoulder;
+            const float armLength = fra::Length(arm);
+            const fra::Vec3 offsetDir = arm / armLength;
 
             float cameraDistance = orbit.distance * armLength;
             if(orbit.collideWithWorld && mPhysics && cameraDistance > 1e-4f)
@@ -97,9 +97,9 @@ void ThirdPersonCameraSystem::Update(float deltaTime)
                 }
             }
 
-            const glm::vec3 worldPos = pivot + offsetDir * cameraDistance;
+            const fra::Vec3 worldPos = pivot + offsetDir * cameraDistance;
             fg::TransformUtil::SetWorldPose(*mRegistry, entity, worldPos,
-                                            glm::quatLookAt(-backward, {0.0f, 1.0f, 0.0f}));
+                                            fra::LookRotation(-backward, {0.0f, 1.0f, 0.0f}));
         });
     if(toggle && !blocked) mInput->ToggleCursorLocked();
 }

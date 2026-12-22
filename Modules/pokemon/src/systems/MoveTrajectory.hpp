@@ -2,7 +2,7 @@
 
 #include "data/PokemonCatalog.hpp"
 
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 
@@ -14,19 +14,19 @@ namespace MoveTrajectory
     constexpr float kGravity = 18.0f;
     constexpr float kScorchRadius = 0.72f;
 
-    inline glm::vec3 Spawn(const glm::vec3 &origin, const glm::vec3 &forward)
+    inline fra::Vec3 Spawn(const fra::Vec3 &origin, const fra::Vec3 &forward)
     {
-        return origin + glm::vec3 {0, kSpawnHeight, 0} + forward * kSpawnForward;
+        return origin + fra::Vec3 {0, kSpawnHeight, 0} + forward * kSpawnForward;
     }
 
-    inline glm::vec3 LaneDirection(const MoveDef &move, const glm::vec3 &forward, float lane)
+    inline fra::Vec3 LaneDirection(const MoveDef &move, const fra::Vec3 &forward, float lane)
     {
-        return glm::angleAxis(lane * move.projectileSpread, glm::vec3 {0, 1, 0}) * forward;
+        return fra::AngleAxis(lane * move.projectileSpread, fra::Vec3 {0, 1, 0}) * forward;
     }
 
-    inline glm::vec3 BubbleOffset(const glm::vec3 &direction, float lane)
+    inline fra::Vec3 BubbleOffset(const fra::Vec3 &direction, float lane)
     {
-        return glm::vec3 {direction.z, 0, -direction.x} * (lane * 0.32f);
+        return fra::Vec3 {direction.z, 0, -direction.x} * (lane * 0.32f);
     }
 
     inline bool IsBallistic(ProjectileStyle style)
@@ -39,18 +39,18 @@ namespace MoveTrajectory
 
     // Constant gravity makes the recent path recoverable from the current velocity.
     // Speed peaks at one of the two endpoints, bounding the entire arc length.
-    inline float TrailDuration(const glm::vec3 &velocity, float age)
+    inline float TrailDuration(const fra::Vec3 &velocity, float age)
     {
         const float window = std::clamp(age, 0.f, kTrailSeconds);
-        const auto earlier = velocity + glm::vec3 {0, kGravity * window, 0};
-        const float speed = std::max(glm::length(velocity), glm::length(earlier));
+        const auto earlier = velocity + fra::Vec3 {0, kGravity * window, 0};
+        const float speed = std::max(fra::Length(velocity), fra::Length(earlier));
         return speed * window > kTrailLength ? kTrailLength / speed : window;
     }
 
-    inline glm::vec3 TrailOffset(const glm::vec3 &velocity, float secondsBack)
+    inline fra::Vec3 TrailOffset(const fra::Vec3 &velocity, float secondsBack)
     {
         return -velocity * secondsBack -
-               glm::vec3 {0, 0.5f * kGravity * secondsBack * secondsBack, 0};
+               fra::Vec3 {0, 0.5f * kGravity * secondsBack * secondsBack, 0};
     }
 
     inline float LaunchLift(const MoveDef &move)
@@ -66,9 +66,9 @@ namespace MoveTrajectory
         return 0.5f * kGravity * time + (move.projectileRadius - kSpawnHeight) / time;
     }
 
-    inline glm::vec3 Flight(const MoveDef &move, const glm::vec3 &direction, float t)
+    inline fra::Vec3 Flight(const MoveDef &move, const fra::Vec3 &direction, float t)
     {
-        glm::vec3 offset = direction * ((move.projectileSpeed > 0 ? move.projectileSpeed : 10.f) * t);
+        fra::Vec3 offset = direction * ((move.projectileSpeed > 0 ? move.projectileSpeed : 10.f) * t);
         if(IsBallistic(move.projectileStyle))
             offset.y += (LaunchLift(move) - 0.5f * kGravity * t) * t;
         return offset;

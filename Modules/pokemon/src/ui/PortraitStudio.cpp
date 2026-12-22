@@ -19,7 +19,7 @@
 
 #include <algorithm>
 #include <cmath>
-#include <glm/gtc/matrix_transform.hpp>
+#include <Freya/Math/Math.hpp>
 
 namespace
 {
@@ -37,7 +37,7 @@ namespace
 
     struct Framing
     {
-        glm::vec3 target {0.f};
+        fra::Vec3 target {0.f};
         float size = 1.f;     // Head size, scaled by kMargin for the trainer.
         float visible = 0.f;  // World height the portrait shows; 0 means size * kMargin.
     };
@@ -49,7 +49,7 @@ namespace
     {
         if(skeleton.JointCount() == 0) return std::nullopt;
         const auto globals = fra::LocalToGlobal(skeleton, pose);
-        const auto position = [&](std::size_t joint) { return glm::vec3(globals[joint][3]); };
+        const auto position = [&](std::size_t joint) { return fra::Vec3(globals[joint][3]); };
 
         // Some models carry helper rigs far from the character (Bulbasaur has a second, tiny
         // skeleton and a joint at -300000), so measure the body without the extremes.
@@ -75,12 +75,12 @@ namespace
         const bool jawOnly = faceOnly && hasJaw;
 
         float reach = 0.f;
-        glm::vec3 sum = position(head);
+        fra::Vec3 sum = position(head);
         int count = 1;
         for(std::size_t i = 0; i < globals.size(); ++i)
             if(skeleton.parents[i] == head && (!jawOnly || isJaw(i)))
             {
-                reach = std::max(reach, glm::distance(position(i), position(head)));
+                reach = std::max(reach, fra::Distance(position(i), position(head)));
                 sum += position(i);
                 ++count;
             }
@@ -109,22 +109,22 @@ void PortraitStudio::Setup()
 {
     if(mPreview) return;
     mPreview = std::make_unique<fra::UiModelPreview>(mScene->GetWindowServices(), *mPool,
-                                                     glm::uvec2{kExtent, kExtent});
+                                                     fra::UVec2{kExtent, kExtent});
     mScene->GetRenderer()->AddModelPreview(mPreview.get());
 
     auto &lights = mPreview->Lights();
-    lights.AddLight(fra::MakeDirectionalLight(glm::normalize(glm::vec3(.55f, -.65f, -.68f)),
-                                              glm::vec3(1.f), 2.4f));
-    lights.AddLight(fra::MakeDirectionalLight(glm::normalize(glm::vec3(-.6f, -.1f, -.5f)),
-                                              glm::vec3(.7f, .75f, 1.f), .5f));
+    lights.AddLight(fra::MakeDirectionalLight(fra::Normalize(fra::Vec3(.55f, -.65f, -.68f)),
+                                              fra::Vec3(1.f), 2.4f));
+    lights.AddLight(fra::MakeDirectionalLight(fra::Normalize(fra::Vec3(-.6f, -.1f, -.5f)),
+                                              fra::Vec3(.7f, .75f, 1.f), .5f));
 
     fra::UiModelPreviewLook look;
     look.ssao = false;
     look.bloom = false;
     look.shadows = false;
-    look.ambientColor = glm::vec3(.86f, .88f, 1.f);
+    look.ambientColor = fra::Vec3(.86f, .88f, 1.f);
     look.ambientIntensity = .35f;
-    look.background = glm::vec4(0.f);
+    look.background = fra::Vec4(0.f);
     mPreview->SetLook(look);
     mPreview->SetActive(false);
     AddSceneEffects();
@@ -215,7 +215,7 @@ bool PortraitStudio::Begin(const std::string &model, const std::string &prefab,
     if(frame > 0.f) framing->visible = frame;
 
     Setup();
-    glm::mat4 world {1.f};
+    fra::Mat4 world {1.f};
     mParts.clear();
     if(prefab.empty())
     {
@@ -235,7 +235,7 @@ bool PortraitStudio::Begin(const std::string &model, const std::string &prefab,
             return false;
         }
         mRegistry->ExecuteTasks();
-        mRegistry->TryGetComponents<fg::TransformComponent>(mPose, [](fg::TransformComponent &t) { t.position = glm::vec3(0.f); });
+        mRegistry->TryGetComponents<fg::TransformComponent>(mPose, [](fg::TransformComponent &t) { t.position = fra::Vec3(0.f); });
         fg::TransformUtil::RefreshWorld(*mRegistry, mPose);
         world = fg::TransformUtil::GetWorldMatrix(*mRegistry, mPose);
         std::vector<fr::Entity> visuals;
@@ -255,9 +255,9 @@ bool PortraitStudio::Begin(const std::string &model, const std::string &prefab,
             mRegistry->RemoveComponent<fg::MeshComponent>(entity);
         }
         // The framing is in model space; the visual root may scale or offset it.
-        framing->target = glm::vec3(world * glm::vec4(framing->target, 1.f));
-        framing->size *= glm::length(glm::vec3(world[0]));
-        framing->visible *= glm::length(glm::vec3(world[0]));
+        framing->target = fra::Vec3(world * fra::Vec4(framing->target, 1.f));
+        framing->size *= fra::Length(fra::Vec3(world[0]));
+        framing->visible *= fra::Length(fra::Vec3(world[0]));
     }
     if(mParts.empty())
     {
@@ -281,7 +281,7 @@ bool PortraitStudio::Begin(const std::string &model, const std::string &prefab,
     orbit.target = framing->target;
     orbit.fovDegrees = 30.f;
     const float visible = framing->visible > 0.f ? framing->visible : kMargin * framing->size;
-    orbit.distance = visible / (2.f * std::tan(glm::radians(orbit.fovDegrees) * .5f));
+    orbit.distance = visible / (2.f * std::tan(fra::Radians(orbit.fovDegrees) * .5f));
     orbit.nearPlane = .01f * orbit.distance;
     orbit.farPlane = 20.f * orbit.distance;
     orbit.yawDeg = 12.f;
@@ -309,7 +309,7 @@ std::optional<fra::TextureHandle> PortraitStudio::Tick()
         return std::nullopt;
     }
     if(mAge < kCaptureDelayFrames) return std::nullopt;
-    const auto snapshot = mPreview->CaptureSnapshot(*mPool, glm::uvec2{kExtent, kExtent});
+    const auto snapshot = mPreview->CaptureSnapshot(*mPool, fra::UVec2{kExtent, kExtent});
     Clear();
     if(snapshot.IsValid() && mPool->Contains(snapshot)) return snapshot;
     return std::nullopt;

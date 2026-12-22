@@ -35,7 +35,7 @@ class BallAnimation
             registry.TryGetComponents<fg::TransformComponent>(part, [&](fg::TransformComponent &t) {
                 t.position = root ? local.translation / local.scale.x : local.translation;
                 t.rotation = local.rotation;
-                if(!root) t.scale = glm::max(glm::vec3(.00001f), local.scale);
+                if(!root) t.scale = fra::Max(fra::Vec3(.00001f), local.scale);
             });
             fg::TransformUtil::MarkDirty(registry, part);
         }

@@ -37,7 +37,7 @@ class LeechSeedRenderSystem: public fr::System
 
     /// Camera right/up/forward from the active CameraComponent entity.
     /// Falls back to world axes when no camera is present.
-    void CameraBasis(glm::vec3 &outRight, glm::vec3 &outUp, glm::vec3 &outForward) const;
+    void CameraBasis(fra::Vec3 &outRight, fra::Vec3 &outUp, fra::Vec3 &outForward) const;
 
     skr::Arc<fg::Scene>                    mScene;
     std::unordered_map<fr::Entity, RootFx> mRoots;

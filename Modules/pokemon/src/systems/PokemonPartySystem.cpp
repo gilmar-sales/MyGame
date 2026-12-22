@@ -35,7 +35,7 @@ namespace
             if(entity == trainer || pickup.item <= 0 || pickup.item >= static_cast<int>(Bag::Id::Count)
                || pickup.quantity <= 0 || pickup.quantity > 99) return;
             const auto center = fg::TransformUtil::GetWorldPose(registry, entity).position;
-            if(glm::distance(position, center) > pickup.radius) return;
+            if(fra::Distance(position, center) > pickup.radius) return;
             registry.TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
                 if(bag.open) return;
                 const auto id = static_cast<Bag::Id>(pickup.item);
@@ -59,7 +59,7 @@ namespace
         bool nearby = false;
         registry.CreateMutation()->Each([&](fr::Entity entity, HealingMachine &machine) {
             const auto center = fg::TransformUtil::GetWorldPose(registry, entity).position;
-            nearby |= glm::distance(position, center) <= machine.radius;
+            nearby |= fra::Distance(position, center) <= machine.radius;
         });
         return nearby;
     }

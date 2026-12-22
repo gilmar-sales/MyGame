@@ -9,7 +9,7 @@
 #include <Freya/Core/UiModelPreview.hpp>
 #include <Skirnir/Skirnir.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 #include <memory>
 #include <optional>
 #include <string>
@@ -52,7 +52,7 @@ class PortraitStudio
     struct Part
     {
         std::uint32_t mesh = 0, material = 0;
-        glm::mat4 world {1.f};
+        fra::Mat4 world {1.f};
         bool skinned = true;
     };
     std::vector<Part> mParts;

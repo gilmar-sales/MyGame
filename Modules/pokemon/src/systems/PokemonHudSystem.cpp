@@ -32,7 +32,7 @@
 namespace
 {
     /// Accent shared by portraits and move cards.
-    glm::vec4 ElementColor(ElementType type)
+    fra::Vec4 ElementColor(ElementType type)
     {
         switch(type)
         {
@@ -90,7 +90,7 @@ namespace
         fr::Entity                        entity  = fr::NullEntity;
         std::string                       title;
         std::string                       speciesId;
-        glm::vec4                         color   {0.7f, 0.7f, 0.7f, 1.0f};
+        fra::Vec4                         color   {0.7f, 0.7f, 0.7f, 1.0f};
         std::int64_t                      level   = 1;
         float                             exp01   = 0.0f;
         float                             hp      = 0.0f;
@@ -110,7 +110,7 @@ namespace
         PartySlotState                    state   = PartySlotState::Empty;
         std::string                       title;
         std::string                       speciesId;
-        glm::vec4                         color   {0.7f, 0.7f, 0.7f, 1.0f};
+        fra::Vec4                         color   {0.7f, 0.7f, 0.7f, 1.0f};
         fra::TextureHandle                image {};
         std::int64_t                      level   = 0;
         float                             hp      = 0.0f;
@@ -118,10 +118,10 @@ namespace
         bool                              fainted = false;
     };
 
-    glm::vec4 SpeciesColor(std::string_view speciesId)
+    fra::Vec4 SpeciesColor(std::string_view speciesId)
     {
         const SpeciesDef *species = FindSpecies(speciesId);
-        return species ? ElementColor(species->primary) : glm::vec4 {0.7f, 0.7f, 0.7f, 1.0f};
+        return species ? ElementColor(species->primary) : fra::Vec4 {0.7f, 0.7f, 0.7f, 1.0f};
     }
 
     TrainerView ReadTrainer(fr::Registry &registry, fr::Entity trainer)
@@ -232,9 +232,9 @@ namespace
     }
 
     void Portrait(fra::UiDraw &draw, float x, float y, float size, fra::TextureHandle image,
-                  glm::vec4 color, bool fainted)
+                  fra::Vec4 color, bool fainted)
     {
-        draw.Rect({x, y, size, size}, glm::mix(color, kWhite, .55f), size / 2, 3.f, kInk);
+        draw.Rect({x, y, size, size}, fra::Mix(color, kWhite, .55f), size / 2, 3.f, kInk);
         fra::UiImageOpts opts;
         opts.tint = fainted ? kFaintedTint : kWhite;
         opts.rounding = (size - 6) / 2;
@@ -413,7 +413,7 @@ namespace
         const auto size = ui.LogicalSize();
         const auto c = size * .5f;
         const float radius = std::min(285.f, std::min(c.x, c.y) * .78f);
-        const auto radial = [](float angle) { return glm::vec2(std::sin(angle), -std::cos(angle)); };
+        const auto radial = [](float angle) { return fra::Vec2(std::sin(angle), -std::cos(angle)); };
         draw.Rect({0, 0, size.x, size.y}, {0.02f, .04f, .09f, .52f});
         draw.Rect({c.x-radius, c.y-radius, 2*radius, 2*radius}, kPanel, radius, 3, kInk);
         for(int i = 0; i < int(slots.size()); ++i)
@@ -482,24 +482,24 @@ namespace
         registry.CreateMutation()->Each([&](fr::Entity entity, fg::CameraComponent &camera) {
             if(!camera.primary) return;
             const auto pose = fg::TransformUtil::GetWorldPose(registry, entity);
-            const float focal = c.y / std::tan(glm::radians(camera.fovDegrees) * .5f);
+            const float focal = c.y / std::tan(fra::Radians(camera.fovDegrees) * .5f);
             constexpr int count = 40;
             for(int i = 1; i <= count; ++i)
             {
                 const float t = float(i) / count;
-                const auto v = glm::inverse(pose.rotation) * (shot.position(t) - pose.position);
+                const auto v = fra::Inverse(pose.rotation) * (shot.position(t) - pose.position);
                 if(v.z >= -.05f) continue;
-                const auto p = c + glm::vec2(v.x, -v.y) * (focal / -v.z);
+                const auto p = c + fra::Vec2(v.x, -v.y) * (focal / -v.z);
                 const float r = i == count ? 10.f : 3.5f;
                 draw.Rect({p.x-r, p.y-r, 2*r, 2*r}, color, r, 1, kInk);
             }
             // Where the Pokémon will stand, when the throw ends in the air or on a wall.
-            if(!shot.capturing() && glm::distance(shot.spawn, shot.landing) > .5f)
+            if(!shot.capturing() && fra::Distance(shot.spawn, shot.landing) > .5f)
             {
-                const auto v = glm::inverse(pose.rotation) * (shot.spawn - pose.position);
+                const auto v = fra::Inverse(pose.rotation) * (shot.spawn - pose.position);
                 if(v.z >= -.05f) return;
-                const auto p = c + glm::vec2(v.x, -v.y) * (focal / -v.z);
-                draw.Rect({p.x-8, p.y-5, 16, 10}, {glm::vec3(color), .45f}, 5, 2, color);
+                const auto p = c + fra::Vec2(v.x, -v.y) * (focal / -v.z);
+                draw.Rect({p.x-8, p.y-5, 16, 10}, {fra::Vec3(color), .45f}, 5, 2, color);
             }
         });
         const float y = 2*c.y - 232;
@@ -520,7 +520,7 @@ namespace
         const float r = size / 2;
         if(slot.state == PartySlotState::Empty)
         {
-            draw.Rect({x + 4, y + 4, size - 8, size - 8}, {glm::vec3(kPanel), .55f}, r - 4, 2.f, kInk);
+            draw.Rect({x + 4, y + 4, size - 8, size - 8}, {fra::Vec3(kPanel), .55f}, r - 4, 2.f, kInk);
             return;
         }
         if(active) draw.Rect({x - 4, y - 4, size + 8, size + 8}, kGold, r + 4);
@@ -566,8 +566,8 @@ namespace
         if(!party.notice.empty())
         {
             const float alpha = std::clamp(party.noticeTimer / kNoticeFadeSec, 0.f, 1.f);
-            draw.Rect({24, y, 344, 42}, {glm::vec3(kInk), alpha}, 14);
-            Text(draw, style, {38, y + 8, 316, 28}, party.notice, 18, {glm::vec3(kGold), alpha});
+            draw.Rect({24, y, 344, 42}, {fra::Vec3(kInk), alpha}, 14);
+            Text(draw, style, {38, y + 8, 316, 28}, party.notice, 18, {fra::Vec3(kGold), alpha});
         }
     }
 
@@ -612,7 +612,7 @@ namespace
         const auto r = p.rect;
         const auto color = move ? ElementColor(move->element) : kGrey;
         const bool highlight = aiming || p.hovered || p.focused;
-        Card(draw, r, glm::mix(kPanel, color, .14f + .22f * p.transition), highlight ? kGold : kInk);
+        Card(draw, r, fra::Mix(kPanel, color, .14f + .22f * p.transition), highlight ? kGold : kInk);
         draw.Rect({r.x + 9, r.y + 9, 34, 34}, highlight ? kGold : kPaper, 12);
         Text(draw, p.style, {r.x + 20, r.y + 12, 20, 28}, p.slot.hotkey, 20, kInk);
         Text(draw, p.style, {r.x + 52, r.y + 13, r.w - 60, 28},
@@ -643,7 +643,7 @@ PokemonHudSystem::PokemonHudSystem(const skr::Arc<fr::Registry> &registry,
 {
 }
 
-fra::TextureHandle PokemonHudSystem::speciesImage(const std::string &speciesId, const glm::vec4 &color)
+fra::TextureHandle PokemonHudSystem::speciesImage(const std::string &speciesId, const fra::Vec4 &color)
 {
     if(auto rendered = mPortraitRenderer.Get(speciesId))
     {
@@ -776,7 +776,7 @@ void PokemonHudSystem::drawHud(float deltaTime)
         DrawFieldInfo(ui, mPortraits, field);
 
         // Ability bar: four slots, bottom centre. Party selection blocks ability use.
-        constexpr glm::vec2 cell {212, 86};
+        constexpr fra::Vec2 cell {212, 86};
         constexpr float kGap = 10;
         constexpr int kCount = 4;
         constexpr float barW = kCount * cell.x + (kCount - 1) * kGap;

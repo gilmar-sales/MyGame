@@ -22,8 +22,7 @@
 
 #include <Freya/Asset/Material.hpp>
 
-#include <glm/glm.hpp>
-#include <glm/gtc/quaternion.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -79,12 +78,12 @@ namespace
     /// @p fromY when nothing is hit. Returns false when the first body below is another character
     /// (a Pokémon or the player): that spot is occupied and must not be used.
     [[nodiscard]] bool GroundUnder(fr::Registry &registry, const skr::Arc<fg::Physics> &physics,
-                                   const glm::vec3 &spot, float fromY, float &outY)
+                                   const fra::Vec3 &spot, float fromY, float &outY)
     {
         outY = fromY;
-        const glm::vec3 origin {spot.x, fromY + kGroundProbeUp, spot.z};
+        const fra::Vec3 origin {spot.x, fromY + kGroundProbeUp, spot.z};
         const fg::RaycastHit hit =
-            physics->Raycast(origin, glm::vec3 {0.0f, -1.0f, 0.0f}, kGroundProbeUp + kGroundProbeDepth);
+            physics->Raycast(origin, fra::Vec3 {0.0f, -1.0f, 0.0f}, kGroundProbeUp + kGroundProbeDepth);
         if(!hit.hit)
         {
             return true;
@@ -106,7 +105,7 @@ namespace
         // Keep the prefab's authored scale: it is the per-species size knob.
         registry.TryGetComponents<fg::TransformComponent>(entity, [&](fg::TransformComponent &t) {
             t.position = {};
-            t.rotation = glm::quat {1.0f, 0.0f, 0.0f, 0.0f};
+            t.rotation = fra::Quat {0.0f, 0.0f, 0.0f, 1.0f};
         });
         fg::TransformUtil::MarkDirty(registry, entity);
     }
@@ -130,8 +129,8 @@ WildSpawnSystem::WildSpawnSystem(const skr::Arc<fr::Registry> &registry,
     }
 }
 
-bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const glm::vec3 &center,
-                               std::vector<glm::vec3> &occupied)
+bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const fra::Vec3 &center,
+                               std::vector<fra::Vec3> &occupied)
 {
     // Pool = every known species in the area's list; one is picked uniformly per spawn.
     std::vector<const SpeciesDef *> pool;
@@ -164,16 +163,16 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
     constexpr int   kPlacementAttempts = 8;
     constexpr float kSpawnMargin       = 0.2f;
     const float     minSeparation      = WildPhysics::kRadius * 2.0f + kSpawnMargin;
-    glm::vec3       pos {};
+    fra::Vec3       pos {};
     bool            placed = false;
     for(int attempt = 0; attempt < kPlacementAttempts && !placed; ++attempt)
     {
         const float angle = Rand01() * 6.2831853f;
         const float dist  = std::sqrt(Rand01()) * std::max(0.5f, area.spawnRadius * 0.85f);
-        const glm::vec3 candidate {center.x + std::cos(angle) * dist, center.y,
+        const fra::Vec3 candidate {center.x + std::cos(angle) * dist, center.y,
                                    center.z + std::sin(angle) * dist};
         bool free = true;
-        for(const glm::vec3 &other : occupied)
+        for(const fra::Vec3 &other : occupied)
         {
             const float dx = other.x - candidate.x;
             const float dz = other.z - candidate.z;
@@ -192,14 +191,14 @@ bool WildSpawnSystem::SpawnOne(fr::Entity areaEntity, WildSpawnArea &area, const
         {
             // Sample above the ground plane so the floor itself never counts as an obstacle.
             const auto hits = mPhysics->OverlapSphere(
-                glm::vec3 {candidate.x, groundY, candidate.z} +
-                    glm::vec3 {0.0f, WildPhysics::kRadius + 0.45f, 0.0f},
+                fra::Vec3 {candidate.x, groundY, candidate.z} +
+                    fra::Vec3 {0.0f, WildPhysics::kRadius + 0.45f, 0.0f},
                 WildPhysics::kRadius - 0.1f);
             free = hits.empty();
         }
         if(free)
         {
-            pos    = glm::vec3 {candidate.x, groundY, candidate.z};
+            pos    = fra::Vec3 {candidate.x, groundY, candidate.z};
             placed = true;
         }
     }
@@ -330,7 +329,7 @@ void WildSpawnSystem::Update(float deltaTime)
     struct AreaInfo
     {
         fr::Entity    entity = fr::NullEntity;
-        glm::vec3     center {};
+        fra::Vec3     center {};
         int           count = 0;
     };
 
@@ -366,7 +365,7 @@ void WildSpawnSystem::Update(float deltaTime)
     }
 
     // Positions already taken, shared across the batch so one frame cannot stack spawns.
-    std::vector<glm::vec3> occupied;
+    std::vector<fra::Vec3> occupied;
     mRegistry->CreateMutation()->Each([&](fr::Entity, WildPokemonAI &, fg::TransformComponent &t) {
         occupied.push_back(t.position);
     });

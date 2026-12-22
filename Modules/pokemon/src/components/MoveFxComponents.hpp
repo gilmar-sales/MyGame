@@ -7,7 +7,7 @@
 
 #include <Freyr/Freyr.hpp>
 
-#include <glm/glm.hpp>
+#include <Freya/Math/Math.hpp>
 
 #include <cstdint>
 #include <string>
@@ -67,11 +67,11 @@ struct MoveFxInstance
     std::int64_t owner   = -1;
     /// When true the origin is re-read from `owner` every frame (plus `followOffset`).
     bool       follow    = false;
-    glm::vec3  followOffset {0.0f};
-    glm::vec3  origin {0.0f};
-    glm::vec3  dir {0.0f, 0.0f, 1.0f};
-    glm::vec3  end {0.0f};
-    glm::vec3  normal {0.0f, 1.0f, 0.0f};
+    fra::Vec3  followOffset {0.0f};
+    fra::Vec3  origin {0.0f};
+    fra::Vec3  dir {0.0f, 0.0f, 1.0f};
+    fra::Vec3  end {0.0f};
+    fra::Vec3  normal {0.0f, 1.0f, 0.0f};
     /// Beam length from origin along dir (beams only).
     float      length     = 0.0f;
     float      beamWidth  = 0.0f;
@@ -80,7 +80,7 @@ struct MoveFxInstance
     float      emitUntil  = 0.0f;
     /// Vine whip: age when the whip resolved (contact or miss). Negative while still winding up.
     float      releaseAge = -1.0f;
-    glm::vec2  vinePhases {0.0f}; // Independent, stable phase per vine for this cast.
+    fra::Vec2  vinePhases {0.0f}; // Independent, stable phase per vine for this cast.
     bool       hit        = false;
 };
 

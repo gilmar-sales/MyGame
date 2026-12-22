@@ -10,7 +10,7 @@ static Settings S;
 static Output Simulate(State &st, const Input &in, float t, float fps, float *dist = nullptr)
 {
     Output o; const float dt = 1.0f / fps; const int n = static_cast<int>(std::round(t * fps));
-    for(int i = 0; i < n; ++i) { o = Step(S, st, in, dt); if(dist) *dist += glm::length(o.velocity) * dt; }
+    for(int i = 0; i < n; ++i) { o = Step(S, st, in, dt); if(dist) *dist += fra::Length(o.velocity) * dt; }
     return o;
 }
 
@@ -27,12 +27,12 @@ TEST(LocomotionSpec, Angles)
 TEST(LocomotionSpec, Cardinals)
 {
     // YawToQuat must match the legacy quatLookAt(-front) on all four directions.
-    const glm::vec3 dirs[] = {{0,0,1},{1,0,0},{0,0,-1},{-1,0,0}};
+    const fra::Vec3 dirs[] = {{0,0,1},{1,0,0},{0,0,-1},{-1,0,0}};
     for(const auto &d : dirs)
     {
-        const glm::quat legacy = glm::quatLookAt(-d, glm::vec3{0,1,0});
-        const glm::quat mine = YawToQuat(YawOf({d.x, d.z}));
-        EXPECT_TRUE(std::abs(glm::dot(legacy, mine)) > 0.9999f);
+        const fra::Quat legacy = fra::LookRotation(-d, fra::Vec3{0,1,0});
+        const fra::Quat mine = YawToQuat(YawOf({d.x, d.z}));
+        EXPECT_TRUE(std::abs(fra::Dot(legacy, mine)) > 0.9999f);
         EXPECT_NEAR(WrapAngle(QuatToYaw(mine) - YawOf({d.x, d.z})), 0.0f, 1e-3f);
     }
 }
@@ -79,9 +79,9 @@ TEST(LocomotionSpec, FrameRateIndependence)
         State st; Reset(st, 0.0f);
         Input in; in.intent = {0, 7.0f};
         d[k] = 0; Simulate(st, in, 1.0f, fps[k], &d[k]);
-        EXPECT_NEAR(glm::length(st.velocity), 7.0f, 1e-3f);
+        EXPECT_NEAR(fra::Length(st.velocity), 7.0f, 1e-3f);
         Input none; float sd = 0; const float dt = 1.0f / fps[k]; int frames = 0;
-        while(glm::length(st.velocity) > 1e-4f && frames < 1000) { auto o = Step(S, st, none, dt); sd += glm::length(o.velocity) * dt; ++frames; }
+        while(fra::Length(st.velocity) > 1e-4f && frames < 1000) { auto o = Step(S, st, none, dt); sd += fra::Length(o.velocity) * dt; ++frames; }
         stop[k] = frames * dt; d[k] += sd;
     }
     for(int k = 1; k < 3; ++k)
@@ -95,10 +95,10 @@ TEST(LocomotionSpec, Reference)
 {
     // 0 -> 4 in ~0.22 s ; 7 -> 0 in ~0.29 s over ~1.02 units
     State st; Reset(st, 0); Input in; in.intent = {0, 4.0f};
-    int n = 0; while(glm::length(st.velocity) < 3.999f && n < 600) { Step(S, st, in, 1.0f/60); ++n; }
+    int n = 0; while(fra::Length(st.velocity) < 3.999f && n < 600) { Step(S, st, in, 1.0f/60); ++n; }
     EXPECT_NEAR(n / 60.0f, 0.222f, 0.03f);
     Reset(st, 0, {0, 7}); Input none; float dist = 0; n = 0;
-    while(glm::length(st.velocity) > 1e-4f && n < 600) { auto o = Step(S, st, none, 1.0f/60); dist += glm::length(o.velocity) / 60; ++n; }
+    while(fra::Length(st.velocity) > 1e-4f && n < 600) { auto o = Step(S, st, none, 1.0f/60); dist += fra::Length(o.velocity) / 60; ++n; }
     EXPECT_NEAR(n / 60.0f, 0.292f, 0.03f); EXPECT_NEAR(dist, 1.02f, 0.15f);
 }
 
@@ -107,12 +107,12 @@ TEST(LocomotionSpec, FrontalBehaviour)
     // 180 reversal at full speed: brakes while turning, never exceeds limit, ends up going the other way.
     State st; Reset(st, 0, {0, 7}); Input in; in.intent = {0, -7.0f};
     float maxSpeed = 0, minSpeed = 99;
-    for(int i = 0; i < 120; ++i) { auto o = Step(S, st, in, 1.0f/60); const float v = glm::length(o.velocity); maxSpeed = std::max(maxSpeed, v); if(i > 5 && i < 25) minSpeed = std::min(minSpeed, v); }
+    for(int i = 0; i < 120; ++i) { auto o = Step(S, st, in, 1.0f/60); const float v = fra::Length(o.velocity); maxSpeed = std::max(maxSpeed, v); if(i > 5 && i < 25) minSpeed = std::min(minSpeed, v); }
     EXPECT_TRUE(maxSpeed <= 7.0f + 1e-3f); EXPECT_TRUE(minSpeed < 3.0f);
     EXPECT_NEAR(st.velocity.y, -7.0f, 1e-2f);
     // diagonal does not exceed the requested magnitude
-    State d; Reset(d, 0); Input di; di.intent = glm::normalize(glm::vec2{1,1}) * 4.0f;
-    Simulate(d, di, 1.0f, 60); EXPECT_NEAR(glm::length(d.velocity), 4.0f, 1e-3f);
+    State d; Reset(d, 0); Input di; di.intent = fra::Normalize(fra::Vec2{1,1}) * 4.0f;
+    Simulate(d, di, 1.0f, 60); EXPECT_NEAR(fra::Length(d.velocity), 4.0f, 1e-3f);
     // independent facing preserves the direction of travel while body turns
     State f; Reset(f, 0); Input fi; fi.intent = {3, 0}; fi.hasFacing = true; fi.facing = {0, 1};
     Simulate(f, fi, 1.0f, 60); EXPECT_NEAR(f.velocity.x, 3.0f, 1e-3f); EXPECT_NEAR(f.yaw, 0.0f, 1e-4f);
@@ -121,7 +121,7 @@ TEST(LocomotionSpec, FrontalBehaviour)
 TEST(LocomotionSpec, WallAndAir)
 {
     State st; Reset(st, 0); Input in; in.intent = {0, 7.0f}; in.hasMeasured = true; in.measured = {0, 0};
-    Simulate(st, in, 2.0f, 60); EXPECT_TRUE(glm::length(st.velocity) < 1.0f); // no accumulated push into a wall
+    Simulate(st, in, 2.0f, 60); EXPECT_TRUE(fra::Length(st.velocity) < 1.0f); // no accumulated push into a wall
     State a; Reset(a, 0, {0, 5}); Input air; air.mode = Mode::Air;
     Simulate(a, air, 0.5f, 60); EXPECT_NEAR(a.velocity.y, 5.0f, 1e-3f);        // momentum preserved
     air.intent = {0, -5.0f}; Step(S, a, air, 1.0f/60);
@@ -130,7 +130,7 @@ TEST(LocomotionSpec, WallAndAir)
 
 TEST(LocomotionSpec, SlideFromCharacterApex)
 {
-    const glm::vec2 rest {0.0f};
+    const fra::Vec2 rest {0.0f};
     const auto slide = SlideOffCharacter(rest, rest, rest, 0.0f);
     EXPECT_GT(slide.y, 0.0f);
     EXPECT_FLOAT_EQ(slide.x, 0.0f);
@@ -139,8 +139,8 @@ TEST(LocomotionSpec, SlideFromCharacterApex)
 
 TEST(LocomotionSpec, SlideOvercomesInwardInputOnMovingCharacter)
 {
-    const glm::vec2 support {1, 0};
-    const glm::vec2 normal {0.2f, 0};
+    const fra::Vec2 support {1, 0};
+    const fra::Vec2 normal {0.2f, 0};
     const auto slide = SlideOffCharacter({-7, 3}, support, normal, 0.0f);
     EXPECT_GT(slide.x, support.x);
     EXPECT_FLOAT_EQ(slide.y, 3.0f);

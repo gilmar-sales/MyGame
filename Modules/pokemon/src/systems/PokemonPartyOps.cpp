@@ -105,8 +105,8 @@ namespace
 
     /// Creates a field entity from a stored member. Prefab and physics are validated; on failure
     /// everything created here is removed and the caller's state is untouched.
-    bool SpawnPokemon(const PartyServices &svc, const PartyMember &member, const glm::vec3 &pos,
-                      const glm::quat &rot, std::string_view name, fr::Entity &out,
+    bool SpawnPokemon(const PartyServices &svc, const PartyMember &member, const fra::Vec3 &pos,
+                      const fra::Quat &rot, std::string_view name, fr::Entity &out,
                       std::string &error)
     {
         const SpeciesDef *species = FindSpecies(member.identity.speciesId);
@@ -146,7 +146,7 @@ namespace
         // Keep the prefab's authored scale (per-species size).
         svc.registry.TryGetComponents<fg::TransformComponent>(visual, [&](fg::TransformComponent &t) {
             t.position = {};
-            t.rotation = glm::quat(1, 0, 0, 0);
+            t.rotation = fra::Quat(0, 0, 0, 1);
         });
         fg::TransformUtil::MarkDirty(svc.registry, visual);
         svc.registry.TryGetComponents<fg::AnimatorComponent>(visual, [&](fg::AnimatorComponent &a) {
@@ -245,7 +245,7 @@ namespace
     }
 
     bool Summon(const PartyServices &svc, PokemonParty &party, fr::Entity trainer, int slot,
-                const glm::vec3 &pos, const glm::vec3 *faceToward, fr::Entity &pokemon,
+                const fra::Vec3 &pos, const fra::Vec3 *faceToward, fr::Entity &pokemon,
                 std::string &error)
     {
         PartyMember &member = party.slots[static_cast<std::size_t>(slot)];
@@ -256,12 +256,12 @@ namespace
         }
 
         const auto       pose = fg::TransformUtil::GetWorldPose(svc.registry, trainer);
-        glm::quat        facing = pose.rotation;
+        fra::Quat        facing = pose.rotation;
         if(faceToward)
         {
-            const glm::vec3 to {faceToward->x - pos.x, 0.0f, faceToward->z - pos.z};
-            if(glm::length(to) > 0.001f)
-                facing = glm::angleAxis(std::atan2(to.x, to.z), glm::vec3(0.0f, 1.0f, 0.0f));
+            const fra::Vec3 to {faceToward->x - pos.x, 0.0f, faceToward->z - pos.z};
+            if(fra::Length(to) > 0.001f)
+                facing = fra::AngleAxis(std::atan2(to.x, to.z), fra::Vec3(0.0f, 1.0f, 0.0f));
         }
         pokemon                = fr::NullEntity;
         member.state           = PartySlotState::Switching;
@@ -273,7 +273,7 @@ namespace
 
         member.state     = PartySlotState::Active;
         party.activeSlot = slot;
-        svc.physics->MoveCharacter(trainer, glm::vec3(0.0f));
+        svc.physics->MoveCharacter(trainer, fra::Vec3(0.0f));
         GiveControlToPokemon(svc, trainer, pokemon);
         return true;
     }
@@ -387,7 +387,7 @@ namespace PartyOps
     }
 
     fr::Entity HandleSlotRequest(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
-                                 int slot, const glm::vec3 &landing, const glm::vec3 *faceToward)
+                                 int slot, const fra::Vec3 &landing, const fra::Vec3 *faceToward)
     {
         if(!party.trainerControlled() || slot < 0 || slot >= static_cast<int>(PokemonParty::kSlotCount))
         {

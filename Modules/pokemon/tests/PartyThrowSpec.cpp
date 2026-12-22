@@ -6,7 +6,7 @@ TEST(PartyThrowSpec, ClockwiseFromTopWithNeutralCenter)
     PartyThrow shot;
     shot.point({1, 0});
     EXPECT_EQ(shot.slot, -1);
-    const glm::vec2 directions[] = {{0,-1}, {1,-.5f}, {1,.5f}, {0,1}, {-1,.5f}, {-1,-.5f}};
+    const fra::Vec2 directions[] = {{0,-1}, {1,-.5f}, {1,.5f}, {0,1}, {-1,.5f}, {-1,-.5f}};
     for(int i = 0; i < 6; ++i)
     {
         shot.point(directions[i] * 120.f);
@@ -47,7 +47,7 @@ TEST(PartyThrowSpec, ReleaseUsesLastPalmPositionAndKeepsThePreviewTarget)
     shot.advanceWindup(.14f, .24f);
     EXPECT_EQ(shot.phase, PartyThrow::Phase::Flight);
     EXPECT_EQ(shot.position(shot.progress), shot.origin);
-    EXPECT_EQ(shot.position(1.f), glm::vec3(4, 0, 10));
+    EXPECT_EQ(shot.position(1.f), fra::Vec3(4, 0, 10));
 }
 
 TEST(PartyThrowSpec, MissingReleaseClipCannotTrapTheThrow)

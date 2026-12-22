@@ -39,19 +39,19 @@ TEST(WildBehaviorSpec, Holding)
 
 TEST(WildBehaviorSpec, Explore)
 {
-    const glm::vec3 base {0, 0, 1};
+    const fra::Vec3 base {0, 0, 1};
     for(float d = -1.0f; d <= 1.0f; d += 0.25f)
     {
-        const glm::vec3 h = ExploreHeading(base, {1, 0, 0}, 0.0f, d);
-        const float     ang = std::acos(std::clamp(glm::dot(h, base), -1.0f, 1.0f));
+        const fra::Vec3 h = ExploreHeading(base, {1, 0, 0}, 0.0f, d);
+        const float     ang = std::acos(std::clamp(fra::Dot(h, base), -1.0f, 1.0f));
         EXPECT_TRUE(ang <= kExploreDeviation + 1e-4f);
-        EXPECT_NEAR(glm::length(h), 1.0f, 1e-4f);
+        EXPECT_NEAR(fra::Length(h), 1.0f, 1e-4f);
     }
     // Zero deviation, no edge: keeps heading. Full edge: points home.
-    EXPECT_TRUE(glm::length(ExploreHeading(base, {1, 0, 0}, 0.0f, 0.0f) - base) < 1e-4f);
-    EXPECT_TRUE(glm::length(ExploreHeading(base, {1, 0, 0}, 1.0f, 0.0f) - glm::vec3 {1, 0, 0}) < 1e-4f);
+    EXPECT_TRUE(fra::Length(ExploreHeading(base, {1, 0, 0}, 0.0f, 0.0f) - base) < 1e-4f);
+    EXPECT_TRUE(fra::Length(ExploreHeading(base, {1, 0, 0}, 1.0f, 0.0f) - fra::Vec3 {1, 0, 0}) < 1e-4f);
     // Degenerate input stays finite.
-    const glm::vec3 z = ExploreHeading({0, 0, 0}, {0, 0, 0}, 0.5f, 0.3f);
+    const fra::Vec3 z = ExploreHeading({0, 0, 0}, {0, 0, 0}, 0.5f, 0.3f);
     EXPECT_TRUE(std::isfinite(z.x) && std::isfinite(z.z));
     EXPECT_TRUE(EdgeWeight(0.0f, 10.0f) == 0.0f && std::abs(EdgeWeight(10.0f, 10.0f) - 1.0f) < 1e-5f);
     EXPECT_TRUE(EdgeWeight(8.0f, 10.0f) > 0.0f && EdgeWeight(8.0f, 10.0f) < 1.0f);
@@ -91,9 +91,9 @@ TEST(WildBehaviorSpec, Separation)
     SteerInput b = a; b.selfId = 2;
     const SteerOutput oa = Steer(a, grid);
     const SteerOutput ob = Steer(b, grid);
-    EXPECT_TRUE(glm::length(oa.dir - ob.dir) > 1e-3f);
+    EXPECT_TRUE(fra::Length(oa.dir - ob.dir) > 1e-3f);
     const SteerOutput oa2 = Steer(a, grid);
-    EXPECT_TRUE(glm::length(oa.dir - oa2.dir) < 1e-6f);
+    EXPECT_TRUE(fra::Length(oa.dir - oa2.dir) < 1e-6f);
 
     // Dense group: the side correction is capped, direction stays finite and unit.
     AgentGrid crowd;
@@ -104,7 +104,7 @@ TEST(WildBehaviorSpec, Separation)
     crowd.Build();
     SteerInput c; c.selfId = 99; c.pos = {0, 0, 0}; c.desired = {0, 0, 1};
     const SteerOutput oc = Steer(c, crowd);
-    EXPECT_NEAR(glm::length(oc.dir), 1.0f, 1e-4f);
+    EXPECT_NEAR(fra::Length(oc.dir), 1.0f, 1e-4f);
     EXPECT_TRUE(std::isfinite(oc.dir.x) && std::isfinite(oc.speedScale));
 
     // A big neighbour beyond the default 3-unit search is still seen.

@@ -61,13 +61,13 @@ void MoveInputSystem::Update(float deltaTime)
     // The cancel button also maps to move 4. Consume its edge when leaving aim.
     const bool blockMoves = launching || mWasLaunching;
     mWasLaunching = launching;
-    glm::vec3 aim {};
+    fra::Vec3 aim {};
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::CameraComponent &camera, fg::TransformComponent &) {
             if(camera.primary)
             {
                 const auto rotation = fg::TransformUtil::GetWorldPose(*mRegistry, entity).rotation;
-                aim = rotation * glm::vec3 {0, 0, -1};
+                aim = rotation * fra::Vec3 {0, 0, -1};
                 aim.y = 0.0f;
             }
         });
@@ -116,11 +116,11 @@ void MoveInputSystem::Update(float deltaTime)
                 return;
             }
 
-            const auto direction = glm::dot(aim, aim) > 1e-6f ? glm::normalize(aim)
+            const auto direction = fra::Dot(aim, aim) > 1e-6f ? fra::Normalize(aim)
                 : PokemonCombat::ForwardFlat(fg::TransformUtil::GetWorldPose(*mRegistry, entity).rotation);
             if(mPhysics)
             {
-                mPhysics->SetCharacterFacing(entity, glm::quatLookAt(-direction, glm::vec3 {0, 1, 0}));
+                mPhysics->SetCharacterFacing(entity, fra::LookRotation(-direction, fra::Vec3 {0, 1, 0}));
             }
             if(mHeld[slot])
             {
