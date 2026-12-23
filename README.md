@@ -118,8 +118,8 @@ O jogo começa com Red. Use WASD para andar, Shift para correr e espaço para pu
 
 - Segure **Tab**, mova o mouse até o Pokémon e solte **Tab** para mirar. Com Red, solte no centro para mirar uma bola de captura. A roda e os lançamentos ficam disponíveis somente com Red.
 - No controle de Red, toque em **Tab** para mirar diretamente com a última bola selecionada. Com **Tab** pressionado, use a roda do mouse para alternar entre as bolas disponíveis.
-- Você começa com 20 Poké Bolas e 10 Great Balls. A trajetória verde indica um alvo selvagem. Cada arremesso gasta uma bola, inclusive se errar. Cancelar a mira não gasta nada.
-- A mira mostra a chance total de captura. Até o nível 10, sem efeitos de status, a Poké Bola tem 15% de chance contra um alvo com HP cheio e 50% com metade do HP. A Great Ball multiplica a chance por 1,5. Acima do nível 10, a dificuldade aumenta. A chance máxima é 97%.
+- Você começa com 20 Poké Bolas, 10 Great Balls e 5 Ultra Balls. A trajetória verde indica um alvo selvagem. Cada arremesso gasta uma bola, inclusive se errar. Cancelar a mira não gasta nada.
+- A mira mostra a chance total de captura. Até o nível 10, sem efeitos de status, a Poké Bola tem 15% de chance contra um alvo com HP cheio e 50% com metade do HP. A Great Ball multiplica a chance por 1,5 e a Ultra Ball, por 2. Acima do nível 10, a dificuldade aumenta. A chance máxima é 97%.
 - Queimadura, veneno, paralisia ou atordoamento multiplicam a chance por 1,25. Sono e congelamento multiplicam por 1,5. Apenas o maior bônus vale. Pokémon desmaiados não podem ser capturados.
 - Ao acertar, a bola abre, fecha e balança até três vezes. Se o Pokémon escapar, volta ao campo. Se passar nos três testes, aparecem estrelas e ele ocupa o primeiro espaço livre da equipe.
 - Aponte com a câmera. Segure o botão esquerdo para aumentar o alcance de 2 a 16 m em 1,2 s. Solte para lançar. Pressione **Esc** ou clique com o botão direito para cancelar a seleção, a mira ou a carga antes do lançamento. A trajetória vermelha indica um destino inválido.

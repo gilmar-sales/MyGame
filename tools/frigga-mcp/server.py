@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import base64
 import json
 from pathlib import Path
 import socket
+import struct
 import tempfile
 import time
 from typing import Any
+import zlib
 
 from transports import StdioMcpTransport
 
@@ -193,8 +196,64 @@ TOOLS = [
     },
     {
         "name": "logs.recent",
-        "description": "Read the Editor's latest status and error diagnostics.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "description": "Read the Editor status and its latest log entries (oldest first); "
+                       "filter by minimum level and text.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lines": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
+                "level": {
+                    "type": "string",
+                    "enum": ["trace", "debug", "information", "warning", "error", "fatal"],
+                    "default": "information",
+                },
+                "contains": {"type": "string"},
+            },
+        },
+    },
+    {
+        "name": "render.stats",
+        "description": "Virtual shadow map counters over the last frames, plus the latest GPU "
+                       "stage times. Failed allocations mean shadow pages were missing.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "frames": {"type": "integer", "minimum": 1, "maximum": 1200, "default": 300},
+                "samples": {"type": "boolean", "description": "Include one row per frame."},
+            },
+        },
+    },
+    {
+        "name": "render.debug_view",
+        "description": "Show a deferred debug view (Shadows, Normal, ...) in the viewport; None "
+                       "restores the lit image. Omit view to only read it.",
+        "inputSchema": {"type": "object", "properties": {"view": {"type": "string"}}},
+    },
+    {
+        "name": "viewport.capture",
+        "description": "Return an image of the active Editor or Gameplay viewport (without the "
+                       "panels). Combine with render.debug_view to see one term, e.g. Shadows.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "max_width": {"type": "integer", "minimum": 64, "maximum": 4096,
+                              "default": 1280},
+            },
+        },
+    },
+    {
+        "name": "input.simulate",
+        "description": "In Play mode, force input axes / hold actions for a number of frames, "
+                       "e.g. turn the camera. Returns at once; axis values are what GetAxis "
+                       "returns each frame.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "axes": {"type": "object", "additionalProperties": {"type": "number"}},
+                "actions": {"type": "array", "items": {"type": "string"}},
+                "frames": {"type": "integer", "minimum": 0, "maximum": 3600, "default": 60},
+            },
+        },
     },
 ]
 
@@ -204,6 +263,7 @@ WIRE_TOOL_NAMES = {
     "scene_replace_snapshot": "scene.replace_snapshot",
     "modules_set_enabled": "modules.set_enabled",
     "input_replace": "input.replace",
+    "render_debug_view": "render.debug_view",
 }
 
 
@@ -250,7 +310,7 @@ class EditorRpc:
         # with a new request id can execute it twice (for example scene.create).
         retry_safe = method.endswith(".inspect") or method in {
             "assets.list", "assets.validate", "modules.list", "logs.recent",
-            "runtime.status",
+            "runtime.status", "render.stats", "viewport.capture",
         }
         for attempt in range(2 if retry_safe else 1):
             try:
@@ -265,6 +325,10 @@ class EditorRpc:
                 if attempt == 0:
                     continue
                 break
+            except ValueError:
+                # The rest of a malformed response would be read as the next one.
+                self.close()
+                raise
         raise RuntimeError(
             "Frigga Editor is not running or MCP connection was lost: "
             f"{last_error}"
@@ -288,6 +352,38 @@ class EditorRpc:
             data.extend(char)
             if len(data) > 1024 * 1024:
                 raise ValueError("Editor MCP response exceeds the payload limit")
+
+
+def ppm_to_png(ppm: bytes) -> bytes:
+    """Encode the Editor's binary PPM (P6, 8 bit, no comments) as PNG."""
+    magic, size, depth, pixels = ppm.split(b"\n", 3)
+    width, height = map(int, size.split())
+    stride = width * 3
+    if magic != b"P6" or depth != b"255" or len(pixels) != stride * height:
+        raise ValueError("Editor returned an invalid capture")
+    rows = b"".join(
+        b"\0" + pixels[y * stride:(y + 1) * stride] for y in range(height)
+    )
+
+    def chunk(kind: bytes, data: bytes) -> bytes:
+        return (struct.pack(">I", len(data)) + kind + data
+                + struct.pack(">I", zlib.crc32(kind + data)))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+            + chunk(b"IDAT", zlib.compress(rows, 6)) + chunk(b"IEND", b""))
+
+
+def attach_capture(payload: dict[str, Any]) -> dict[str, Any]:
+    """Replace the captured PPM by a PNG on disk; returns its MCP image block."""
+    source = Path(payload["data"]["path"])
+    png = ppm_to_png(source.read_bytes())
+    target = source.with_suffix(".png")
+    target.write_bytes(png)
+    source.unlink()
+    payload["data"]["path"] = str(target)
+    return {"type": "image", "mimeType": "image/png",
+            "data": base64.b64encode(png).decode()}
 
 
 class McpServer:
@@ -322,19 +418,22 @@ class McpServer:
             try:
                 # Cursor normalizes dotted MCP tool names in some surfaces.
                 # Keep the wire protocol stable for the Editor either way.
-                if isinstance(name, str):
+                if isinstance(name, str) and "." not in name:
                     wire_name = WIRE_TOOL_NAMES.get(name, name.replace("_", "."))
                 else:
                     wire_name = name
                 result = self.rpc.call(wire_name, arguments)
                 payload = result.get("result", result)
                 is_error = not payload.get("ok", False)
+                images = []
+                if wire_name == "viewport.capture" and not is_error:
+                    images.append(attach_capture(payload))
                 return {
                     "jsonrpc": "2.0",
                     "id": request_id,
                     "result": {
                         "isError": is_error,
-                        "content": [{"type": "text", "text": json.dumps(payload)}],
+                        "content": [{"type": "text", "text": json.dumps(payload)}, *images],
                     },
                 }
             except (ConnectionError, OSError, RuntimeError, ValueError) as error:

@@ -7,7 +7,7 @@
 namespace Bag
 {
     enum Pocket { Items, KeyItems, Balls, Machines, Berries, PocketCount };
-    enum class Id { Empty, Potion, Map, Ball, TM01, Oran, Stamina, SuperPotion, GreatBall, Count };
+    enum class Id { Empty, Potion, Map, Ball, TM01, Oran, Stamina, SuperPotion, GreatBall, UltraBall, Count };
     enum class Mode { Browse, Actions, Move, Split, Discard };
 
     enum class Control { None, Toggle, Pocket, Slot, Action, Confirm, Options };
@@ -44,6 +44,7 @@ struct PokemonInventory
         initial[Bag::Berries][1] = {Bag::Id::Stamina, 3};
         initial[Bag::Balls][0] = {Bag::Id::Ball, 20};
         initial[Bag::Balls][1] = {Bag::Id::GreatBall, 10};
+        initial[Bag::Balls][2] = {Bag::Id::UltraBall, 5};
         return initial;
     }();
     Bag::Id selectedBall = Bag::Id::Ball;

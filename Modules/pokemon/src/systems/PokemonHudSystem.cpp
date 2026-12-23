@@ -269,8 +269,8 @@ namespace
         }
         else
         {
-            draw.Rect({x - 18, y - 18, 36, 36}, id == Id::Ball ? kRed : kBlue, 18, 2, kInk);
-            if(id == Id::Ball || id == Id::GreatBall)
+            draw.Rect({x - 18, y - 18, 36, 36}, id == Id::Ball ? kRed : id == Id::UltraBall ? kInk : kBlue, 18, 2, kInk);
+            if(Bag::FindBall(id))
             {
                 draw.PushClip({x-18, y, 36, 18});
                 draw.Rect({x-18, y-18, 36, 36}, kWhite, 18, 2, kInk);
@@ -279,6 +279,11 @@ namespace
                 {
                     draw.Line({x-12, y-9}, {x-8, y-14}, 5, kRed);
                     draw.Line({x+12, y-9}, {x+8, y-14}, 5, kRed);
+                }
+                else if(id == Id::UltraBall)
+                {
+                    draw.Line({x-9, y-4}, {x-9, y-14}, 4, kYellow);
+                    draw.Line({x+9, y-4}, {x+9, y-14}, 4, kYellow);
                 }
                 draw.Rect({x-17, y-2, 34, 4}, kInk, 1);
             }

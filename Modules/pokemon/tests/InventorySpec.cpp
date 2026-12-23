@@ -169,7 +169,17 @@ TEST(InventorySpec, StarterBallsCycleAcrossTypesAndSkipEmptyStacks)
     EXPECT_EQ(SelectBall(bag, 0).count, 20);
     EXPECT_EQ(SelectBall(bag, 1).id, Id::GreatBall);
     EXPECT_EQ(SelectBall(bag, 0).count, 10);
+    EXPECT_EQ(SelectBall(bag, 1).id, Id::UltraBall);
+    EXPECT_EQ(SelectBall(bag, 0).count, 5);
+    EXPECT_EQ(SelectBall(bag, 1).id, Id::Ball);
+    EXPECT_EQ(SelectBall(bag, -1).id, Id::UltraBall);
+    // Scrolling back over a depleted Great Ball continues to the Poké Ball.
+    bag.slots[Balls][1] = {};
     EXPECT_EQ(SelectBall(bag, -1).id, Id::Ball);
+    bag.slots[Balls][1] = {Id::GreatBall, 10};
+    ASSERT_TRUE(SpendBall(bag, Id::UltraBall));
+    bag.slots[Balls][2] = {};
+    EXPECT_FALSE(SpendBall(bag, Id::UltraBall));
     bag.slots[Balls][0].count = 1;
     bag.slots[Balls][4] = {Id::Ball, 19};
     EXPECT_EQ(SelectBall(bag, 0).count, 20);
@@ -189,6 +199,7 @@ TEST(InventorySpec, StarterBallsCycleAcrossTypesAndSkipEmptyStacks)
 TEST(InventorySpec, BetterBallsAndLowerHealthImproveCatchChance)
 {
     EXPECT_GT(CatchChance(Id::GreatBall, 80, 100), CatchChance(Id::Ball, 80, 100));
+    EXPECT_GT(CatchChance(Id::UltraBall, 80, 100), CatchChance(Id::GreatBall, 80, 100));
     EXPECT_GT(CatchChance(Id::Ball, 10, 100), CatchChance(Id::Ball, 100, 100));
     EXPECT_LE(CatchChance(Id::GreatBall, 1, 100), 1.f);
 }
@@ -197,6 +208,7 @@ TEST(InventorySpec, CaptureBalancesHealthLevelAndStrongestActiveStatus)
 {
     EXPECT_FLOAT_EQ(CatchChance(Id::Ball, 100, 100), .15f);
     EXPECT_FLOAT_EQ(CatchChance(Id::GreatBall, 100, 100), .225f);
+    EXPECT_FLOAT_EQ(CatchChance(Id::UltraBall, 100, 100), .3f);
     EXPECT_FLOAT_EQ(CatchChance(Id::Ball, 50, 100), .5f);
     EXPECT_FLOAT_EQ(CatchChance(Id::Ball, 0, 100), 0.f);
     EXPECT_FLOAT_EQ(CatchChance(Id::GreatBall, 1, 100, 10, 1.5f), .97f);

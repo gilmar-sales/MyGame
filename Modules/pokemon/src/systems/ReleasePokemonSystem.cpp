@@ -310,9 +310,8 @@ namespace
 ReleasePokemonSystem::ReleasePokemonSystem(const skr::Arc<fr::Registry>& registry,
     const skr::Arc<fg::Input>& input, const skr::Arc<fg::AssetRegistry>& assets,
     const skr::Arc<fg::Scene>& scene, const skr::Arc<fg::Physics>& physics,
-    const skr::Arc<fg::AnimationController>& animation,
-    const skr::Arc<fg::PrimitiveMeshFactory>& primitives)
-    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics), mAnimation(animation), mPrimitives(primitives)
+    const skr::Arc<fg::AnimationController>& animation)
+    : fr::System(registry), mInput(input), mAssets(assets), mScene(scene), mPhysics(physics), mAnimation(animation)
 {
     if(assets)
     {
@@ -507,31 +506,21 @@ void ReleasePokemonSystem::updateBall(const PartyThrow &shot)
         mBall = fr::NullEntity;
         return;
     }
+    // Party members always travel in a regular Poké Ball.
+    const auto ballId = shot.capturing() ? shot.ball.id : Bag::Id::Ball;
+    if(mBall != fr::NullEntity && mBallId != ballId)
+    {
+        mRegistry->DestroyEntity(mBall);
+        mBall = fr::NullEntity;
+    }
     if(mBall == fr::NullEntity)
     {
-        if(!fg::Prefab::Load(*mAssets, *mScene, "Prefabs/Items/Pokeball.prefab",
-                             fr::NullEntity, mBall) || mBall == fr::NullEntity) return;
-        if(shot.capturing())
-        {
-            if(!mBallAnimation) mBallAnimation = std::make_shared<BallAnimation>();
-            mBallAnimation->bind(*mRegistry, *mAssets, mBall);
-        }
-        if(shot.capturing() && shot.ball.id == Bag::Id::GreatBall && mPrimitives)
-        {
-            if(!mBlueShell)
-            {
-                fg::MaterialCreateInfo info {};
-                info.albedoFactor = {.025f, .18f, .85f, 1.f};
-                info.roughnessFactor = .32f;
-                mBlueShell = mPrimitives->CreateMaterial(info);
-            }
-            mRegistry->ForEachDescendantWithParent(mBall, [&](fr::Entity child, fr::Entity) {
-                mRegistry->TryGetComponents<fg::NameComponent, fg::MaterialComponent>(
-                    child, [&](fg::NameComponent &name, fg::MaterialComponent &mat) {
-                        if(name.name == "Casco") mat.materialId = mBlueShell;
-                    });
-            });
-        }
+        const auto *type = Bag::FindBall(ballId);
+        if(!type || !fg::Prefab::Load(*mAssets, *mScene, type->prefab, fr::NullEntity, mBall) ||
+           mBall == fr::NullEntity) return;
+        mBallId = ballId;
+        if(!mBallAnimation) mBallAnimation = std::make_shared<BallAnimation>();
+        mBallAnimation->bind(*mRegistry, *mAssets, mBall);
         mRegistry->TryGetComponents<fg::AnimatorComponent>(mBall, [](fg::AnimatorComponent &anim) {
             anim.playing = false;
             anim.timeSec = 0.f;

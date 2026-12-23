@@ -29,7 +29,8 @@ namespace Bag
         Item {Berries, "Fruta Oran", "Restaura 20 HP.", Health, 20},
         Item {Berries, "Fruta de energia", "Restaura 35 de energia.", Energy, 35},
         Item {Items, "Superpoção", "Restaura 80 HP.", Health, 80},
-        Item {Balls, "Great Ball", "Maior chance de capturar Pokémon."}
+        Item {Balls, "Great Ball", "Maior chance de capturar Pokémon."},
+        Item {Balls, "Ultra Ball", "Chance muito maior de capturar Pokémon."}
     };
     static_assert(catalog.size() == static_cast<int>(Id::Count));
     static_assert(pockets.size() == PocketCount);
@@ -78,6 +79,26 @@ namespace Bag
         if(stack.count <= 0) stack = {};
     }
 
+    struct BallType
+    {
+        Id id;
+        float catchBonus;
+        const char *prefab;
+    };
+
+    // Selection order. The prefabs share node and clip names, which BallAnimation relies on.
+    inline constexpr std::array ballTypes {
+        BallType {Id::Ball, 1.f, "Prefabs/Items/Pokeball.prefab"},
+        BallType {Id::GreatBall, 1.5f, "Prefabs/Items/GreatBall.prefab"},
+        BallType {Id::UltraBall, 2.f, "Prefabs/Items/UltraBall.prefab"}
+    };
+
+    inline const BallType *FindBall(Id id)
+    {
+        const auto type = std::ranges::find(ballTypes, id, &BallType::id);
+        return type == ballTypes.end() ? nullptr : &*type;
+    }
+
     inline int BallCount(const PokemonInventory &bag, Id id)
     {
         int count = 0;
@@ -89,12 +110,14 @@ namespace Bag
     // Count split stacks together and skip depleted types.
     inline Stack SelectBall(PokemonInventory &bag, int step)
     {
-        constexpr std::array types {Id::Ball, Id::GreatBall};
-        const int current = bag.selectedBall == Id::GreatBall ? 1 : 0;
-        const int size = int(types.size());
+        const auto *selected = FindBall(bag.selectedBall);
+        const int current = selected ? int(selected - ballTypes.data()) : 0;
+        const int size = int(ballTypes.size());
+        // Search in the scroll direction so an empty type is skipped, not bounced back from.
+        const int direction = step < 0 ? -1 : 1;
         for(int i = 0; i < size; ++i)
         {
-            const auto id = types[(current + size + step + i) % size];
+            const auto id = ballTypes[(current + step + direction * i + 2 * size) % size].id;
             if(const int count = BallCount(bag, id))
             {
                 bag.selectedBall = id;
@@ -106,7 +129,7 @@ namespace Bag
 
     inline bool SpendBall(PokemonInventory &bag, Id id)
     {
-        if(id != Id::Ball && id != Id::GreatBall) return false;
+        if(!FindBall(id)) return false;
         auto *stack = Find(bag, id);
         if(!stack) return false;
         Remove(*stack, 1);
@@ -115,11 +138,12 @@ namespace Bag
 
     inline float CatchChance(Id id, float hp, float maxHp, int level = 10, float bonus = 1.f)
     {
-        if(hp <= 0.f || maxHp <= 0.f || (id != Id::Ball && id != Id::GreatBall)) return 0.f;
+        const auto *ball = FindBall(id);
+        if(hp <= 0.f || maxHp <= 0.f || !ball) return 0.f;
         const float damage = 1.f - std::clamp(hp / maxHp, 0.f, 1.f);
         const float base = .15f + .70f * damage;
         const float difficulty = 1.f + .015f * std::max(0, level - 10);
-        return std::min(.97f, base * bonus * (id == Id::GreatBall ? 1.5f : 1.f) / difficulty);
+        return std::min(.97f, base * bonus * ball->catchBonus / difficulty);
     }
 
     inline float StatusBonus(const PokemonEffects &effects, bool stunned)
