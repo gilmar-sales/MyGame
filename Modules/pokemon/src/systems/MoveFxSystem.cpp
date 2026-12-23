@@ -13,6 +13,8 @@
 #include <Frigga/ECS/TransformUtil.hpp>
 
 #include <Freya/Core/ParticleEmitter.hpp>
+#include <Freya/Asset/Pose.hpp>
+#include <Frigga/ECS/Components/AnimatorComponent.hpp>
 
 #include <Freya/Math/Math.hpp>
 
@@ -570,6 +572,42 @@ MoveFxSystem::MoveFxSystem(const skr::Arc<fr::Registry> &registry,
 
 void MoveFxSystem::Update(float deltaTime)
 {
+    // The GPU skins the body, but a child light needs the tail joint in model space.
+    if(mAssets)
+    {
+        mRegistry->CreateMutation()->Each(
+            [&](fr::Entity entity, fg::LightComponent &light, fg::ParticleEmitterComponent &particles,
+                fg::TransformComponent &transform, fg::NameComponent &name) {
+                if(name.name != "CharmanderTailFlame")
+                    return;
+                const auto parent = mRegistry->GetParent(entity);
+                if(parent == fr::NullEntity)
+                    return;
+                mRegistry->TryGetComponents<fg::AnimatorComponent>(parent, [&](fg::AnimatorComponent &anim) {
+                    const auto *model = mAssets->FindModel(anim.modelSource);
+                    if(!model)
+                        return;
+                    const auto &names = model->skeleton.names;
+                    const auto joint = std::find(names.begin(), names.end(), "TailA01");
+                    const auto clip = std::find_if(model->clips.begin(), model->clips.end(),
+                        [&](const auto &c) { return c.name == anim.clipName; });
+                    if(joint == names.end() || clip == model->clips.end())
+                        return;
+
+                    static thread_local fra::LocalPose local;
+                    static thread_local std::vector<fra::Mat4> global;
+                    fra::SampleClipInto(model->skeleton, *clip, anim.timeSec, local, anim.loop);
+                    fra::LocalToGlobalInto(model->skeleton, local, global);
+                    transform.position = fra::Vec3(global[joint - names.begin()][3]);
+                    fg::TransformUtil::MarkDirty(*mRegistry, entity);
+
+                    const float flicker = std::sin(anim.timeSec * 21.f) + 0.5f * std::sin(anim.timeSec * 37.f);
+                    light.intensity = 0.48f + 0.055f * flicker;
+                    particles.runtime.velocity.y = 1.05f + 0.12f * flicker;
+                });
+            });
+    }
+
     // Create visuals first: consumers in this frame see the new instances.
     for(const MoveFxEvent &event : MoveFxBus::Drain())
     {

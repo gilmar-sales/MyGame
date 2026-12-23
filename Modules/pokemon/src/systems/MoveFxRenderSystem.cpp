@@ -5,6 +5,8 @@
 #include "systems/PokemonCombatUtil.hpp"
 
 #include <Frigga/ECS/Components/CameraComponent.hpp>
+#include <Frigga/ECS/Components/NameComponent.hpp>
+#include <Frigga/ECS/Components/LightComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/Components/WorldTransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
@@ -559,6 +561,13 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
         mSpeed = load("speed.png");
         mJet = load("jet.png");
         mClaw = load("claw.png");
+        mTailFlame = load("tail_flame.png");
+        mCenterFlame = load("tail_flame_center.png");
+        if(!mCenterFlame)
+            mCenterFlame = mTailFlame;
+        mForkFlame = load("tail_flame_fork.png");
+        if(!mForkFlame)
+            mForkFlame = mTailFlame;
         mDrain = load("leech_drain.png");
         mBubble = load("bubble.png");
         mSplash = load("splash.png");
@@ -597,6 +606,40 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
     }
 
     auto &bb = renderer->GetBillboardDraw();
+
+    // Keep the base attached even between particle births. Stagger the rising
+    // flame tips in local space so running never leaves the tail bare.
+    mFlameTime = std::fmod(mFlameTime + deltaTime, 120.f);
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity entity, fg::NameComponent &name, fg::LightComponent &,
+            fg::WorldTransformComponent &world) {
+            if(name.name != "CharmanderTailFlame" || !mTailFlame)
+                return;
+            const float phase = static_cast<float>(static_cast<std::uint64_t>(entity) % 97) * 0.13f;
+            const float wave = std::sin(mFlameTime * kTwoPi * 3.f + phase);
+            const fra::Vec3 base = fra::Vec3(world.matrix[3]) + fra::Cross(right, up) * 0.055f;
+            const float size = 0.36f + 0.027f * wave;
+            const auto center = base + up * (0.36f * size);
+            // Pass through the upright silhouette in both directions.
+            const std::array frames {mTailFlame, mCenterFlame, mForkFlame, mCenterFlame};
+            const float frame = mFlameTime * 8.f + phase;
+            const int index = static_cast<int>(frame);
+            const float mix = Smooth(frame - index);
+            FaceCamera(bb, frames[index % frames.size()], center, right, -up, size, 1.f - mix * mix);
+            FaceCamera(bb, frames[(index + 1) % frames.size()], center, right, -up, size, mix);
+            for(int i = 0; i < 6; ++i)
+            {
+                const float cycle = mFlameTime * 3.f + phase + i / 6.f;
+                const float t = cycle - std::floor(cycle);
+                const float drift = std::sin(2.4f * i + phase + t * 2.f);
+                const auto pos = base + fra::Vec3 {0.f, 0.08f + 0.4f * t, 0.f}
+                                 + right * (drift * (0.04f + 0.07f * t));
+                // Change sprite only at birth, never mid-flight.
+                const auto sprite = frames[(static_cast<int>(cycle) + i) % frames.size()];
+                FaceCamera(bb, sprite, pos, right, -up, 0.19f * (1.f - t),
+                           0.92f * (1.f - t * t));
+            }
+        });
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, LeechDrainOrb &orb, fg::TransformComponent &pose) {
