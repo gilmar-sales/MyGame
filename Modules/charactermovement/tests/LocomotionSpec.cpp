@@ -1,5 +1,6 @@
 #include <gtest/gtest.h>
 #include "components/Locomotion.hpp"
+#include "components/SprintDash.hpp"
 
 #include <cstdlib>
 
@@ -145,4 +146,67 @@ TEST(LocomotionSpec, SlideOvercomesInwardInputOnMovingCharacter)
     EXPECT_GT(slide.x, support.x);
     EXPECT_FLOAT_EQ(slide.y, 3.0f);
     EXPECT_FLOAT_EQ(SlideOffCharacter({7, 0}, support, normal, 0.0f).x, 7.0f);
+}
+
+TEST(LocomotionSpec, SprintDashLocksSecondDirectionAndChargesOnce)
+{
+    for(float fps : {30.f, 60.f, 144.f})
+    {
+        SprintDash dash;
+        MovementStamina budget;
+        float stamina = 100.f;
+        budget.Settle(stamina, 100.f, 10.f, 0.f);
+        const float dt = 1.f / fps;
+        EXPECT_EQ(dash.Step(true, Mode::Ground, {1, 0}, dt, budget), 0.f);
+        EXPECT_EQ(dash.Step(false, Mode::Ground, {1, 0}, dt, budget), 0.f);
+        fra::Vec2 distance {0.f};
+        for(int i = 0; i < fps; ++i)
+        {
+            const float fraction = dash.Step(i == 0, Mode::Ground,
+                i == 0 ? fra::Vec2 {-1, 1} : fra::Vec2 {0.f}, dt, budget);
+            if(fraction == 0.f)
+                break;
+            distance += dash.direction * (SprintDash::speed * fraction * dt);
+            budget.Settle(stamina, 100.f, 10.f, dt);
+            EXPECT_EQ(stamina, 85.f);
+        }
+        EXPECT_NEAR(distance.x, -distance.y, 1e-5f);
+        EXPECT_GT(distance.y, 0.f);
+        EXPECT_NEAR(fra::Length(distance), 2.88f, 1e-4f);
+    }
+}
+
+TEST(LocomotionSpec, SprintDashRequiresTimelyPressGroundMovementAndStamina)
+{
+    SprintDash dash;
+    MovementStamina budget;
+    budget.available = 14.f;
+    const fra::Vec2 zero {0.f}, dir {1, 0};
+    dash.Step(true, Mode::Ground, dir, 0.01f, budget);
+    EXPECT_EQ(dash.Step(true, Mode::Ground, dir, 0.1f, budget), 0.f);
+    EXPECT_EQ(budget.spent, 0.f);
+    budget.available = 15.f;
+    EXPECT_EQ(dash.Step(true, Mode::Ground, dir, 0.31f, budget), 0.f);
+    EXPECT_EQ(dash.Step(true, Mode::Ground, zero, 0.01f, budget), 0.f);
+    EXPECT_EQ(dash.Step(true, Mode::Air, dir, 0.01f, budget), 0.f);
+    EXPECT_EQ(dash.Step(true, Mode::Ground, dir, 0.01f, budget), 0.f);
+    EXPECT_GT(dash.Step(true, Mode::Ground, dir, 0.1f, budget), 0.f);
+    EXPECT_EQ(dash.Step(false, Mode::Crouch, dir, 0.01f, budget), 0.f);
+}
+
+TEST(LocomotionSpec, SprintDrainsWithoutRegenAndRecoversAfterExhaustion)
+{
+    MovementStamina budget;
+    float stamina = 13.f;
+    budget.Settle(stamina, 100.f, 10.f, 0.f);
+    EXPECT_TRUE(budget.Sprint(1.f));
+    budget.Settle(stamina, 100.f, 10.f, 1.f);
+    EXPECT_FLOAT_EQ(stamina, 1.f);
+    EXPECT_TRUE(budget.Sprint(0.1f));
+    budget.Settle(stamina, 100.f, 10.f, 0.1f);
+    EXPECT_EQ(stamina, 0.f);
+    budget.Settle(stamina, 100.f, 10.f, 1.f);
+    EXPECT_FALSE(budget.Sprint(0.1f));
+    budget.Settle(stamina, 100.f, 10.f, 0.5f);
+    EXPECT_TRUE(budget.Sprint(0.1f));
 }

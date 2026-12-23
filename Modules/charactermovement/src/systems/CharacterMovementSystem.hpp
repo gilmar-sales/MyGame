@@ -10,6 +10,7 @@
 #include <Skirnir/Skirnir.hpp>
 
 #include "components/Locomotion.hpp"
+#include "components/SprintDash.hpp"
 #include "components/LocomotionClips.hpp"
 
 #include <cstdint>
@@ -101,6 +102,8 @@ class CharacterMovementSystem: public fr::System
 
     bool        mSprintToggled = false;
     bool        mSprintButtonHeld = false;
+    bool        mSprintHeld = false;
+    Locomotion::SprintDash mDash {};
     LocoState   mState           = LocoState::Idle;
     std::string mCurrentClip;
     fr::Entity  mThrowAnimator   = fr::NullEntity; ///< Owner of the active throw layer.

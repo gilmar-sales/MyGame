@@ -546,13 +546,16 @@ void CharacterMovementSystem::Update(float deltaTime)
     const bool crouch = mInput->IsDown("Crouch");
     // Sample once per press even when several simulation ticks share a frame.
     const bool sprintButton = mInput->IsDown("SprintToggle");
+    const bool sprintHeld = mInput->IsDown("Sprint");
+    const bool togglePressed = sprintButton && !mSprintButtonHeld;
+    const bool sprintPressed = (sprintHeld && !mSprintHeld) || togglePressed;
+    mSprintHeld = sprintHeld;
     if(crouch || (horizontal == 0.f && vertical == 0.f))
         mSprintToggled = false;
-    else if(sprintButton && !mSprintButtonHeld)
+    else if(togglePressed)
         mSprintToggled = !mSprintToggled;
     mSprintButtonHeld = sprintButton;
-    const bool sprint = mInput->IsDown("Sprint") || mSprintToggled;
-    const float speed      = crouch ? kCrouchSpeed : (sprint ? kRunSpeed : kMoveSpeed);
+    const bool sprint = sprintHeld || mSprintToggled;
 
     fra::Quat cameraRotation {0.0f, 0.0f, 0.0f, 1.0f};
     bool      hasCamera = false;
@@ -610,7 +613,7 @@ void CharacterMovementSystem::Update(float deltaTime)
             fra::Vec2       intent {0.0f};
             if(planarLenSq > 1e-8f)
             {
-                const fra::Vec3 n = fra::Normalize(planarInput) * speed;
+                const fra::Vec3 n = fra::Normalize(planarInput);
                 intent            = {n.x, n.z};
             }
 
@@ -642,6 +645,7 @@ void CharacterMovementSystem::Update(float deltaTime)
                 Locomotion::Reset(mLoco, Locomotion::QuatToYaw(pose.rotation));
                 // New model / control owner: no timers, clip names or failures carry over.
                 ResetAnimationState();
+                mDash = {};
                 mLocoEntity = entity;
                 mMoving = mRunning = false;
             }
@@ -661,6 +665,14 @@ void CharacterMovementSystem::Update(float deltaTime)
             }
 
             Locomotion::Input in;
+            in.mode        = (!grounded || mJumpStartTimer > 0.0f) ? Locomotion::Mode::Air
+                             : crouch                               ? Locomotion::Mode::Crouch
+                                                                    : Locomotion::Mode::Ground;
+            auto &budget = controller.movementStamina;
+            const float dashFraction = mDash.Step(sprintPressed, in.mode, intent, deltaTime, budget);
+            const bool running = sprint && !crouch && !budget.dashing && Locomotion::HasLength(intent)
+                                 && budget.Sprint(deltaTime);
+            intent *= crouch ? kCrouchSpeed : (running ? kRunSpeed : kMoveSpeed);
             in.intent      = intent;
             if(controller.throwAiming && hasCamera)
             {
@@ -668,9 +680,6 @@ void CharacterMovementSystem::Update(float deltaTime)
                 in.facing = {forward.x, forward.z};
                 in.hasFacing = Locomotion::HasLength(in.facing);
             }
-            in.mode        = (!grounded || mJumpStartTimer > 0.0f) ? Locomotion::Mode::Air
-                             : crouch                               ? Locomotion::Mode::Crouch
-                                                                    : Locomotion::Mode::Ground;
             in.hasMeasured = true;
             in.measured    = {measured.x, measured.z};
             // Species profile (physical limits only); resolved at control switch, not from JSON.
@@ -690,7 +699,8 @@ void CharacterMovementSystem::Update(float deltaTime)
             mIntentTime   = hasIntent ? mIntentTime + deltaTime : 0.0f;
             mNoIntentTime = hasIntent ? 0.0f : mNoIntentTime + deltaTime;
 
-            fra::Vec2 velocity = step.velocity;
+            fra::Vec2 velocity = step.velocity * (1.f - dashFraction) +
+                                 mDash.direction * (Locomotion::SprintDash::speed * dashFraction);
             if(onCharacter && verticalSpeed <= ground.velocity.y)
             {
                 velocity = Locomotion::SlideOffCharacter(

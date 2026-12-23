@@ -2,6 +2,8 @@
 
 #include "components/PokemonComponents.hpp"
 
+#include "components/TrainerComponents.hpp"
+#include <CharacterControllerComponent.hpp>
 #include <algorithm>
 
 StaminaRegenSystem::StaminaRegenSystem(const skr::Arc<fr::Registry> &registry)
@@ -17,17 +19,23 @@ void StaminaRegenSystem::Update(float deltaTime)
     }
 
     mRegistry->CreateMutation()->Each(
-        [&](fr::Entity, PokemonVitals &vitals, PokemonCombatState &combat) {
+        [&](fr::Entity, TrainerVitals &trainer, CharacterControllerComponent &controller) {
+            controller.movementStamina.Settle(trainer.stamina, trainer.maxStamina, 10.f, deltaTime);
+        });
+
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity entity, PokemonVitals &vitals, PokemonCombatState &combat) {
             if(vitals.knockedOut)
-            {
                 return;
-            }
-            // Pause regen while casting / body-blow motion is active.
-            if(combat.phase != 0)
+            const float regen = combat.phase == 0 ? vitals.staminaRegenPerSec : 0.f;
+            if(mRegistry->HasComponent<CharacterControllerComponent>(entity))
             {
-                return;
+                mRegistry->TryGetComponents<CharacterControllerComponent>(
+                    entity, [&](CharacterControllerComponent &controller) {
+                        controller.movementStamina.Settle(vitals.stamina, vitals.maxStamina, regen, deltaTime);
+                    });
             }
-            vitals.stamina = std::min(vitals.maxStamina,
-                                      vitals.stamina + vitals.staminaRegenPerSec * deltaTime);
+            else
+                vitals.stamina = std::min(vitals.maxStamina, vitals.stamina + regen * deltaTime);
         });
 }

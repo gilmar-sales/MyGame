@@ -44,6 +44,8 @@ namespace
         std::int64_t level = 1;
         float        hp    = 0.0f;
         float        maxHp = 0.0f;
+        float        stamina = 0.f;
+        float        maxStamina = 0.f;
     };
 
     /// What the field panel and ability bar need from the Pokémon on the field.
@@ -103,6 +105,8 @@ namespace
         registry.TryGetComponents<TrainerVitals>(trainer, [&](TrainerVitals &vitals) {
             view.hp    = vitals.hp;
             view.maxHp = vitals.maxHp;
+            view.stamina = vitals.stamina;
+            view.maxStamina = vitals.maxStamina;
         });
         return view;
     }
@@ -364,8 +368,10 @@ namespace
         Text(draw, style, {132, 31, 154, 30}, trainer.name, 22, kInk);
         Text(draw, style, {290, 35, 68, 24}, "Lv." + std::to_string(trainer.level), 17, kInk);
         const float hp = Fraction(trainer.hp, trainer.maxHp);
-        Meter(draw, {132, 68, 220, 18}, hp, HealthColor(hp));
-        Text(draw, style, {134, 89, 218, 26}, "HP   " + Vitals(trainer.hp, trainer.maxHp), 17, kInk);
+        Meter(draw, {132, 64, 220, 12}, hp, HealthColor(hp));
+        Meter(draw, {132, 81, 220, 10}, Fraction(trainer.stamina, trainer.maxStamina), kBlue);
+        Text(draw, style, {134, 94, 218, 24}, "HP " + Vitals(trainer.hp, trainer.maxHp) +
+             "   STA " + Vitals(trainer.stamina, trainer.maxStamina), 14, kInk);
     }
 
     std::string BallLabel(const Bag::Stack &ball)

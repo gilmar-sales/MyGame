@@ -25,4 +25,6 @@ struct TrainerVitals
 {
     float hp    = 100.0f;
     float maxHp = 100.0f;
+    float stamina = 100.f;
+    float maxStamina = 100.f;
 };
