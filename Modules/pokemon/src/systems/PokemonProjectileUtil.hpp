@@ -10,7 +10,6 @@
 #include <Frigga/Asset/FreyaHandles.hpp>
 #include <Frigga/Asset/PrimitiveMeshFactory.hpp>
 #include <Frigga/ECS/Components/MaterialComponent.hpp>
-#include <Frigga/ECS/Components/BillboardComponent.hpp>
 #include <Frigga/ECS/Components/MeshComponent.hpp>
 #include <Frigga/ECS/Components/NameComponent.hpp>
 #include <Frigga/ECS/Components/LightComponent.hpp>
@@ -277,18 +276,9 @@ namespace PokemonProjectileUtil
                 }
                 else
                 {
-                    fg::BillboardComponent bubble;
-                    bubble.size = fra::Vec2(radius * 2.45f);
-                    if(assets)
-                    {
-                        if(auto image = assets->LoadTexture("Textures/VFX/bubble.png"))
-                            bubble.textureId = image->textureId;
-                    }
-                    if(!bubble.textureId)
-                        bubble.color = {0.25f, 0.85f, 1.0f, 0.7f};
                     registry.CreateEntity(fg::NameComponent {.name = "Bubble"},
                         fg::TransformComponent {.position = spawnBase + MoveTrajectory::BubbleOffset(direction, lane)},
-                        bubble, shot);
+                        shot);
                 }
                 continue;
             }

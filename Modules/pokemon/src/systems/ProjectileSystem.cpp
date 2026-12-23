@@ -9,7 +9,6 @@
 
 #include <Frigga/ECS/Components/LightComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
-#include <Frigga/ECS/Components/BillboardComponent.hpp>
 #include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 
@@ -128,11 +127,6 @@ void ProjectileSystem::Update(float deltaTime)
             }
             else if(def->projectileStyle == ProjectileStyle::Bubble)
             {
-                mRegistry->TryGetComponents<fg::BillboardComponent>(entity,
-                    [&](fg::BillboardComponent &bubble) {
-                        const float pulse = std::sin(t * 12 + proj.wavePhase);
-                        bubble.size = fra::Vec2(proj.radius * (2.45f + pulse * 0.22f));
-                    });
                 const auto side = fra::Normalize(fra::Vec3 {vel.z, 0, -vel.x});
                 auto drift = [&](float age) {
                     const float phase = proj.wavePhase;

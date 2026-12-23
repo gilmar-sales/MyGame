@@ -540,6 +540,7 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
         mHeadbutt = load("headbutt.png");
         mSpeed = load("speed.png");
         mJet = load("jet.png");
+        mBubble = load("bubble.png");
         mSplash = load("splash.png");
         mScorch = load("scorch.png");
     }
@@ -579,6 +580,29 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, PokemonProjectile &shot, fg::TransformComponent &pose) {
+            if(shot.moveId == "bubble" && !shot.consumed && shot.life > 0.f)
+            {
+                const float pulse = std::sin(shot.flightTime * 12.f + shot.wavePhase);
+                const float diameter = shot.radius * (2.65f + pulse * 0.22f);
+                if(mBubble)
+                {
+                    const auto x = right * (0.5f * diameter);
+                    const auto y = up * (0.5f * diameter);
+                    fra::ConnectedBillboard quad {};
+                    quad.c0 = pose.position - x + y;
+                    quad.c1 = pose.position - x - y;
+                    quad.c2 = pose.position + x + y;
+                    quad.c3 = pose.position + x - y;
+                    quad.textureIndex = mBubble;
+                    quad.color0 = quad.color1 = fra::Vec4(1.f);
+                    bb.ConnectedQuads({&quad, 1});
+                }
+                else
+                    DrawRing(bb, pose.position, fra::Cross(right, up), diameter * 0.48f,
+                             diameter * 0.09f, {0.35f, 0.9f, 1.f, 1.f},
+                             fra::BillboardBlend::Alpha, right, up);
+                return;
+            }
             if(!shot.grounded && !shot.deflected && !shot.consumed &&
                (shot.moveId == "ember" || shot.moveId == "leech_seed"))
                 DrawProjectileTrail(bb, shot, pose.position, right, up);
