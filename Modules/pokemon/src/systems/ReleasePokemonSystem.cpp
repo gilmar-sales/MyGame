@@ -464,6 +464,7 @@ void ReleasePokemonSystem::Update(float dt)
             else shot.phase = Phase::Aim;
         }
     }
+    bool confirmed = false;
     if(shot.aiming())
     {
         if(shot.phase == Phase::Aim && mInput->WasPressed("ThrowPokemon"))
@@ -486,7 +487,11 @@ void ReleasePokemonSystem::Update(float dt)
                     mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
                         ready = Bag::SpendBall(bag, shot.ball.id);
                     });
-                if(ready) shot.phase = Phase::Windup;
+                if(ready)
+                {
+                    confirmed = true;
+                    shot.phase = Phase::Windup;
+                }
                 else
                 {
                     party.notice = "Captura indisponível.";
@@ -513,6 +518,14 @@ void ReleasePokemonSystem::Update(float dt)
             controller.throwAiming = party.activeSlot < 0 && shot.aiming();
             controller.throwReleasing = party.activeSlot < 0 &&
                 (shot.phase == Phase::Windup || shot.phase == Phase::Flight);
+            if(!controller.throwReleasing || shot.phase != Phase::Windup)
+                controller.throwFacing = {};
+            else if(confirmed)
+            {
+                // Sample once before the animated palm starts moving the origin.
+                const auto direction = shot.landing - shot.origin;
+                controller.throwFacing = {direction.x, direction.z};
+            }
         });
     updateBall(shot);
     PartyOps::StoreParty(*mRegistry, trainer, party);

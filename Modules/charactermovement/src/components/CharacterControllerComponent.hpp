@@ -2,6 +2,7 @@
 
 #include "MovementStamina.hpp"
 #include <Freyr/Freyr.hpp>
+#include <Freya/Math/Math.hpp>
 
 struct CharacterControllerComponent
 {
@@ -11,4 +12,6 @@ struct CharacterControllerComponent
     bool throwAiming = false;
     Locomotion::MovementStamina movementStamina {};
     bool throwReleasing = false;
+    /// Confirmed horizontal throw direction, only until the ball leaves the hand.
+    fra::Vec2 throwFacing {0.f};
 };

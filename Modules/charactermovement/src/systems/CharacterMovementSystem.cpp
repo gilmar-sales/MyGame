@@ -674,11 +674,12 @@ void CharacterMovementSystem::Update(float deltaTime)
                                  && budget.Sprint(deltaTime);
             intent *= crouch ? kCrouchSpeed : (running ? kRunSpeed : kMoveSpeed);
             in.intent      = intent;
-            if(controller.throwAiming && hasCamera)
+            if(controller.throwReleasing && Locomotion::HasLength(controller.throwFacing))
             {
-                const auto forward = cameraRotation * fra::Vec3(0, 0, -1);
-                in.facing = {forward.x, forward.z};
-                in.hasFacing = Locomotion::HasLength(in.facing);
+                in.facing = controller.throwFacing;
+                in.hasFacing = true;
+                // Match the release pose immediately, including throws behind the player.
+                mLoco.yaw = Locomotion::YawOf(in.facing);
             }
             in.hasMeasured = true;
             in.measured    = {measured.x, measured.z};

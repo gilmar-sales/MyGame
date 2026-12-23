@@ -116,12 +116,6 @@ void MoveInputSystem::Update(float deltaTime)
                 return;
             }
 
-            const auto direction = fra::Dot(aim, aim) > 1e-6f ? fra::Normalize(aim)
-                : PokemonCombat::ForwardFlat(fg::TransformUtil::GetWorldPose(*mRegistry, entity).rotation);
-            if(mPhysics)
-            {
-                mPhysics->SetCharacterFacing(entity, fra::LookRotation(-direction, fra::Vec3 {0, 1, 0}));
-            }
             if(mHeld[slot])
             {
                 shoulder = true;
@@ -130,8 +124,14 @@ void MoveInputSystem::Update(float deltaTime)
                     combat.aimCharge = MoveCharge::Advance(combat.aimCharge, deltaTime);
                 return;
             }
+            const auto direction = fra::Dot(aim, aim) > 1e-6f ? fra::Normalize(aim)
+                : PokemonCombat::ForwardFlat(fg::TransformUtil::GetWorldPose(*mRegistry, entity).rotation);
             shoulder = PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat,
                                                    slot, direction, combat.aimCharge);
+            if(shoulder && mPhysics)
+            {
+                mPhysics->SetCharacterFacing(entity, fra::LookRotation(-direction, fra::Vec3 {0, 1, 0}));
+            }
             combat.aimCharge = 0.f;
             slot = -1;
         });
