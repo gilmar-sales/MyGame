@@ -330,11 +330,12 @@ namespace
         }
     }
 
-    void DrawFlameJet(fra::BillboardDraw &bb, const MoveFxInstance &fx, std::uint32_t texture,
+    void DrawElementJet(fra::BillboardDraw &bb, const MoveFxInstance &fx, std::uint32_t texture,
                       const fra::Vec3 &towardCamera)
     {
-        const float grow = Smooth(fx.age / 0.075f);
-        const float sustain = Smooth((fx.duration - fx.age) / 0.12f);
+        const bool water = fx.kind == MoveFxKind::WaterBeam;
+        const float grow = Smooth(fx.age / (water ? 0.05f : 0.075f));
+        const float sustain = Smooth((fx.duration - fx.age) / (water ? 0.09f : 0.12f));
         const float reach = fx.length * grow;
         if(reach < 0.01f || sustain <= 0.0f || fra::Dot(fx.dir, fx.dir) < 1e-6f)
         {
@@ -344,9 +345,10 @@ namespace
         const auto axis = fra::Normalize(fx.dir);
         const auto side = Side(axis);
         const auto vertical = fra::Cross(axis, side);
-        const float radius = std::min(reach * 0.55f, std::clamp(fx.length * 0.25f, 0.425f, 1.45f)
-                                                      * std::sqrt(grow * sustain));
-        constexpr int steps = 24;
+        const float spread = water ? 0.5f * fx.beamWidth
+                                   : std::clamp(fx.length * 0.25f, 0.425f, 1.45f);
+        const float radius = std::min(reach * 0.55f, spread * std::sqrt(grow * sustain));
+        constexpr int steps = 36;
         constexpr int sides = 10;
         struct Section
         {
@@ -357,21 +359,27 @@ namespace
         };
         Section prev {};
         std::vector<fra::ConnectedBillboard> quads;
-        quads.reserve(steps * (sides + sides / 2));
+        quads.reserve(steps * (sides + sides / 2) + 64);
         for(int k = 0; k <= steps; ++k)
         {
             const float t = static_cast<float>(k) / steps;
             const float wave = 12.0f * t - 32.0f * fx.age;
+            const float lift = water ? 0.f : 0.28f * t;
+            const float sway = water ? 0.035f : 0.11f;
             const auto center = fx.origin + axis * (reach * t)
-                                + radius * t * (vertical * (0.22f * t + 0.08f * std::sin(wave))
-                                                + side * (0.06f * std::cos(1.3f * wave)));
-            // Close the hot core at both ends so it also reads along the beam axis.
-            const float coreRadius = radius * (0.07f + 0.38f * t) * Smooth(t / 0.08f)
-                                     * Smooth((1.0f - t) / 0.23f);
+                                + radius * t * (vertical * (lift + sway * std::sin(wave))
+                                                + side * (sway * std::cos(1.3f * wave)));
+            // Advect rounded lobes outwards while keeping the nozzle narrow.
+            const float bulge = 1.f + 0.13f * std::sin(46.f * t - 52.f * fx.age);
+            const float profile = water ? 0.23f + 0.55f * t
+                                        : (0.05f + 0.83f * t) * bulge;
+            const float cap = Smooth((1.f - t) / (water ? 0.04f : 0.18f));
+            const float coreRadius = radius * profile * std::sqrt(cap) * Smooth(t / 0.03f);
             Section cur {};
-            cur.heat = fra::Mix(fra::Vec4 {1.f, 0.92f, 0.28f, 0.94f},
-                                fra::Vec4 {1.f, 0.24f, 0.01f, 0.72f}, t * t);
-            cur.heat.w *= sustain * (1.f - Smooth((t - 0.55f) / 0.45f));
+            cur.heat = water ? fra::Vec4 {0.08f, 0.63f, 1.f, 0.78f}
+                             : fra::Mix(fra::Vec4 {1.f, 1.f, 0.43f, 0.98f},
+                                        fra::Vec4 {1.f, 0.24f, 0.03f, 0.82f}, t * t * t);
+            cur.heat.w *= sustain;
             for(int j = 0; j < sides; ++j)
             {
                 const float phase = kTwoPi * j / sides;
@@ -379,9 +387,9 @@ namespace
                 const auto radial = side * std::cos(angle) + vertical * std::sin(angle);
                 const float ripple = std::sin(wave + 3.f * phase)
                                      + 0.45f * std::cos(1.7f * wave - 2.f * phase);
-                cur.core[j] = center + radial * (coreRadius * (1.f + 0.19f * ripple));
-                // The artwork already tapers to a point at u=0.
-                cur.edge[j] = center + radial * (radius * (1.f + 0.14f * t * ripple));
+                cur.core[j] = center + radial * (coreRadius * (1.f + (water ? 0.045f : 0.13f) * ripple));
+                const float envelope = water ? profile * 1.45f : 1.f;
+                cur.edge[j] = center + radial * (radius * envelope * (1.f + 0.14f * t * ripple));
                 if(j < sides / 2)
                     cur.u[j] = t + 0.23f * t * (1.f - t) * std::cos(wave + phase * 2.f);
             }
@@ -397,8 +405,10 @@ namespace
                     q.c3 = cur.core[next];
                     q.color0 = prev.heat;
                     q.color1 = cur.heat;
+                    if(water && j % 5 == 1)
+                        q.color0 = q.color1 = {0.58f, 1.f, 1.f, 0.88f * sustain};
                 }
-                // Span opposite edges with twisting sheets of translucent fire.
+                // Span opposite edges with twisting sheets of flowing texture.
                 for(int j = 0; j < sides / 2; ++j)
                 {
                     const int opposite = j + sides / 2;
@@ -413,6 +423,37 @@ namespace
                 }
             }
             prev = cur;
+        }
+
+        // Stagger particle births analytically so motion is independent of frame rate.
+        for(int i = 0; i < 32; ++i)
+        {
+            const float cycle = fx.age / (water ? 0.14f : 0.24f) + i * 0.618034f;
+            const float life = cycle - std::floor(cycle);
+            const float angle = i * 2.4f + life * 0.65f;
+            const auto radial = side * std::cos(angle) + vertical * std::sin(angle);
+            const auto tangent = fra::Cross(axis, radial);
+            const bool foam = water && fx.hit && grow >= 1.f && i % 2 == 0;
+            const float t = foam ? 1.f - life * 0.055f : 0.24f + 0.76f * life;
+            const float offset = foam ? 0.42f + life * 1.5f : 0.25f + life * 1.12f;
+            const auto pos = fx.origin + axis * (reach * t) + radial * (radius * offset)
+                             + vertical * (radius * life * life * (water ? -0.48f : 0.65f));
+            const float size = radius * std::sin(kTwoPi * 0.5f * life)
+                               * (foam ? 0.19f : water ? 0.068f : 0.095f);
+            const auto along = (foam ? radial : axis) * size;
+            const auto across = tangent * (size * 0.56f);
+            const auto bend = radial * (size * 0.65f);
+            const auto color = water ? fra::Vec4 {0.76f, 1.f, 1.f, sustain}
+                                     : fra::Vec4 {1.f, 0.36f * (1.f - life), 0.035f, sustain};
+            // Two tapered halves form a curved ember or droplet.
+            for(float sign : {-1.f, 1.f})
+            {
+                auto &q = quads.emplace_back();
+                q.c0 = pos - across;
+                q.c1 = pos + across;
+                q.c2 = q.c3 = pos + along * (1.6f * sign) + bend;
+                q.color0 = q.color1 = color;
+            }
         }
 
         // Connected alpha quads are submitted in draw order.
@@ -637,8 +678,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 if(mJet)
                 {
                     const auto tip = inst.origin + inst.dir * (inst.length * Smooth(inst.age / 0.05f));
-                    DrawStream(bb, mJet, inst.origin, tip, inst.beamWidth * (1.f + 0.06f * std::sin(life * 26)),
-                               Smooth(alpha * 2), right, up);
+                    DrawElementJet(bb, inst, mJet, fra::Cross(right, up));
                     if(inst.hit && inst.age >= 0.05f)
                         Sprite(bb, mSplash, tip, inst.beamWidth * (1.f + life * 0.6f),
                                Smooth(alpha * 2), life);
@@ -651,7 +691,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             case MoveFxKind::FlameBeam:
                 if(mFlameTexture != 0)
                 {
-                    DrawFlameJet(bb, inst, mFlameTexture, fra::Cross(right, up));
+                    DrawElementJet(bb, inst, mFlameTexture, fra::Cross(right, up));
                     break;
                 }
                 DrawBeam(bb, inst.origin, inst.dir, inst.length, inst.hit, inst.age,
