@@ -55,7 +55,56 @@ void ProjectileSystem::Update(float deltaTime)
                 return;
             }
 
-            proj.life -= deltaTime;
+            // Negative flight time stages leaves without spending range or testing hits.
+            float step = deltaTime;
+            if(proj.flightTime < 0.f)
+            {
+                const auto caster = static_cast<fr::Entity>(proj.owner);
+                const auto *move = FindMove(proj.moveId);
+                if(!move || !mRegistry->HasComponent<PokemonVitals>(caster))
+                {
+                    toDestroy.push_back(entity);
+                    return;
+                }
+                const auto origin = fg::TransformUtil::GetWorldPose(*mRegistry, caster).position;
+                const auto forward = fra::Normalize(fra::Vec3 {proj.velX, 0, proj.velZ});
+                const auto side = fra::Vec3 {forward.z, 0, -forward.x};
+                const float remaining = -proj.flightTime;
+                step = std::max(0.f, step - remaining);
+                proj.flightTime = std::min(0.f, proj.flightTime + deltaTime);
+                const float angle = proj.wavePhase + 6.f * proj.flightTime;
+                const float orbit = std::clamp(-proj.flightTime / 0.14f, 0.f, 1.f);
+                const auto ring = origin + side * std::cos(angle) * 0.96f +
+                    forward * std::sin(angle) * 0.78f +
+                    fra::Vec3 {0, 0.92f + 0.48f * std::sin(angle * 2.f), 0};
+                // Keep the transverse offset after release so all paths remain parallel.
+                const float radius = MoveTrajectory::kLeafRadius * (0.78f + 0.22f * std::sin(proj.spinSpeed));
+                const auto launch = MoveTrajectory::Spawn(origin, forward) +
+                    side * (radius * std::cos(proj.wavePhase)) +
+                    fra::Vec3 {0, radius * std::sin(proj.wavePhase), 0};
+                const auto previous = transform.position;
+                transform.position = fra::Mix(launch, ring,
+                                              orbit * orbit * (3.f - 2.f * orbit));
+                const float grow = std::clamp((proj.flightTime + 0.34f) / 0.11f, 0.01f, 1.f);
+                const auto charged = MoveCharge::Apply(*move, proj.castCharge);
+                transform.scale = fra::Vec3 {grow * 1.35f * (charged.projectileScale > 0.f ?
+                                                            charged.projectileScale : 0.1f)};
+                if(step == 0.f)
+                {
+                    proj.spinAngle += proj.spinSpeed * deltaTime;
+                    // Include the caster's movement and the transition out of the orbit.
+                    const auto delta = transform.position - previous;
+                    if(fra::Dot(delta, delta) > 1e-9f)
+                    {
+                        const auto tangent = fra::Normalize(delta);
+                        const auto up = std::abs(tangent.y) > 0.999f ? side : fra::Vec3 {0, 1, 0};
+                        transform.rotation = fra::LookRotation(-tangent, up);
+                    }
+                    moved.push_back(entity);
+                    return;
+                }
+            }
+            proj.life -= step;
             if(proj.life <= 0.0f)
             {
                 MoveFxEvent expire;
@@ -116,14 +165,14 @@ void ProjectileSystem::Update(float deltaTime)
             const bool coal = def->projectileStyle == ProjectileStyle::Ember;
             fra::Vec3 vel {proj.velX, proj.velY, proj.velZ};
             const float t = proj.flightTime;
-            proj.flightTime += deltaTime;
+            proj.flightTime += step;
             const bool ballistic = MoveTrajectory::IsBallistic(def->projectileStyle);
             if(ballistic)
             {
                 // Mean vertical velocity integrates the parabola exactly between casts.
                 constexpr float gravity = MoveTrajectory::kGravity;
-                vel.y -= 0.5f * gravity * deltaTime;
-                proj.velY -= gravity * deltaTime;
+                vel.y -= 0.5f * gravity * step;
+                proj.velY -= gravity * step;
             }
             else if(def->projectileStyle == ProjectileStyle::Bubble)
             {
@@ -134,7 +183,7 @@ void ProjectileSystem::Update(float deltaTime)
                                    0.055f * std::sin(23 * age - phase)) +
                            fra::Vec3 {0, 0.22f * age + 0.13f * std::sin(14 * age + phase), 0};
                 };
-                vel += (drift(proj.flightTime) - drift(t)) / deltaTime;
+                vel += (drift(proj.flightTime) - drift(t)) / step;
             }
             const float     speed = fra::Length(vel);
             if(speed < 1e-4f)
@@ -145,14 +194,14 @@ void ProjectileSystem::Update(float deltaTime)
 
             const fra::Vec3 dir      = vel / speed;
             const fra::Vec3 oldPos   = transform.position;
-            const fra::Vec3 newPos   = oldPos + vel * deltaTime;
+            const fra::Vec3 newPos   = oldPos + vel * step;
             transform.position       = newPos;
             const fra::Quat baseRot =
                 std::abs(dir.y) > 0.999f ? transform.rotation :
                 fra::LookRotation(-dir, fra::Vec3 {0.0f, 1.0f, 0.0f});
             if(proj.kind == 0 && std::abs(proj.spinSpeed) > 1e-4f)
             {
-                proj.spinAngle += proj.spinSpeed * deltaTime;
+                proj.spinAngle += proj.spinSpeed * step;
                 fra::Vec3 axis {proj.spinAxisX, proj.spinAxisY, proj.spinAxisZ};
                 if(fra::Dot(axis, axis) < 1e-6f)
                 {
@@ -179,7 +228,7 @@ void ProjectileSystem::Update(float deltaTime)
                 fg::QueryFilter filter {};
                 filter.ignoreEntity = proj.struck >= 0 ? static_cast<std::uint64_t>(proj.struck)
                                                         : static_cast<std::uint64_t>(owner);
-                const float castDist = ballistic ? speed * deltaTime : std::max(speed * deltaTime, 0.05f) + proj.radius;
+                const float castDist = ballistic ? speed * step : std::max(speed * step, 0.05f) + proj.radius;
                 const auto  cast =
                     mPhysics->SphereCast(oldPos, dir, proj.radius, castDist, filter);
                 if(def->projectileStyle == ProjectileStyle::Seed && cast.hit &&
@@ -242,6 +291,8 @@ void ProjectileSystem::Update(float deltaTime)
                        PokemonCombat::IsHostile(*mRegistry, owner, hitEntity))
                     {
                         hit = hitEntity;
+                        if(def->projectileStyle == ProjectileStyle::Leaf)
+                            contact = cast.point;
                     }
                 }
             }
@@ -296,7 +347,8 @@ void ProjectileSystem::Update(float deltaTime)
             else
             {
                 PokemonCombat::ApplyDamage(*mRegistry, mPhysics, mAnimation, owner, hit, *def,
-                                           proj.damageScale, false, bubble ? &contact : nullptr);
+                                           proj.damageScale, false,
+                                           (bubble || def->projectileStyle == ProjectileStyle::Leaf) ? &contact : nullptr);
             }
 
             if(coal)

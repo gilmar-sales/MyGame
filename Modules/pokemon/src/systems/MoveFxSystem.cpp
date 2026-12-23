@@ -336,8 +336,8 @@ namespace
             v.duration    = 0.3f;
             v.hasEmitter  = true;
             v.emitUntil   = 0.05f;
-            v.emitter     = BurstEmitter(e.normal * 1.0f, fra::Vec3 {2.0f}, 80.0f, 0.35f,
-                                         {0.55f, 1.0f, 0.4f, 1.0f}, {0.15f, 0.5f, 0.1f, 0.0f},
+            v.emitter     = BurstEmitter(e.normal * 1.0f, fra::Vec3 {2.8f}, 145.0f, 0.25f,
+                                         {0.35f, 1.0f, 0.15f, 1.0f}, {0.15f, 0.5f, 0.1f, 0.0f},
                                          0.06f, 0.01f, fra::BillboardBlend::Alpha);
         }
         else if(def.id == "leech_seed")
@@ -508,7 +508,8 @@ namespace
         fx.damageTarget = target;
         fx.damageSource = source;
         fg::BillboardTextComponent label;
-        label.color = fra::Mix(ElementColor(type), fra::Vec4(1.f), 0.38f);
+        label.color = e.moveId == "razor_leaf" ? fra::Vec4 {0.43f, 1.f, 0.22f, 1.f}
+                                              : fra::Mix(ElementColor(type), fra::Vec4(1.f), 0.38f);
         label.borderWidth = 0.85f;
         label.align = fra::BillboardAlign::Screen;
         label.offset.y = 0.92f + 0.32f * (lane % 3);

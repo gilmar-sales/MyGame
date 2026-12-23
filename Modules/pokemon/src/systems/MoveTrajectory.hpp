@@ -8,6 +8,7 @@
 
 namespace MoveTrajectory
 {
+    constexpr float kLeafRadius = 0.55f;
     constexpr float kSpawnHeight = 0.75f;
     constexpr float kSpawnForward = 0.55f;
     constexpr float kEmberLift = 5.2f;

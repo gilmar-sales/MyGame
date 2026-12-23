@@ -150,6 +150,7 @@ namespace
                  const fra::Vec4 &tintColor, const fra::Vec3 &forward, const fra::Vec3 &right, const fra::Vec3 &up)
     {
         const bool shot = move.projectileCount > 0;
+        const bool leaf = shot && move.projectileStyle == ProjectileStyle::Leaf;
         const bool ember = shot && move.projectileStyle == ProjectileStyle::Ember;
         const bool bubble = shot && move.projectileStyle == ProjectileStyle::Bubble;
         // Random volleys show their center and cone limits without consuming gameplay RNG.
@@ -168,9 +169,11 @@ namespace
         for(int i = 0; i < lanes; ++i)
         {
             const float lane = lanes == 1 ? 0.f : 2.f * i / (lanes - 1) - 1.f;
-            const auto dir = MoveTrajectory::LaneDirection(move, forward, lane);
+            const auto dir = leaf ? forward : MoveTrajectory::LaneDirection(move, forward, lane);
             fra::Vec3 start = shot ? MoveTrajectory::Spawn(origin, forward)
                 : origin + fra::Vec3 {0, 0.6f, 0} + forward * (move.lungeDistance > 0 ? 0.35f : 0.4f);
+            if(leaf)
+                start += fra::Vec3 {forward.z, 0, -forward.x} * (lane * MoveTrajectory::kLeafRadius);
             if(bubble)
                 start += MoveTrajectory::BubbleOffset(dir, lane);
 
@@ -229,7 +232,8 @@ namespace
     }
 
     void FaceCamera(fra::BillboardDraw &bb, std::uint32_t texture, const fra::Vec3 &center,
-                    const fra::Vec3 &right, const fra::Vec3 &up, float diameter, float opacity)
+                    const fra::Vec3 &right, const fra::Vec3 &up, float diameter, float opacity,
+                    fra::Vec3 tint = fra::Vec3 {1.f})
     {
         if(!texture || diameter <= 0.f || opacity <= 0.f)
             return;
@@ -241,7 +245,7 @@ namespace
         quad.c2 = center + x + y;
         quad.c3 = center + x - y;
         quad.textureIndex = texture;
-        quad.color0 = quad.color1 = {1.f, 1.f, 1.f, opacity};
+        quad.color0 = quad.color1 = {tint.x, tint.y, tint.z, opacity};
         bb.ConnectedQuads({&quad, 1});
     }
 
@@ -584,6 +588,7 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
         if(!mForkFlame)
             mForkFlame = mTailFlame;
         mDrain = load("leech_drain.png");
+        mLeaf = load("razor_leaf.png");
         mBubble = load("bubble.png");
         mSplash = load("splash.png");
         mScorch = load("scorch.png");
@@ -751,6 +756,32 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, PokemonProjectile &shot, fg::TransformComponent &pose) {
+            if(shot.moveId == "razor_leaf" && !shot.consumed)
+            {
+                const fra::Vec3 velocity {shot.velX, shot.velY, shot.velZ};
+                const auto heading = shot.flightTime < 0.f ? pose.rotation * fra::Vec3 {0, 0, 1}
+                                                           : fra::Normalize(velocity);
+                const float x = fra::Dot(heading, right);
+                const float y = fra::Dot(heading, up);
+                const float angle = x * x + y * y > 1e-6f ? std::atan2(y, x) : 0.f;
+                const auto axis = right * std::cos(angle) + up * std::sin(angle);
+                const auto normal = up * std::cos(angle) - right * std::sin(angle);
+                const float flutter = 1.15f + 0.36f * std::cos(shot.spinAngle);
+                FaceCamera(bb, mLeaf, pose.position, axis, normal * flutter, pose.scale.x * 2.65f, 1.f,
+                           {0.19f, 0.55f, 0.12f});
+                if(shot.flightTime <= 0.f)
+                    return;
+                fra::StripPoint trail[2] {};
+                trail[0].pos = pose.position - velocity * std::min(shot.flightTime, 0.065f);
+                trail[0].color = {0.04f, 0.65f, 0.21f, 0.f};
+                trail[0].width = 0.003f;
+                trail[1].pos = pose.position;
+                trail[1].width = 0.085f;
+                trail[1].color = {0.18f, 0.68f, 0.09f, 0.58f};
+                trail[1].u = 1.f;
+                bb.Strip(trail, fra::StripStyle {}, right, up);
+                return;
+            }
             if(shot.moveId == "bubble" && !shot.consumed && shot.life > 0.f)
             {
                 const float pulse = std::sin(shot.flightTime * 12.f + shot.wavePhase);
@@ -825,6 +856,38 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             const auto contact = inst.origin + fra::Cross(right, up) * 0.36f;
             switch(inst.kind)
             {
+            case MoveFxKind::LeafBurst: {
+                // Sweep two curved blades across the contact, then let their tails catch up.
+                for(int i = 0; i < 2; ++i)
+                {
+                    const float t = (inst.age - i * 0.055f) / 0.24f;
+                    if(t < 0.f || t >= 1.f)
+                        continue;
+                    const float sign = i ? -1.f : 1.f;
+                    const auto along = right * (0.8f * sign) + up * 0.6f;
+                    const auto across = up * 0.8f - right * (0.6f * sign);
+                    const float start = Smooth((t - 0.32f) / 0.68f);
+                    const float end = 0.24f + 0.76f * Smooth(t / 0.34f);
+                    std::array<fra::StripPoint, 13> blade {};
+                    for(int j = 0; j <= 12; ++j)
+                    {
+                        auto &p = blade[j];
+                        p.u = j / 12.f;
+                        const float x = 2.f * (start + (end - start) * p.u) - 1.f;
+                        p.pos = contact + along * (0.88f * x) + across * (0.19f * x * x);
+                        p.width = 0.14f * (1.f - t) * 4.f * p.u * (1.f - p.u);
+                        p.color = {0.08f, 0.96f, 0.24f, 1.f - t};
+                    }
+                    bb.Strip(blade, fra::StripStyle {}, right, up);
+                    for(auto &p : blade)
+                    {
+                        p.width *= 0.34f;
+                        p.color = {0.78f, 1.f, 0.51f, 1.f - t};
+                    }
+                    bb.Strip(blade, fra::StripStyle {}, right, up);
+                }
+                break;
+            }
             case MoveFxKind::ScratchSlash:
             case MoveFxKind::ScratchMiss: {
                 const bool hit = inst.kind == MoveFxKind::ScratchSlash;

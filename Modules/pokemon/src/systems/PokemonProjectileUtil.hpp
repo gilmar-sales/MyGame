@@ -28,27 +28,11 @@
 #include <cmath>
 #include <cstdint>
 #include <random>
+#include <vector>
 #include <string>
 
 namespace PokemonProjectileUtil
 {
-    [[nodiscard]] inline std::uint32_t LeafMaterial(fg::PrimitiveMeshFactory &primitives)
-    {
-        static std::uint32_t id = 0;
-        if(id == 0)
-        {
-            fg::MaterialCreateInfo info {};
-            info.albedoFactor     = {0.35f, 0.9f, 0.22f, 1.0f};
-            info.emissiveFactor   = {0.12f, 0.4f, 0.05f};
-            info.roughnessFactor  = 0.85f;
-            info.metalnessFactor  = 0.0f;
-            fra::SetFlag(info.flags, fra::MaterialFlags::Unlit, true);
-            fra::SetFlag(info.flags, fra::MaterialFlags::ReceiveShadow, false);
-            id                    = primitives.CreateMaterial(info);
-        }
-        return id;
-    }
-
     [[nodiscard]] inline std::uint32_t SeedMaterial(fg::PrimitiveMeshFactory &primitives)
     {
         static std::uint32_t id = 0;
@@ -85,36 +69,6 @@ namespace PokemonProjectileUtil
 
         std::uniform_real_distribution<float> dist(-spreadRad, spreadRad);
         return fra::Normalize(forward + right * dist(rng) + bilat * dist(rng));
-    }
-
-    [[nodiscard]] inline bool TryResolveRazorLeaf(fg::AssetRegistry *assets,
-                                                   std::uint32_t &outMeshId,
-                                                   std::uint32_t &outMaterialId)
-    {
-        if(assets == nullptr)
-        {
-            return false;
-        }
-        const fg::ModelAsset *model = assets->FindModel("Models/razor_leaf.glb");
-        if(model == nullptr)
-        {
-            // First use: load from Resources/ so later spawns hit the cache.
-            if(auto loaded = assets->LoadModel("Models/razor_leaf.glb");
-               loaded && !loaded->submeshes.empty())
-            {
-                outMeshId     = loaded->submeshes[0].meshId;
-                outMaterialId = loaded->submeshes[0].materialId;
-                return outMeshId != 0;
-            }
-            return false;
-        }
-        if(model->submeshes.empty() || model->submeshes[0].meshId == 0)
-        {
-            return false;
-        }
-        outMeshId     = model->submeshes[0].meshId;
-        outMaterialId = model->submeshes[0].materialId;
-        return true;
     }
 
     // Use the authored mesh, material and scale in flight and on the victim.
@@ -157,38 +111,21 @@ namespace PokemonProjectileUtil
         return id;
     }
 
-    [[nodiscard]] inline fg::ParticleEmitterComponent MakeTrail(ProjectileStyle style,
-                                                               const fra::Vec3 &dir)
+    [[nodiscard]] inline fg::ParticleEmitterComponent MakeEmberTrail(const fra::Vec3 &dir)
     {
         fg::ParticleEmitterComponent component {};
-        if(style != ProjectileStyle::Leaf && style != ProjectileStyle::Ember)
-        {
-            return component;
-        }
         fra::ParticleEmitter emitter {};
         emitter.velocity       = -dir * 0.6f;
         emitter.velocityJitter = fra::Vec3 {0.12f};
         emitter.blend          = fra::BillboardBlend::Additive;
         emitter.maxParticles   = 32;
-        if(style == ProjectileStyle::Leaf)
-        {
-            emitter.spawnRate = 40.0f;
-            emitter.lifetime  = 0.08f;
-            emitter.size0     = 0.07f;
-            emitter.size1     = 0.01f;
-            emitter.color0    = {0.5f, 1.0f, 0.4f, 0.9f};
-            emitter.color1    = {0.1f, 0.5f, 0.1f, 0.0f};
-        }
-        else
-        {
-            emitter.spawnRate = 50.0f;
-            emitter.lifetime  = 0.055f; // Keep sparks close to the head of the ribbon.
-            emitter.size0     = 0.1f;
-            emitter.size1     = 0.02f;
-            emitter.color0    = {1.0f, 0.9f, 0.3f, 1.0f};
-            emitter.color1    = {1.0f, 0.35f, 0.05f, 0.0f};
-            emitter.gravity   = {0.0f, 0.6f, 0.0f};
-        }
+        emitter.spawnRate = 50.0f;
+        emitter.lifetime  = 0.055f; // Keep sparks close to the head of the ribbon.
+        emitter.size0     = 0.1f;
+        emitter.size1     = 0.02f;
+        emitter.color0    = {1.0f, 0.9f, 0.3f, 1.0f};
+        emitter.color1    = {1.0f, 0.35f, 0.05f, 0.0f};
+        emitter.gravity   = {0.0f, 0.6f, 0.0f};
         component.playing = true;
         component.runtime = emitter;
         return component;
@@ -204,22 +141,19 @@ namespace PokemonProjectileUtil
         const bool leech =
             move.delivery == MoveDelivery::StatusRanged || move.id == "leech_seed";
         const std::uint32_t fallbackMesh = primitives.GetMesh(fg::PrimitiveType::Sphere);
-        const std::uint32_t fallbackLeafMat = LeafMaterial(primitives);
-
-        // Body mesh and material by style.
-        const ProjectileStyle style   = move.projectileStyle;
-        const bool            leafStyle = style == ProjectileStyle::Leaf;
-        std::uint32_t leafMesh = fallbackMesh;
-        std::uint32_t leafMat  = fallbackLeafMat;
+        const auto style = move.projectileStyle;
+        const bool leafStyle = style == ProjectileStyle::Leaf;
+        std::vector<float> angles;
         if(leafStyle)
         {
-            std::uint32_t prefabMesh = 0;
-            std::uint32_t prefabMat  = 0;
-            if(TryResolveRazorLeaf(assets, prefabMesh, prefabMat))
-            {
-                leafMesh = prefabMesh;
-                leafMat  = prefabMat != 0 ? prefabMat : fallbackLeafMat;
-            }
+            // Jitter one leaf per sector, then randomize the launch order.
+            thread_local std::mt19937 rng {std::random_device {}()};
+            std::uniform_real_distribution<float> unit(0.f, 1.f);
+            const float turn = 6.2831853f;
+            const float offset = turn * unit(rng);
+            for(int i = 0; i < count; ++i)
+                angles.push_back(offset + turn * (i + 0.7f * unit(rng)) / count);
+            std::shuffle(angles.begin(), angles.end(), rng);
         }
 
         const float scale =
@@ -267,7 +201,7 @@ namespace PokemonProjectileUtil
                                                 .scale = fra::Vec3(2.0f, 1.75f, 2.2f) * scale},
                         fg::MeshComponent {.meshId = fallbackMesh, .castShadows = true},
                         fg::MaterialComponent {.materialId = CoalMaterial(primitives, assets)},
-                        MakeTrail(style, direction), shot);
+                        MakeEmberTrail(direction), shot);
                     const auto glow = registry.CreateEntity(
                         fg::NameComponent {.name = "EmberGlow"}, fg::TransformComponent {},
                         fg::LightComponent {.color = {1.f, 0.22f, 0.035f}, .radius = 2.4f,
@@ -282,25 +216,11 @@ namespace PokemonProjectileUtil
                 }
                 continue;
             }
-            fra::Vec3 dir = SpreadDir(forwardFlat, move.projectileSpread);
-            // Slight vertical bias so the volley reads as a leaf burst.
-            if(leafStyle)
-            {
-                thread_local std::mt19937 rng {std::random_device {}()};
-                std::uniform_real_distribution<float> lift(-0.12f, 0.18f);
-                dir = fra::Normalize(dir + fra::Vec3 {0.0f, lift(rng), 0.0f});
-            }
-
+            const auto dir = leafStyle ? forwardFlat
+                                       : SpreadDir(forwardFlat, move.projectileSpread);
             fra::Vec3 vel = dir * speed;
             vel.y += MoveTrajectory::LaunchLift(move);
-            fra::Vec3       pos = spawnBase;
-            if(!leech)
-            {
-                // Stagger flakes a bit so the burst isn't a single blob.
-                thread_local std::mt19937 rng {std::random_device {}()};
-                std::uniform_real_distribution<float> jitter(-0.12f, 0.12f);
-                pos += fra::Vec3 {jitter(rng), jitter(rng) * 0.5f, jitter(rng)};
-            }
+            const auto pos = spawnBase;
 
             const fra::Quat baseRot =
                 fra::LookRotation(-fra::Normalize(vel), fra::Vec3 {0.0f, 1.0f, 0.0f});
@@ -342,7 +262,9 @@ namespace PokemonProjectileUtil
                                    .spinAxisY   = spinAxis.y,
                                    .spinAxisZ   = spinAxis.z,
                                    .spinSpeed   = spinSpeed,
-                                   .spinAngle   = spinAngle};
+                                   .spinAngle   = spinAngle,
+                                   .flightTime  = leafStyle ? -0.34f - 0.032f * i : 0.f,
+                                   .wavePhase   = leafStyle ? angles[i] : 0.f};
             if(leech)
             {
                 const auto seed = SpawnSeedVisual(registry, primitives, assets, scene);
@@ -356,10 +278,8 @@ namespace PokemonProjectileUtil
             }
             registry.CreateEntity(
                 fg::NameComponent {.name = "RazorLeaf"},
-                fg::TransformComponent {.position = pos, .scale = fra::Vec3 {scale}, .rotation = rot},
-                fg::MeshComponent {.meshId = leafMesh, .castShadows = true},
-                fg::MaterialComponent {.materialId = leafMat},
-                MakeTrail(style, dir), shot);
+                fg::TransformComponent {.position = pos, .scale = fra::Vec3 {0.001f}, .rotation = rot},
+                shot);
         }
     }
 
