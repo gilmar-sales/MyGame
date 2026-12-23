@@ -35,8 +35,9 @@ namespace
         if(body == fr::NullEntity) return false;
         bool found = false;
         registry.TryGetComponents<fg::AnimatorComponent>(trainer, [&](fg::AnimatorComponent &anim) {
-            if(anim.clipName == "Throw_Release" || anim.clipName == "Throw_Release_Crouch")
-                releaseTime = anim.timeSec;
+            // The throw plays on an upper-body layer over the locomotion clip.
+            const auto *layer = animation ? animation->GetLayer(trainer) : nullptr;
+            if(layer && layer->clip.starts_with("Throw_Release")) releaseTime = layer->timeSec;
             const auto *model = assets.FindModel(anim.modelSource);
             if(!model) return;
             const auto &skeleton = model->skeleton;
@@ -59,6 +60,7 @@ namespace
                         std::clamp(runtime->crossFadeElapsed / runtime->crossFadeDuration, 0.f, 1.f));
                 }
             }
+            if(layer) pose = fg::ApplyAnimationLayer(*layer, *model, std::move(pose));
             const auto joints = fra::LocalToGlobal(skeleton, pose);
             const auto wrist = fg::TransformUtil::GetWorldMatrix(registry, body) *
                                joints[hand - skeleton.names.begin()];

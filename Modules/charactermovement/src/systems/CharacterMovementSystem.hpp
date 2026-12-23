@@ -31,10 +31,6 @@ enum class LocoState : std::uint8_t
     JumpApex,
     JumpFall,
     JumpLand,
-    ThrowAim,
-    ThrowAimCrouch,
-    ThrowRelease,
-    ThrowReleaseCrouch,
     // Optional ground transitions: only entered when the model has the clip (LocomotionClips).
     TurnLeft,  ///< Positive heading error (yaw increasing).
     TurnRight,
@@ -87,6 +83,9 @@ class CharacterMovementSystem: public fr::System
     void UpdateAnimation(fr::Entity animator, const Frame &frame, float deltaTime,
                          const LocomotionClips *clips);
     void EnterState(fr::Entity animator, LocoState next, const LocomotionClips *clips);
+    /// Throw poses run on an upper-body layer, so the legs keep following the locomotion.
+    void UpdateThrowLayer(fr::Entity animator, const Frame &frame);
+    void StopThrowLayer();
     /// True if the optional transition @p state has a clip that has not failed to start.
     [[nodiscard]] bool TransitionAvailable(LocoState state, const LocomotionClips *clips) const;
     /// Where a running Turn/Start/Stop transition goes this frame (self = keep playing).
@@ -104,6 +103,8 @@ class CharacterMovementSystem: public fr::System
     bool        mSprintButtonHeld = false;
     LocoState   mState           = LocoState::Idle;
     std::string mCurrentClip;
+    fr::Entity  mThrowAnimator   = fr::NullEntity; ///< Owner of the active throw layer.
+    std::string mThrowClip;
     float       mJumpStartTimer  = 0.0f;
     float       mIdleTimer       = 0.0f;
     float       mIntentTime      = 0.0f;

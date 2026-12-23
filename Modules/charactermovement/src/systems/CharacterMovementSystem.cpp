@@ -47,6 +47,10 @@ namespace
     constexpr float kLocoFade = 0.15f;
     constexpr float kJumpFade = 0.05f;
 
+    /// Authored in the Editor (Animation → Masks) for CharacterRed.glb.
+    constexpr std::string_view kThrowMask = "UpperBody";
+    constexpr float kThrowFade            = 0.15f;
+
     struct StateClip
     {
         std::string_view name;
@@ -70,10 +74,6 @@ namespace
         case LocoState::JumpApex: return {"Jump_Apex", false};
         case LocoState::JumpFall: return {"Jump_Fall", true};
         case LocoState::JumpLand: return {"Jump_Land", false};
-        case LocoState::ThrowAim: return {"Throw_Aim", false};
-        case LocoState::ThrowAimCrouch: return {"Throw_Aim_Crouch", false};
-        case LocoState::ThrowRelease: return {"Throw_Release", false};
-        case LocoState::ThrowReleaseCrouch: return {"Throw_Release_Crouch", false};
         // CharacterRed.glb has no transition clips; they come from LocomotionClips only.
         case LocoState::TurnLeft:
         case LocoState::TurnRight:
@@ -130,10 +130,6 @@ namespace
         case LocoState::JumpApex:    return orIdle(clips->jumpApex);
         case LocoState::JumpFall:    return orIdle(clips->jumpFall);
         case LocoState::JumpLand:    return orIdle(clips->jumpLand);
-        case LocoState::ThrowAim:
-        case LocoState::ThrowAimCrouch:
-        case LocoState::ThrowRelease:
-        case LocoState::ThrowReleaseCrouch: return fallback;
         // Optional: empty means "not available", never an idle fallback.
         case LocoState::TurnLeft:    return clips->invertTurn ? clips->turnRight : clips->turnLeft;
         case LocoState::TurnRight:   return clips->invertTurn ? clips->turnLeft : clips->turnRight;
@@ -233,6 +229,7 @@ bool CharacterMovementSystem::TransitionAvailable(LocoState state,
 
 void CharacterMovementSystem::ResetAnimationState()
 {
+    StopThrowLayer();
     mCurrentClip.clear();
     mState        = LocoState::Idle;
     mJumpStartTimer = 0.0f;
@@ -374,6 +371,41 @@ void CharacterMovementSystem::EnterState(fr::Entity animator, LocoState next,
     mCurrentClip = std::string(name);
 }
 
+void CharacterMovementSystem::StopThrowLayer()
+{
+    if(mThrowAnimator != fr::NullEntity && mAnimation)
+    {
+        mAnimation->StopLayer(mThrowAnimator, kThrowFade);
+    }
+    mThrowAnimator = fr::NullEntity;
+    mThrowClip.clear();
+}
+
+void CharacterMovementSystem::UpdateThrowLayer(fr::Entity animator, const Frame &frame)
+{
+    std::string_view clip;
+    if(frame.throwAiming)
+    {
+        clip = frame.crouch ? "Throw_Aim_Crouch" : "Throw_Aim";
+    }
+    else if(frame.throwReleasing)
+    {
+        // The release continues the pose it started from, even if crouch changes midway.
+        clip = mThrowClip.ends_with("_Crouch") ? "Throw_Release_Crouch" : "Throw_Release";
+    }
+
+    if(clip.empty() || (mThrowAnimator != fr::NullEntity && mThrowAnimator != animator))
+    {
+        StopThrowLayer();
+    }
+    if(!clip.empty() && clip != mThrowClip &&
+       mAnimation->PlayLayer(animator, clip, kThrowMask, kThrowFade))
+    {
+        mThrowAnimator = animator;
+        mThrowClip     = clip;
+    }
+}
+
 void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &input,
                                               float deltaTime, const LocomotionClips *clips)
 {
@@ -401,11 +433,7 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
         clipMismatch    = anim.clipName != mCurrentClip;
         // A one-shot we did not start (KO/faint from another system) owns the animator
         // until it hands it back. Our own one-shots match mCurrentClip and are not external.
-        // Returning from party control clears mCurrentClip while Red can still be
-        // holding the last frame of our release. Let locomotion reclaim that clip.
-        const bool throwClip = anim.clipName == "Throw_Aim" || anim.clipName == "Throw_Aim_Crouch" ||
-                               anim.clipName == "Throw_Release" || anim.clipName == "Throw_Release_Crouch";
-        externalOneShot = !anim.loop && clipMismatch && !throwClip;
+        externalOneShot = !anim.loop && clipMismatch;
         if(!anim.loop)
         {
             const float duration = ClipDuration(anim.modelSource, anim.clipName);
@@ -415,26 +443,21 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
 
     if(externalOneShot)
     {
+        StopThrowLayer();
         mCurrentClip.clear();
         return;
     }
 
-    if(mState == LocoState::Idle)
+    UpdateThrowLayer(animator, frame);
+    const bool throwing = frame.throwAiming || frame.throwReleasing;
+
+    if(mState == LocoState::Idle && !throwing)
     {
         mIdleTimer -= deltaTime;
     }
 
     LocoState next = mState;
-    if(frame.throwAiming)
-    {
-        next = frame.crouch ? LocoState::ThrowAimCrouch : LocoState::ThrowAim;
-    }
-    else if(frame.throwReleasing)
-    {
-        const bool low = mState == LocoState::ThrowAimCrouch || mState == LocoState::ThrowReleaseCrouch;
-        next = low ? LocoState::ThrowReleaseCrouch : LocoState::ThrowRelease;
-    }
-    else if(frame.airborne)
+    if(frame.airborne)
     {
         const bool tookOff = !IsAirState(mState) && mJumpStartTimer > 0.0f;
         if(tookOff)
@@ -470,8 +493,8 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
     }
     else if(mState == LocoState::IdleBreaker)
     {
-        // Any movement or crouch cancels the breaker; otherwise let it finish.
-        const bool interrupted = frame.moving || frame.crouch || frame.turnSide != 0;
+        // Any movement, crouch or throw cancels the breaker; otherwise let it finish.
+        const bool interrupted = throwing || frame.moving || frame.crouch || frame.turnSide != 0;
         next = (interrupted || finished) ? PickGroundedState(frame, clips) : LocoState::IdleBreaker;
     }
     else if(IsTransitionState(mState))
