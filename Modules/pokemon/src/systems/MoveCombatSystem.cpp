@@ -109,8 +109,16 @@ void MoveCombatSystem::Update(float deltaTime)
                 }
                 if(combat.pendingSlot >= 0 && combat.pendingSlot < 4)
                 {
+                    float scale = 1.0f;
+                    mRegistry->TryGetComponents<PokemonIdentity>(
+                        entity, [&](PokemonIdentity &identity) {
+                            if(const SpeciesDef *species = FindSpecies(identity.speciesId))
+                            {
+                                scale = CooldownScale(species->baseSpeed);
+                            }
+                        });
                     PokemonCombat::CooldownAt(moves, static_cast<int>(combat.pendingSlot)) =
-                        def->cooldown;
+                        def->cooldown * scale;
                 }
                 combat.phase         = PokemonCombat::kPhaseIdle;
                 combat.pendingSlot   = -1;

@@ -8,11 +8,11 @@ namespace MoveCharge
 {
     constexpr float kFullSeconds = 1.5f;
     constexpr float kMinReach = 0.5f;
-    constexpr float kMinPower = 0.5f;
+    constexpr float kMinPower = 0.6f;
     // AI casts have no hold input and use the unmodified catalog values.
     constexpr float kCatalogCast = -1.f;
     constexpr float kMaxReach = 1.5f;
-    constexpr float kMaxPower = 2.0f;
+    constexpr float kMaxPower = 1.5f;
 
     inline float Advance(float fraction, float dt)
     {

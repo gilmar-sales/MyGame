@@ -780,7 +780,9 @@ void PokemonHudSystem::drawHud(float deltaTime)
             {
                 const std::string &moveId = PokemonCombat::MoveIdAt(field.moves, slot);
                 const MoveDef     *def    = FindMove(moveId);
-                const float        cooldownMax = def ? def->cooldown : 1.0f;
+                const SpeciesDef  *species     = FindSpecies(field.speciesId);
+                const float        cooldownMax =
+                    def ? def->cooldown * (species ? CooldownScale(species->baseSpeed) : 1.0f) : 1.0f;
                 const float        remaining   = PokemonCombat::CooldownAt(field.moves, slot);
                 const float        rem01 =
                     cooldownMax > 0.0f ? std::clamp(remaining / cooldownMax, 0.0f, 1.0f) : 0.0f;

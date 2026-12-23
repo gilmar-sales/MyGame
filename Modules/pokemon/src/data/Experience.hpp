@@ -4,7 +4,7 @@
 #include <cstdint>
 
 /// Battle experience. Total experience on the Medium Fast curve (level^3); defeating a Pokémon
-/// grants baseExp * level / 7 (the classic wild-battle formula, no trainer bonus).
+/// grants baseExp * level / 5 (richer than the classic /7: fights here last longer).
 namespace Experience
 {
     inline constexpr std::int64_t kMaxLevel = 100;
@@ -20,7 +20,7 @@ namespace Experience
     [[nodiscard]] constexpr std::int64_t Yield(int baseExp, std::int64_t defeatedLevel)
     {
         const std::int64_t level = std::clamp<std::int64_t>(defeatedLevel, 1, kMaxLevel);
-        return std::max<std::int64_t>(1, std::max(baseExp, 1) * level / 7);
+        return std::max<std::int64_t>(1, std::max(baseExp, 1) * level / 5);
     }
 
     /// Raises @p experience to at least the floor of @p level (authored or older data that

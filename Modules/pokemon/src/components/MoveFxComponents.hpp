@@ -88,6 +88,7 @@ struct MoveFxInstance
     std::int64_t damageSource = -1;
     std::size_t damageMove = 0;
     float damage = 0.f;
+    bool critical = false;
 };
 
 /// Persistent status visual on a Pokémon (Burn, Poison, Stun, reserved previews).

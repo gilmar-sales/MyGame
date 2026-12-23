@@ -14,7 +14,7 @@ struct StatusEffectInstance
     float            remaining = 0.0f; // seconds left
     float            interval  = 1.0f; // seconds between periodic applications (0 = none)
     float            tick      = 0.0f; // accumulator towards the next application
-    float            intensity = 0.0f; // damage per application, per stack
+    float            intensity = 0.0f; // fraction of max HP per application, per stack
     std::int64_t     source    = -1;   // attacker entity, -1 when unknown
     std::int64_t     stacks    = 1;
     std::int64_t     maxStacks = 1;

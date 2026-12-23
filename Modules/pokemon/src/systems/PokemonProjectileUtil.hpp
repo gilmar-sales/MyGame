@@ -164,7 +164,7 @@ namespace PokemonProjectileUtil
             move.projectileLife > 0.0f ? move.projectileLife : 1.0f;
         const float radius =
             move.projectileRadius > 0.0f ? move.projectileRadius : 0.2f;
-        const float damageScale = leech ? 1.0f : (1.35f / static_cast<float>(count));
+        const float damageScale = leech ? 1.0f : (Balance::kVolleyScale / static_cast<float>(count));
         const std::int64_t kind = leech ? 1 : 0;
 
         const fra::Vec3 spawnBase =

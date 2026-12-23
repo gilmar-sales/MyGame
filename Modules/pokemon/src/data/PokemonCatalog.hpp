@@ -36,7 +36,7 @@ struct MoveDef
     float            radius    = 0.6f;
     float            chargeSec = 0.0f;
     float            statusDuration = 0.0f;
-    float            statusDps = 0.0f;
+    float            statusDps = 0.0f; // fraction of the target max HP per second
     float            healRatio = 0.0f; // portion of status dps healed to caster
     /// Dash toward facing before the hit resolves (melee body blows).
     float            lungeDistance   = 0.0f;
@@ -64,7 +64,7 @@ struct MoveDef
     /// Status applied to the target on a damaging hit. Count = the move inflicts nothing.
     StatusEffectKind inflict          = StatusEffectKind::Count;
     float            inflictDuration  = 0.0f;
-    /// Damage per periodic application (per second for interval = 1).
+    /// Fraction of max HP per periodic application (per second for interval = 1).
     float            inflictIntensity = 0.0f;
     float            inflictInterval  = 1.0f;
 };

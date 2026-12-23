@@ -6,6 +6,7 @@
 #include "systems/PokemonCombatUtil.hpp"
 
 #include <algorithm>
+#include <cmath>
 
 namespace
 {
@@ -60,7 +61,9 @@ void StatusEffectSystem::Update(float deltaTime)
             while(effect.tick >= effect.interval && !vitals.knockedOut)
             {
                 effect.tick -= effect.interval;
-                const float dmg = effect.intensity * static_cast<float>(effect.stacks);
+                // intensity is a fraction of max HP, so status damage stays relevant at any level.
+                const float dmg = std::max(1.0f, std::round(effect.intensity * vitals.maxHp)) *
+                                  static_cast<float>(effect.stacks);
                 const float beforeTick = vitals.hp;
                 vitals.hp = std::max(0.f, beforeTick - dmg);
                 MoveFxEvent pulse;
@@ -167,7 +170,7 @@ void StatusEffectSystem::Update(float deltaTime)
             while(status.leechSeedTick >= 1.0f)
             {
                 status.leechSeedTick -= 1.0f;
-                const float dmg = status.leechSeedDps;
+                const float dmg = std::max(1.0f, std::round(status.leechSeedDps * vitals.maxHp));
                 const float beforeTick = vitals.hp;
                 vitals.hp = std::max(0.f, beforeTick - dmg);
                 MoveFxEvent pulse;

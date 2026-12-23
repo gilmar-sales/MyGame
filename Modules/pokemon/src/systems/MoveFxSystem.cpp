@@ -488,6 +488,7 @@ namespace
             if(!merged && fx.age < 0.16f && fx.damageMove == moveKey && fx.damageSource == source)
             {
                 fx.damage += e.value;
+                fx.critical = fx.critical || e.critical;
                 merged = true;
             }
         });
@@ -504,6 +505,7 @@ namespace
         fx.duration = 0.82f;
         fx.hit = direct;
         fx.damage = e.value;
+        fx.critical = e.critical;
         fx.damageMove = moveKey;
         fx.damageTarget = target;
         fx.damageSource = source;
@@ -633,8 +635,11 @@ void MoveFxSystem::Update(float deltaTime)
                 mRegistry->TryGetComponents<fg::BillboardTextComponent>(entity, [&](auto &label) {
                     label.text = inst.damage < 1.f ? std::format("-{:.1f}", inst.damage)
                                                   : std::format("-{:.0f}", inst.damage);
+                    if(inst.critical)
+                        label.text += "!";
                     const float pop = std::sin(3.14159f * std::min(1.f, t * 4.f));
-                    label.heightMeters = (inst.hit ? 0.36f : 0.28f) + 0.12f * pop;
+                    label.heightMeters = (inst.hit ? 0.36f : 0.28f) + 0.12f * pop +
+                                         (inst.critical ? 0.14f : 0.f);
                     label.borderColor.w = label.color.w = std::min(1.f, (1.f - t) * 3.5f);
                 });
                 return;

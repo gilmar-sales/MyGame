@@ -11,7 +11,7 @@ TEST(ExperienceSpec, CurveIsMediumFast)
 
 TEST(ExperienceSpec, YieldScalesWithDefeatedLevel)
 {
-    EXPECT_EQ(Experience::Yield(64, 10), 91);
+    EXPECT_EQ(Experience::Yield(64, 10), 128);
     EXPECT_EQ(Experience::Yield(0, 1), 1);
 }
 

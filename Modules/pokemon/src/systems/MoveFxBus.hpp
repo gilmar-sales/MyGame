@@ -33,6 +33,7 @@ struct MoveFxEvent
     fra::Vec3   end {};
     fra::Vec3   normal {0.0f, 1.0f, 0.0f};
     float       value = 0.0f;
+    bool        critical = false;
     float       beamWidth = 0.0f;
 };
 
