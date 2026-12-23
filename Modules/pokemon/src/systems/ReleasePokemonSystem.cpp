@@ -100,6 +100,18 @@ namespace
         return true;
     }
 
+    // Disabling the wild root does not disable its children. The tail flame
+    // draws at world size even when the capture animation shrinks the mesh.
+    void SetTailFlameEnabled(fr::Registry &registry, fr::Entity target, bool enabled)
+    {
+        registry.ForEachDescendant(target, [&](fr::Entity child) {
+            registry.TryGetComponents<fg::NameComponent>(child, [&](fg::NameComponent &name) {
+                if(name.name == "CharmanderTailFlame" && registry.IsEnabled(child) != enabled)
+                    registry.SetEnabled(child, enabled);
+            });
+        });
+    }
+
     void BeginCapture(const PartyServices &svc, PokemonParty &party, fr::Entity target)
     {
         auto &shot = party.launch;
@@ -119,6 +131,7 @@ namespace
             shot.targetScale = t.scale;
         });
         // Reserve the same wild until the last check. No combat or AI while inside.
+        SetTailFlameEnabled(svc.registry, target, false);
         svc.registry.SetEnabled(target, false);
         svc.physics->DestroyBody(target);
         svc.registry.ExecuteTasks();
@@ -156,6 +169,7 @@ namespace
         else
         {
             svc.registry.SetEnabled(*target, true);
+            SetTailFlameEnabled(svc.registry, *target, true);
             svc.registry.ExecuteTasks();
             WildPhysics::AttachCharacter(svc.registry, svc.physics, *target);
             party.notice = cancelled ? "Captura cancelada." : !eligible ? "Pokémon desmaiado." :
