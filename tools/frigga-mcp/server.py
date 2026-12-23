@@ -126,8 +126,9 @@ TOOLS = [
     },
     {
         "name": "runtime.start",
-        "description": "Start Editor Play mode.",
-        "inputSchema": {"type": "object", "properties": {}},
+        "description": "Start Editor Play mode. With profile, record a trace of the session "
+                       "that ends on runtime.stop; read it with the profiler tools.",
+        "inputSchema": {"type": "object", "properties": {"profile": {"type": "boolean"}}},
     },
     {
         "name": "runtime.stop",
@@ -224,6 +225,56 @@ TOOLS = [
         },
     },
     {
+        "name": "profiler.summary",
+        "description": "Overview of a recorded CPU trace (runtime.start with profile, then "
+                       "runtime.stop): frame time percentiles, slowest frames, thread load, "
+                       "scopes with the most self time and the available traces. Times are ms; "
+                       "scope times add up all threads. Start here.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "trace": {"type": "string", "description": "File name; default is the newest."},
+                "top": {"type": "integer", "minimum": 1, "maximum": 100, "default": 20},
+                "worst_frames": {"type": "integer", "minimum": 1, "maximum": 100,
+                                 "default": 10},
+            },
+        },
+    },
+    {
+        "name": "profiler.frame",
+        "description": "One frame of a recorded trace: its scopes as a call tree per thread, the "
+                       "most expensive ones and those slower than in the average frame. Pick it "
+                       "by index, or by rank among the slowest (default: the slowest).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "trace": {"type": "string", "description": "File name; default is the newest."},
+                "frame": {"type": "integer", "minimum": 0, "description": "Frame index."},
+                "rank": {"type": "integer", "minimum": 1, "default": 1,
+                         "description": "1 is the slowest frame; ignored when frame is set."},
+                "min_ms": {"type": "number", "minimum": 0, "default": 0.1,
+                           "description": "Leave out shorter scopes of the tree."},
+                "max_depth": {"type": "integer", "minimum": 1, "maximum": 32, "default": 8},
+                "top": {"type": "integer", "minimum": 1, "maximum": 100, "default": 15},
+            },
+        },
+    },
+    {
+        "name": "profiler.scope",
+        "description": "Duration percentiles and slowest occurrences (frame, thread, parent) of "
+                       "a system, query or other scope of a recorded trace. Matches the exact "
+                       "name first, then any name containing it.",
+        "inputSchema": {
+            "type": "object",
+            "required": ["name"],
+            "properties": {
+                "name": {"type": "string"},
+                "trace": {"type": "string", "description": "File name; default is the newest."},
+                "top": {"type": "integer", "minimum": 1, "maximum": 100, "default": 5},
+            },
+        },
+    },
+    {
         "name": "render.debug_view",
         "description": "Show a deferred debug view (Shadows, Normal, ...) in the viewport; None "
                        "restores the lit image. Omit view to only read it.",
@@ -308,7 +359,7 @@ class EditorRpc:
         last_error: Exception | None = None
         # A timeout after sending a mutation leaves its outcome unknown. Retrying
         # with a new request id can execute it twice (for example scene.create).
-        retry_safe = method.endswith(".inspect") or method in {
+        retry_safe = method.endswith(".inspect") or method.startswith("profiler.") or method in {
             "assets.list", "assets.validate", "modules.list", "logs.recent",
             "runtime.status", "render.stats", "viewport.capture",
         }
