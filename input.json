@@ -1,80 +1,45 @@
 {
   "version": 1,
   "actions": {
-    "ThrowPokemon": {
-      "keys": [],
-      "mouseButtons": ["Left"],
-      "gamepadButtons": ["RightShoulder"]
+    "Move2": {
+    "keys": ["Num2"],
+    "mouseButtons": [],
+    "gamepadButtons": ["RightShoulder"]
     },
-    "CancelThrow": {
-      "keys": ["Escape"],
-      "mouseButtons": ["Right"],
-      "gamepadButtons": ["LeftShoulder"]
-    },
-    "Bag": {
-      "keys": ["B"],
-      "mouseButtons": [],
-      "gamepadButtons": ["Start"]
+    "PartyWheel": {
+    "keys": ["Tab"],
+    "mouseButtons": [],
+    "gamepadButtons": ["LeftShoulder"]
     },
     "BagLeft": {
-      "keys": ["J"],
-      "mouseButtons": [],
-      "gamepadButtons": ["DpadLeft"]
-    },
-    "BagRight": {
-      "keys": ["L"],
-      "mouseButtons": [],
-      "gamepadButtons": ["DpadRight"]
-    },
-    "BagUp": {
-      "keys": ["I"],
-      "mouseButtons": [],
-      "gamepadButtons": ["DpadUp"]
-    },
-    "BagDown": {
-      "keys": ["K"],
-      "mouseButtons": [],
-      "gamepadButtons": ["DpadDown"]
-    },
-    "BagClick": {
-      "keys": [],
-      "mouseButtons": ["Left"],
-      "gamepadButtons": []
-    },
-    "BagOptions": {
-      "keys": ["Tab"],
-      "mouseButtons": [],
-      "gamepadButtons": ["Back"]
-    },
-    "BagUse": {
-      "keys": ["Return"],
-      "mouseButtons": [],
-      "gamepadButtons": ["North"]
-    },
-    "HealParty": {
-      "keys": ["E"],
-      "mouseButtons": [],
-      "gamepadButtons": ["RightStick"]
-    },
-    "OranShortcut": {
-    "keys": [],
+    "keys": ["J"],
     "mouseButtons": [],
     "gamepadButtons": ["DpadLeft"]
     },
-    "StaminaShortcut": {
-    "keys": [],
+    "BagRight": {
+    "keys": ["L"],
     "mouseButtons": [],
     "gamepadButtons": ["DpadRight"]
     },
-    "SprintToggle": {
+    "ThrowPokemon": {
     "keys": [],
+    "mouseButtons": ["Left"],
+    "gamepadButtons": ["RightShoulder"]
+    },
+    "Move1": {
+    "keys": ["Num1"],
     "mouseButtons": [],
-    "gamepadButtons": ["LeftStick"]
+    "gamepadButtons": []
+    },
+    "RecallPokemon": {
+    "keys": ["Escape"],
+    "mouseButtons": [],
+    "gamepadButtons": ["North"]
     },
     "UsePotion": {
     "keys": ["Q"],
     "mouseButtons": [],
-    "gamepadButtons": ["North"]
+    "gamepadButtons": ["DpadUp"]
     },
     "Move3": {
     "keys": ["Num3"],
@@ -86,30 +51,10 @@
     "mouseButtons": [],
     "gamepadButtons": []
     },
-    "Move1": {
-    "keys": ["Num1"],
-    "mouseButtons": [],
-    "gamepadButtons": []
-    },
-    "PartyWheel": {
-    "keys": ["Tab"],
-    "mouseButtons": [],
-    "gamepadButtons": ["West"]
-    },
-    "Move2": {
-    "keys": ["Num2"],
-    "mouseButtons": [],
-    "gamepadButtons": ["RightShoulder"]
-    },
-    "Fire": {
+    "SprintToggle": {
     "keys": [],
-    "mouseButtons": ["Left"],
-    "gamepadButtons": []
-    },
-    "Sprint": {
-    "keys": ["LShift"],
     "mouseButtons": [],
-    "gamepadButtons": []
+    "gamepadButtons": ["LeftStick"]
     },
     "ToggleCursorLock": {
     "keys": ["M"],
@@ -131,56 +76,81 @@
     "mouseButtons": [],
     "gamepadButtons": ["South"]
     },
+    "OranShortcut": {
+    "keys": [],
+    "mouseButtons": [],
+    "gamepadButtons": ["DpadLeft"]
+    },
+    "BagUp": {
+    "keys": ["I"],
+    "mouseButtons": [],
+    "gamepadButtons": ["DpadUp"]
+    },
+    "StaminaShortcut": {
+    "keys": [],
+    "mouseButtons": [],
+    "gamepadButtons": ["DpadRight"]
+    },
+    "BagDown": {
+    "keys": ["K"],
+    "mouseButtons": [],
+    "gamepadButtons": ["DpadDown"]
+    },
+    "HealParty": {
+    "keys": ["E"],
+    "mouseButtons": [],
+    "gamepadButtons": ["RightStick"]
+    },
+    "CancelThrow": {
+    "keys": ["Escape"],
+    "mouseButtons": ["Right"],
+    "gamepadButtons": ["North"]
+    },
     "Move4": {
     "keys": ["Num4"],
     "mouseButtons": [],
     "gamepadButtons": ["LeftShoulder"]
+    },
+    "BagOptions": {
+    "keys": ["Tab"],
+    "mouseButtons": [],
+    "gamepadButtons": ["Back"]
+    },
+    "Bag": {
+    "keys": ["B"],
+    "mouseButtons": [],
+    "gamepadButtons": ["Start"]
+    },
+    "BagUse": {
+    "keys": ["Return"],
+    "mouseButtons": [],
+    "gamepadButtons": ["North"]
+    },
+    "Sprint": {
+    "keys": ["LShift"],
+    "mouseButtons": [],
+    "gamepadButtons": ["West"]
+    },
+    "BagClick": {
+    "keys": [],
+    "mouseButtons": ["Left"],
+    "gamepadButtons": []
+    },
+    "Fire": {
+    "keys": [],
+    "mouseButtons": ["Left"],
+    "gamepadButtons": []
     }
   },
   "axes": {
-    "Move1Trigger": {
+    "Zoom": {
     "negativeKeys": [],
     "positiveKeys": [],
-    "gamepadAxis": "RightTrigger",
-    "deadzone": 0.1,
-    "scale": 1
-    },
-    "Move3Trigger": {
-    "negativeKeys": [],
-    "positiveKeys": [],
-    "gamepadAxis": "LeftTrigger",
-    "deadzone": 0.1,
-    "scale": 1
-    },
-    "Horizontal": {
-    "negativeKeys": ["A", "Left"],
-    "positiveKeys": ["D", "Right"],
-    "gamepadAxis": "LeftX",
+    "mouseAxis": "Scroll",
     "deadzone": 0.15,
     "scale": 1,
     "mouseScale": 1,
     "invertGamepad": false,
-    "invertMouse": false
-    },
-    "LookY": {
-    "negativeKeys": [],
-    "positiveKeys": [],
-    "gamepadAxis": "RightY",
-    "mouseAxis": "DeltaY",
-    "deadzone": 0.15,
-    "scale": 180,
-    "mouseScale": 0.15,
-    "invertGamepad": true,
-    "invertMouse": true
-    },
-    "Vertical": {
-    "negativeKeys": ["S", "Down"],
-    "positiveKeys": ["W", "Up"],
-    "gamepadAxis": "LeftY",
-    "deadzone": 0.15,
-    "scale": 1,
-    "mouseScale": 1,
-    "invertGamepad": true,
     "invertMouse": false
     },
     "LookX": {
@@ -194,11 +164,52 @@
     "invertGamepad": false,
     "invertMouse": false
     },
-    "Zoom": {
+    "Vertical": {
+    "negativeKeys": ["S", "Down"],
+    "positiveKeys": ["W", "Up"],
+    "gamepadAxis": "LeftY",
+    "deadzone": 0.15,
+    "scale": 1,
+    "mouseScale": 1,
+    "invertGamepad": true,
+    "invertMouse": false
+    },
+    "LookY": {
     "negativeKeys": [],
     "positiveKeys": [],
-    "mouseAxis": "Scroll",
+    "gamepadAxis": "RightY",
+    "mouseAxis": "DeltaY",
     "deadzone": 0.15,
+    "scale": 180,
+    "mouseScale": 0.15,
+    "invertGamepad": true,
+    "invertMouse": true
+    },
+    "Horizontal": {
+    "negativeKeys": ["A", "Left"],
+    "positiveKeys": ["D", "Right"],
+    "gamepadAxis": "LeftX",
+    "deadzone": 0.15,
+    "scale": 1,
+    "mouseScale": 1,
+    "invertGamepad": false,
+    "invertMouse": false
+    },
+    "Move3Trigger": {
+    "negativeKeys": [],
+    "positiveKeys": [],
+    "gamepadAxis": "LeftTrigger",
+    "deadzone": 0.1,
+    "scale": 1,
+    "mouseScale": 1,
+    "invertGamepad": false,
+    "invertMouse": false
+    },
+    "Move1Trigger": {
+    "negativeKeys": [],
+    "positiveKeys": [],
+    "gamepadAxis": "RightTrigger",
+    "deadzone": 0.1,
     "scale": 1,
     "mouseScale": 1,
     "invertGamepad": false,

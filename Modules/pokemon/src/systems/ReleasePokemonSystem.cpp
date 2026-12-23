@@ -352,7 +352,13 @@ void ReleasePokemonSystem::Update(float dt)
         bagOpen = bag.open;
     });
     const bool down = mInput->IsDown("PartyWheel");
-    const auto action = mPartyButton.update(down, party.trainerControlled(), bagOpen);
+    const auto action = mPartyButton.update(down, mInput->IsDown("RecallPokemon"),
+                                            party.trainerControlled(), bagOpen);
+    // Cancel may share the party button: only a fresh press during a throw cancels, so the
+    // press that opens the wheel does not also close it.
+    const bool cancelDown = mInput->IsDown("CancelThrow");
+    const bool cancel = cancelDown && !mCancelHeld && shot.busy();
+    mCancelHeld = cancelDown;
     if(!shot.busy() && action == PartyButton::Action::None) return;
 
     const PartyServices services {*mRegistry, mPhysics, mAssets, mScene};
@@ -414,7 +420,7 @@ void ReleasePokemonSystem::Update(float dt)
             shot = {};
         }
     }
-    else if(bagOpen || mInput->WasPressed("Bag") || mInput->WasPressed("CancelThrow"))
+    else if(bagOpen || mInput->WasPressed("Bag") || cancel)
         shot = {};
     else if(action == PartyButton::Action::Wheel || wasWheel)
     {

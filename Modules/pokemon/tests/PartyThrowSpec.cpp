@@ -162,22 +162,26 @@ TEST(PartyThrowSpec, CenterOnlyStartsCaptureForTrainer)
     EXPECT_TRUE(party.launch.capturing());
 }
 
-TEST(PartyThrowSpec, RecallConsumesHeldTabUntilNextPress)
+TEST(PartyThrowSpec, WheelAndRecallHaveSeparateButtons)
 {
     PartyButton button;
     using Action = PartyButton::Action;
-    EXPECT_EQ(button.update(true, false, false), Action::Recall);
-    EXPECT_EQ(button.update(true, true, false), Action::None);
-    EXPECT_EQ(button.update(false, true, false), Action::None);
-    EXPECT_EQ(button.update(true, true, false), Action::Wheel);
+    // The wheel button never recalls, and holding it through a recall does not open the wheel.
+    EXPECT_EQ(button.update(true, false, false, false), Action::None);
+    EXPECT_EQ(button.update(true, true, false, false), Action::Recall);
+    EXPECT_EQ(button.update(true, true, true, false), Action::None);
+    EXPECT_EQ(button.update(false, false, true, false), Action::None);
+    // The recall button does nothing for the trainer.
+    EXPECT_EQ(button.update(false, true, true, false), Action::None);
+    EXPECT_EQ(button.update(true, true, true, false), Action::Wheel);
 }
 
-TEST(PartyThrowSpec, BagKeepsTabUntilRelease)
+TEST(PartyThrowSpec, BagKeepsRecallUntilRelease)
 {
     PartyButton button;
     using Action = PartyButton::Action;
-    EXPECT_EQ(button.update(true, false, true), Action::None);
-    EXPECT_EQ(button.update(true, false, false), Action::None);
-    EXPECT_EQ(button.update(false, false, false), Action::None);
-    EXPECT_EQ(button.update(true, false, false), Action::Recall);
+    EXPECT_EQ(button.update(false, true, false, true), Action::None);
+    EXPECT_EQ(button.update(false, true, false, false), Action::None);
+    EXPECT_EQ(button.update(false, false, false, false), Action::None);
+    EXPECT_EQ(button.update(false, true, false, false), Action::Recall);
 }

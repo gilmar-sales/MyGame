@@ -15,7 +15,7 @@ Frigga project (3d template).
 ## Gamepad
 
 Move with the left stick and aim with the right. Hold a move to charge it and release to cast.
-While controlling a Pokémon, press X or Square to recall it. As the trainer, hold the same button to open the party wheel. Point with the right stick and release the wheel button to select.
+While controlling a Pokémon, press Y or Triangle (Esc on keyboard) to recall it. As the trainer, hold LB or L1 (Tab on keyboard) to open the party wheel. Point with the right stick and release the wheel button to select.
 
 | Action | Xbox | PlayStation |
 | --- | --- | --- |
@@ -23,9 +23,10 @@ While controlling a Pokémon, press X or Square to recall it. As the trainer, ho
 | Toggle sprint while moving | LS click | L3 |
 | Jump / hold to crouch | A / B | Cross / Circle |
 | Heal party at a machine | RS click | R3 |
-| Potion | Y | Triangle |
+| Recall Pokémon | Y | Triangle |
+| Potion | D-pad up | D-pad up |
 | Oran / stamina berry | D-pad left / right | D-pad left / right |
-| Party wheel | Hold X | Hold Square |
+| Party wheel (trainer) | Hold LB | Hold L1 |
 | Charge and throw | Hold and release RB | Hold and release R1 |
 | Cancel throw | LB | L1 |
 
@@ -63,7 +64,7 @@ the play session. Edit quantities in the trainer's Pokemon Inventory inspector.
 
 ## Healing machine
 
-Fainted party members stay knocked out after recall. Recall your active member with Tab, then approach the machine near the starting point as the trainer. Press E or click the right stick to revive fainted members, refill HP and stamina, and clear status effects across the party.
+Fainted party members stay knocked out after recall. Recall your active member with Esc or Y/Triangle, then approach the machine near the starting point as the trainer. Press E or click the right stick to revive fainted members, refill HP and stamina, and clear status effects across the party.
 
 ## Branding and publishing metadata
 

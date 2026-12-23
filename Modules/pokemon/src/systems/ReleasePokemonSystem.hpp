@@ -29,6 +29,7 @@ private:
     std::mt19937 mRandom {std::random_device{}()};
     std::shared_ptr<class BallAnimation> mBallAnimation;
     PartyButton mPartyButton;
+    bool mCancelHeld = false;
     fr::Entity mBall = fr::NullEntity;
     Bag::Id mBallId = Bag::Id::Empty;
     void updateBall(const struct PartyThrow &shot);

@@ -11,14 +11,19 @@
 struct PartyButton
 {
     enum class Action { None, Wheel, Recall };
-    bool held = false;
+    bool wheelHeld = false;
+    bool recallHeld = false;
 
-    Action update(bool down, bool trainerControlled, bool bagOpen)
+    // The trainer opens the wheel; a Pokémon in control can only be recalled.
+    Action update(bool wheelDown, bool recallDown, bool trainerControlled, bool bagOpen)
     {
-        const bool pressed = down && !held;
-        held = down;
-        if(!pressed || bagOpen) return Action::None;
-        return trainerControlled ? Action::Wheel : Action::Recall;
+        const bool wheel = wheelDown && !wheelHeld;
+        const bool recall = recallDown && !recallHeld;
+        wheelHeld = wheelDown;
+        recallHeld = recallDown;
+        if(bagOpen) return Action::None;
+        if(trainerControlled) return wheel ? Action::Wheel : Action::None;
+        return recall ? Action::Recall : Action::None;
     }
 };
 
