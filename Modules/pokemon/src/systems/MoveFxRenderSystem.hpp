@@ -4,6 +4,7 @@
 #include <Frigga/Physics/Physics.hpp>
 #include <Frigga/Asset/AssetRegistry.hpp>
 #include <Freya/Asset/TexturePool.hpp>
+#include <Freya/Core/PostProcess.hpp>
 #include <Frigga/Scene/Scene.hpp>
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
@@ -16,7 +17,9 @@ class MoveFxRenderSystem: public fr::System
     MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry, const skr::Arc<fg::Scene> &scene,
                        const skr::Arc<fra::TexturePool> &textures,
                        const skr::Arc<fg::AssetRegistry> &assets,
-                       const skr::Arc<fg::Physics> &physics);
+                       const skr::Arc<fg::Physics> &physics,
+                       const skr::Arc<skr::ServiceProvider> &services);
+    ~MoveFxRenderSystem() override;
 
     void PostUpdate(float deltaTime) override;
 
@@ -28,6 +31,8 @@ class MoveFxRenderSystem: public fr::System
     std::uint32_t mSpeed = 0;
     std::uint32_t mJet = 0;
     std::uint32_t mClaw = 0;
+    skr::Arc<fra::PostProcess> mTailHeat;
+    bool mReverseZ = false;
     float mFlameTime = 0.f;
     std::uint32_t mTailFlame = 0;
     std::uint32_t mCenterFlame = 0;

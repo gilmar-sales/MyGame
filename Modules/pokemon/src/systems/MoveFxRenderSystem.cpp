@@ -12,6 +12,11 @@
 #include <Frigga/ECS/TransformUtil.hpp>
 
 #include <Freya/Core/BillboardDraw.hpp>
+#include <Freya/Builders/PostProcessBuilder.hpp>
+#include <Freya/Core/RendererAdvanced.hpp>
+#include <Freya/EngineOptions.hpp>
+#include <Freya/WindowOptions.hpp>
+#include <filesystem>
 #include <Freya/Core/SplineRope.hpp>
 
 #include <Freya/Math/Math.hpp>
@@ -24,6 +29,15 @@
 
 namespace
 {
+    // Matches the push constants in Resources/Shaders/Post/tail_heat.frag.
+    struct TailHeat
+    {
+        fra::Vec4 camera {};
+        fra::Vec4 clock {};
+        std::array<fra::Vec4, 6> zones {};
+    };
+    static_assert(sizeof(TailHeat) == 128);
+
     constexpr float kTwoPi = 6.2831853f;
 
     float Clamp01(float v)
@@ -545,7 +559,8 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
                                        const skr::Arc<fg::Scene> &scene,
                                        const skr::Arc<fra::TexturePool> &textures,
                                        const skr::Arc<fg::AssetRegistry> &assets,
-                                       const skr::Arc<fg::Physics> &physics)
+                                       const skr::Arc<fg::Physics> &physics,
+                                       const skr::Arc<skr::ServiceProvider> &services)
     : fr::System(registry), mScene(scene), mPhysics(physics)
 {
     if(textures && assets)
@@ -573,6 +588,36 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
         mSplash = load("splash.png");
         mScorch = load("scorch.png");
     }
+    if(services && assets && scene && scene->GetRenderer())
+    {
+        const auto path = assets->ResourcesRoot() / "Shaders/Post/tail_heat.frag.spv";
+        const auto engine = services->GetService<fra::EngineOptions>();
+        const auto options = services->GetService<fra::WindowOptions>();
+        if(!engine || !options || !std::filesystem::exists(path))
+            return;
+        mReverseZ = fra::HasFlag(options->renderFlags, fra::RenderFlags::ReverseZ);
+        const auto builder = services->GetService<fra::PostProcessBuilder>();
+        const auto shader = std::filesystem::relative(path, engine->shaderRoot).generic_string();
+        mTailHeat = builder->SetName("PokemonTailHeatAfterVfx").SetFragment(shader)
+            .SetInputs({fra::PostProcessInput::SceneColor, fra::PostProcessInput::Depth})
+            .SetPushConstantSize(sizeof(TailHeat)).Build();
+        if(mTailHeat)
+        {
+            mTailHeat->SetEnabled(false);
+            auto advanced = fra::Advanced(*scene->GetRenderer());
+            // Sample the HDR scene after BillboardVfx has drawn the flames.
+            auto stage = mTailHeat->MakeStage();
+            if(!advanced.ReplaceFrameStage("PokemonTailHeatAfterVfx", stage) &&
+               !advanced.InsertFrameStage("Upscale", std::move(stage)))
+                mTailHeat.reset();
+        }
+    }
+}
+
+MoveFxRenderSystem::~MoveFxRenderSystem()
+{
+    if(mTailHeat)
+        mTailHeat->SetEnabled(false);
 }
 
 void MoveFxRenderSystem::PostUpdate(float deltaTime)
@@ -590,17 +635,24 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
     // Camera basis for ribbons and rings (same lookup as LeechSeedRenderSystem).
     fra::Vec3 right {1.0f, 0.0f, 0.0f};
     fra::Vec3 up {0.0f, 1.0f, 0.0f};
+    TailHeat heat {};
+    fra::Vec3 eye {};
+    std::size_t heatCount = 0;
     fr::Entity camera = fr::NullEntity;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::WorldTransformComponent &, fg::CameraComponent &component) {
             if(camera == fr::NullEntity && component.primary)
             {
                 camera = entity;
+                heat.camera = {0.5f / std::tan(fra::Radians(component.fovDegrees) * 0.5f),
+                               component.nearPlane, component.farPlane, mReverseZ ? 1.f : 0.f};
             }
         });
     if(camera != fr::NullEntity)
     {
-        const fra::Quat rot = fg::TransformUtil::GetWorldPose(*mRegistry, camera).rotation;
+        const auto pose = fg::TransformUtil::GetWorldPose(*mRegistry, camera);
+        const fra::Quat rot = pose.rotation;
+        eye = pose.position;
         right               = fra::Normalize(rot * fra::Vec3 {1.0f, 0.0f, 0.0f});
         up                  = fra::Normalize(rot * fra::Vec3 {0.0f, 1.0f, 0.0f});
     }
@@ -619,6 +671,26 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             const float wave = std::sin(mFlameTime * kTwoPi * 3.f + phase);
             const fra::Vec3 base = fra::Vec3(world.matrix[3]) + fra::Cross(right, up) * 0.055f;
             const float size = 0.36f + 0.027f * wave;
+            if(mTailHeat && camera != fr::NullEntity)
+            {
+                const auto delta = base + up * (0.78f * size) - eye;
+                const float z = -fra::Dot(delta, fra::Cross(right, up));
+                const float x = fra::Dot(delta, right);
+                const float y = fra::Dot(delta, up);
+                if(z > 0.2f && z < 12.f && std::abs(y) * heat.camera.x < z * 0.5f + 0.4f &&
+                   std::abs(x) * heat.camera.x < z * 1.2f + 0.3f)
+                {
+                    // Bound the screen pass and keep the nearest flames in crowds.
+                    const auto at = std::lower_bound(heat.zones.begin(), heat.zones.begin() + heatCount,
+                        z, [](const auto &zone, float depth) { return zone.z < depth; });
+                    if(at != heat.zones.end())
+                    {
+                        heatCount = std::min(heatCount + 1, heat.zones.size());
+                        std::move_backward(at, heat.zones.begin() + heatCount - 1, heat.zones.begin() + heatCount);
+                        *at = {x, y, z, 0.56f * size};
+                    }
+                }
+            }
             const auto center = base + up * (0.36f * size);
             // Pass through the upright silhouette in both directions.
             const std::array frames {mTailFlame, mCenterFlame, mForkFlame, mCenterFlame};
@@ -627,19 +699,39 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             const float mix = Smooth(frame - index);
             FaceCamera(bb, frames[index % frames.size()], center, right, -up, size, 1.f - mix * mix);
             FaceCamera(bb, frames[(index + 1) % frames.size()], center, right, -up, size, mix);
-            for(int i = 0; i < 6; ++i)
+            // Short tongues peel off the tip while smaller embers float higher.
+            // Each stream completes a multiple of four cycles in the 120 s clock.
+            for(int i = 0; i < 8; ++i)
             {
-                const float cycle = mFlameTime * 3.f + phase + i / 6.f;
-                const float t = cycle - std::floor(cycle);
-                const float drift = std::sin(2.4f * i + phase + t * 2.f);
-                const auto pos = base + fra::Vec3 {0.f, 0.08f + 0.4f * t, 0.f}
-                                 + right * (drift * (0.04f + 0.07f * t));
-                // Change sprite only at birth, never mid-flight.
-                const auto sprite = frames[(static_cast<int>(cycle) + i) % frames.size()];
-                FaceCamera(bb, sprite, pos, right, -up, 0.19f * (1.f - t),
-                           0.92f * (1.f - t * t));
+                const bool ember = i >= 4;
+                const float rate = (ember ? 1.5f : 2.5f) + (i % 4) * 0.2f;
+                const float cycle = mFlameTime * rate + phase + i * 0.618034f;
+                const int birth = static_cast<int>(cycle);
+                const float t = cycle - birth;
+                const float seed = phase + 2.4f * i + (birth % 4) * (kTwoPi * 0.25f);
+                const float lift = (ember ? 0.58f : 0.34f) + 0.075f * std::cos(seed);
+                const float curl = std::sin(seed + t * 5.f);
+                const float drift = std::sin(seed) * (0.035f + t * (ember ? 0.15f : 0.08f))
+                                    + 0.045f * curl * t;
+                const auto pos = base + right * drift +
+                    fra::Vec3 {0.f, 0.17f + lift * t * (1.25f - 0.25f * t), 0.f};
+                const float tilt = 0.45f * curl;
+                const auto x = right * std::cos(tilt) + up * std::sin(tilt);
+                const auto y = up * std::cos(tilt) - right * std::sin(tilt);
+                const float diameter = (ember ? 0.074f : 0.145f) * (1.f + 0.18f * std::sin(seed))
+                                       * (1.f - 0.68f * t);
+                const float opacity = Smooth(t / 0.13f) * (1.f - Smooth((t - 0.54f) / 0.46f));
+                const auto sprite = ember ? mCenterFlame : frames[(birth + i) % frames.size()];
+                FaceCamera(bb, sprite, pos, x, -y, diameter, opacity);
             }
         });
+
+    if(mTailHeat)
+    {
+        heat.clock = {mFlameTime, static_cast<float>(heatCount), 0.f, 0.f};
+        mTailHeat->SetPushConstants(heat);
+        mTailHeat->SetEnabled(heatCount > 0);
+    }
 
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, LeechDrainOrb &orb, fg::TransformComponent &pose) {
