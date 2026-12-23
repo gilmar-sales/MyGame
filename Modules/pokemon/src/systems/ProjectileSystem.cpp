@@ -7,6 +7,7 @@
 #include "systems/MoveFxBus.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 
+#include <Frigga/ECS/Components/LightComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/Components/BillboardComponent.hpp>
 #include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
@@ -78,6 +79,17 @@ void ProjectileSystem::Update(float deltaTime)
 
             const auto charged = MoveCharge::Apply(*base, proj.castCharge);
             const MoveDef *def = &charged;
+            if(proj.moveId == "ember")
+            {
+                for(const auto child : mRegistry->Children(entity))
+                {
+                    mRegistry->TryGetComponents<fg::LightComponent>(child, [&](fg::LightComponent &light) {
+                        const float pulse = 1.f + 0.1f * std::sin(proj.life * 23.f + proj.wavePhase);
+                        light.intensity = pulse * (proj.grounded ? 1.6f * std::min(1.f, proj.life / 0.35f)
+                                                                 : 3.f);
+                    });
+                }
+            }
             if(proj.grounded)
             {
                 for(const auto &[target, feet] : candidates)
@@ -213,6 +225,17 @@ void ProjectileSystem::Update(float deltaTime)
                     proj.life = 3.0f;
                     transform.position = cast.point + cast.normal * 0.025f;
                     transform.scale *= 0.6f;
+                    // Offset only the light, compensating for the coal's spin and nonuniform scale.
+                    const auto localLift = (fra::Inverse(transform.rotation) * (cast.normal * 0.25f))
+                                           / transform.scale;
+                    for(const auto child : mRegistry->Children(entity))
+                    {
+                        mRegistry->TryGetComponents<fg::LightComponent, fg::TransformComponent>(
+                            child, [&](fg::LightComponent &, fg::TransformComponent &pose) {
+                                pose.position = localLift;
+                                moved.push_back(child);
+                            });
+                    }
                     mRegistry->TryGetComponents<fg::ParticleEmitterComponent>(entity,
                         [](fg::ParticleEmitterComponent &trail) { trail.playing = false; });
                     return;

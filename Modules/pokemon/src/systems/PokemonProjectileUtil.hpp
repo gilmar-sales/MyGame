@@ -13,6 +13,7 @@
 #include <Frigga/ECS/Components/BillboardComponent.hpp>
 #include <Frigga/ECS/Components/MeshComponent.hpp>
 #include <Frigga/ECS/Components/NameComponent.hpp>
+#include <Frigga/ECS/Components/LightComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 #include <Frigga/Scene/Prefab.hpp>
@@ -261,13 +262,18 @@ namespace PokemonProjectileUtil
                     shot.spinAxisX = direction.z;
                     shot.spinAxisY = 0.0f;
                     shot.spinAxisZ = -direction.x;
-                    registry.CreateEntity(
+                    const auto ember = registry.CreateEntity(
                         fg::NameComponent {.name = "Ember"},
                         fg::TransformComponent {.position = spawnBase,
                                                 .scale = fra::Vec3(2.0f, 1.75f, 2.2f) * scale},
                         fg::MeshComponent {.meshId = fallbackMesh, .castShadows = true},
                         fg::MaterialComponent {.materialId = CoalMaterial(primitives, assets)},
                         MakeTrail(style, direction), shot);
+                    const auto glow = registry.CreateEntity(
+                        fg::NameComponent {.name = "EmberGlow"}, fg::TransformComponent {},
+                        fg::LightComponent {.color = {1.f, 0.22f, 0.035f}, .radius = 2.4f,
+                                            .intensity = 3.f, .castShadows = false});
+                    registry.SetParent(glow, ember);
                 }
                 else
                 {

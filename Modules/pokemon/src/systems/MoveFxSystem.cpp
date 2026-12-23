@@ -8,6 +8,7 @@
 #include <Frigga/ECS/Components/NameComponent.hpp>
 #include <Frigga/ECS/Components/BillboardComponent.hpp>
 #include <Frigga/ECS/Components/ParticleEmitterComponent.hpp>
+#include <Frigga/ECS/Components/LightComponent.hpp>
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 
@@ -16,6 +17,7 @@
 #include <Freya/Math/Math.hpp>
 
 #include <algorithm>
+#include <cmath>
 #include <random>
 #include <vector>
 
@@ -93,6 +95,13 @@ namespace
         if(v.hasEmitter)
         {
             emitter = ToComponent(v.emitter, v.emitUntil > 0.0f);
+        }
+        if(v.kind == MoveFxKind::FlameBeam)
+        {
+            return registry.CreateEntity(
+                fg::NameComponent {.name = "MoveFx"}, fg::TransformComponent {.position = v.origin},
+                instance, fg::LightComponent {.color = {1.f, 0.29f, 0.045f}, .radius = 4.f,
+                                              .intensity = 0.f, .castShadows = false});
         }
         return registry.CreateEntity(fg::NameComponent {.name = "MoveFx"},
                                      fg::TransformComponent {.position = v.origin}, instance,
@@ -559,7 +568,23 @@ void MoveFxSystem::Update(float deltaTime)
                     fg::TransformUtil::MarkDirty(*mRegistry, entity);
                 }
             }
-            inst.origin = transform.position;
+            if(inst.kind == MoveFxKind::FlameBeam)
+            {
+                // Keep the jet anchored at the muzzle while the light follows its hot center.
+                if(inst.follow)
+                    inst.origin = transform.position;
+                const float t = std::clamp(inst.age / 0.075f, 0.f, 1.f);
+                const float reach = inst.length * t * t * (3.f - 2.f * t);
+                transform.position = inst.origin + inst.dir * (0.56f * reach);
+                fg::TransformUtil::MarkDirty(*mRegistry, entity);
+                mRegistry->TryGetComponents<fg::LightComponent>(entity, [&](fg::LightComponent &light) {
+                    const float fade = std::clamp((inst.duration - inst.age) / 0.12f, 0.f, 1.f);
+                    light.radius = 2.f + 0.48f * reach;
+                    light.intensity = (5.f + reach) * t * fade * (1.f + 0.08f * std::sin(inst.age * 34.f));
+                });
+            }
+            else
+                inst.origin = transform.position;
 
             if(inst.age >= inst.emitUntil)
             {
