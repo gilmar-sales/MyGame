@@ -27,6 +27,8 @@ class MoveFxRenderSystem: public fr::System
     std::uint32_t mHeadbutt = 0;
     std::uint32_t mSpeed = 0;
     std::uint32_t mJet = 0;
+    std::uint32_t mClaw = 0;
+    std::uint32_t mDrain = 0;
     std::uint32_t mBubble = 0;
     std::uint32_t mSplash = 0;
     std::uint32_t mScorch = 0;

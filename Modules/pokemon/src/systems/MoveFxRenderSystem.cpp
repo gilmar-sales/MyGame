@@ -212,6 +212,23 @@ namespace
         }
     }
 
+    void FaceCamera(fra::BillboardDraw &bb, std::uint32_t texture, const fra::Vec3 &center,
+                    const fra::Vec3 &right, const fra::Vec3 &up, float diameter, float opacity)
+    {
+        if(!texture || diameter <= 0.f || opacity <= 0.f)
+            return;
+        const auto x = right * (0.5f * diameter);
+        const auto y = up * (0.5f * diameter);
+        fra::ConnectedBillboard quad {};
+        quad.c0 = center - x + y;
+        quad.c1 = center - x - y;
+        quad.c2 = center + x + y;
+        quad.c3 = center + x - y;
+        quad.textureIndex = texture;
+        quad.color0 = quad.color1 = {1.f, 1.f, 1.f, opacity};
+        bb.ConnectedQuads({&quad, 1});
+    }
+
     void Sprite(fra::BillboardDraw &bb, std::uint32_t texture, fra::Vec3 pos,
                 float size, float opacity, float angle = 0.0f)
     {
@@ -541,6 +558,8 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
         mHeadbutt = load("headbutt.png");
         mSpeed = load("speed.png");
         mJet = load("jet.png");
+        mClaw = load("claw.png");
+        mDrain = load("leech_drain.png");
         mBubble = load("bubble.png");
         mSplash = load("splash.png");
         mScorch = load("scorch.png");
@@ -580,24 +599,29 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
     auto &bb = renderer->GetBillboardDraw();
 
     mRegistry->CreateMutation()->Each(
+        [&](fr::Entity, LeechDrainOrb &orb, fg::TransformComponent &pose) {
+            const float t = Clamp01(orb.t);
+            const float bloom = Smooth(t / 0.2f) * (1.f - Smooth((t - 0.76f) / 0.24f));
+            const auto facing = fra::Cross(right, up);
+            const auto center = pose.position + facing * 0.32f;
+            FaceCamera(bb, mDrain, center, right, up, 0.62f * bloom, 1.f);
+            // A pulse expands into the recipient as the seed's light contracts.
+            if(t > 0.74f)
+            {
+                const float fade = Smooth((t - 0.74f) / 0.26f);
+                DrawRing(bb, center, facing, 0.15f + 0.48f * fade, 0.06f * (1.f - fade),
+                         {0.58f, 1.f, 0.28f, 1.f - fade}, fra::BillboardBlend::Additive, right, up);
+            }
+        });
+
+    mRegistry->CreateMutation()->Each(
         [&](fr::Entity, PokemonProjectile &shot, fg::TransformComponent &pose) {
             if(shot.moveId == "bubble" && !shot.consumed && shot.life > 0.f)
             {
                 const float pulse = std::sin(shot.flightTime * 12.f + shot.wavePhase);
                 const float diameter = shot.radius * (2.65f + pulse * 0.22f);
                 if(mBubble)
-                {
-                    const auto x = right * (0.5f * diameter);
-                    const auto y = up * (0.5f * diameter);
-                    fra::ConnectedBillboard quad {};
-                    quad.c0 = pose.position - x + y;
-                    quad.c1 = pose.position - x - y;
-                    quad.c2 = pose.position + x + y;
-                    quad.c3 = pose.position + x - y;
-                    quad.textureIndex = mBubble;
-                    quad.color0 = quad.color1 = fra::Vec4(1.f);
-                    bb.ConnectedQuads({&quad, 1});
-                }
+                    FaceCamera(bb, mBubble, pose.position, right, up, diameter, 1.f);
                 else
                     DrawRing(bb, pose.position, fra::Cross(right, up), diameter * 0.48f,
                              diameter * 0.09f, {0.35f, 0.9f, 1.f, 1.f},
@@ -666,6 +690,24 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             const auto contact = inst.origin + fra::Cross(right, up) * 0.36f;
             switch(inst.kind)
             {
+            case MoveFxKind::ScratchSlash:
+            case MoveFxKind::ScratchMiss: {
+                const bool hit = inst.kind == MoveFxKind::ScratchSlash;
+                const auto center = contact + fra::Cross(right, up) * 0.24f;
+                for(int i = 0; i < 3; ++i)
+                {
+                    const float t = (inst.age - 0.025f * i) / (inst.duration - 0.05f);
+                    if(t <= 0.f || t >= 1.f)
+                        continue;
+                    const float sweep = Smooth(t / 0.38f);
+                    const auto pos = center + (right - up) * (0.13f * (i - 1))
+                                     + (right + up) * (0.16f - 0.24f * sweep);
+                    const float size = (i == 1 ? 1.28f : 1.05f) * (hit ? 1.f : 0.7f);
+                    const float opacity = (hit ? 1.f : 0.65f) * (1.f - Smooth((t - 0.45f) / 0.55f));
+                    FaceCamera(bb, mClaw, pos, right, up, size * (0.35f + 0.65f * sweep), opacity);
+                }
+                break;
+            }
             case MoveFxKind::DamageNumber: {
                 if(!inst.hit || inst.age >= 0.18f)
                     break;

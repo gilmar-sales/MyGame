@@ -23,7 +23,6 @@
 
 namespace
 {
-    constexpr float kDrainIntervalSec = 1.0f;
     constexpr float kOrbDurationSec   = 0.45f;
 
     std::uint32_t DrainMat(fg::PrimitiveMeshFactory &primitives)
@@ -79,9 +78,9 @@ namespace
         fra::ParticleEmitter emitter {};
         emitter.velocity       = dir * speed;
         emitter.velocityJitter = fra::Vec3 {0.22f};
-        emitter.spawnRate      = 46.0f;
+        emitter.spawnRate      = 14.0f;
         emitter.lifetime       = std::clamp(dist / std::max(speed, 1e-3f), 0.25f, 1.3f);
-        emitter.size0          = 0.1f;
+        emitter.size0          = 0.06f;
         emitter.size1          = 0.02f;
         emitter.color0         = {0.40f, 1.0f, 0.32f, 1.0f};
         emitter.color1         = {0.06f, 0.40f, 0.10f, 0.0f};
@@ -217,15 +216,14 @@ void LeechSeedFxSystem::Update(float deltaTime)
                     });
             }
 
-            anchor.orbTimer += deltaTime;
-            if(anchor.orbTimer >= kDrainIntervalSec)
-            {
-                anchor.orbTimer = std::fmod(anchor.orbTimer, kDrainIntervalSec);
-                if(CasterAlive(*mRegistry, source))
-                {
+            // StatusEffectSystem wraps this clock when it applies the drain.
+            // A fresh seed also resets the clock, but has no elapsed tick yet.
+            mRegistry->TryGetComponents<PokemonStatus>(target, [&](PokemonStatus &status) {
+                if(status.leechSeedTick < anchor.orbTimer &&
+                   anchor.orbTimer + deltaTime >= 1.f && CasterAlive(*mRegistry, source))
                     orbSpawns.push_back(OrbSpawn {source, target});
-                }
-            }
+                anchor.orbTimer = status.leechSeedTick;
+            });
         });
 
     for(const OrbSpawn &spawn : orbSpawns)

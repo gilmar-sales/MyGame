@@ -17,7 +17,7 @@ struct LeechSeedAnchor
 {
     std::int64_t target = -1;
     std::int64_t source = -1;
-    /// Counts up to kDrainIntervalSec; each wrap spawns one drain orb visual.
+    /// Previous leechSeedTick sample used to detect the drain pulse.
     float orbTimer = 0.0f;
     float pulse    = 0.0f;
 };
