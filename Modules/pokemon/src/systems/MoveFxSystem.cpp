@@ -18,6 +18,9 @@
 
 #include <algorithm>
 #include <cmath>
+#include <format>
+#include "systems/ElementColor.hpp"
+#include <Frigga/ECS/Components/BillboardTextComponent.hpp>
 #include <random>
 #include <vector>
 
@@ -474,6 +477,52 @@ namespace
         Spawn(registry, v);
     }
 
+    void ShowDamage(fr::Registry &registry, const MoveFxEvent &e)
+    {
+        const bool direct = e.phase == MoveFxPhase::Contact;
+        if(e.value <= 0.f || (!direct && e.phase != MoveFxPhase::Pulse))
+            return;
+
+        const auto target = static_cast<std::int64_t>(e.target);
+        const auto source = static_cast<std::int64_t>(e.author);
+        const auto moveKey = std::hash<std::string> {}(e.moveId);
+        bool merged = false;
+        int lane = 0;
+        registry.CreateMutation()->Each([&](fr::Entity, MoveFxInstance &fx) {
+            if(fx.kind != MoveFxKind::DamageNumber || fx.damageTarget != target)
+                return;
+            ++lane;
+            if(!merged && fx.age < 0.16f && fx.damageMove == moveKey && fx.damageSource == source)
+            {
+                fx.damage += e.value;
+                merged = true;
+            }
+        });
+        if(merged)
+            return;
+
+        const MoveDef *move = FindMove(e.moveId);
+        const auto type = move ? move->element : e.moveId == "burn" ? ElementType::Fire
+                                                                   : ElementType::Poison;
+        const auto pos = direct ? e.end : WorldPos(registry, e.target) + fra::Vec3 {0.f, 0.6f, 0.f};
+        MoveFxInstance fx;
+        fx.kind = MoveFxKind::DamageNumber;
+        fx.origin = pos;
+        fx.duration = 0.82f;
+        fx.hit = direct;
+        fx.damage = e.value;
+        fx.damageMove = moveKey;
+        fx.damageTarget = target;
+        fx.damageSource = source;
+        fg::BillboardTextComponent label;
+        label.color = fra::Mix(ElementColor(type), fra::Vec4(1.f), 0.38f);
+        label.borderWidth = 0.85f;
+        label.align = fra::BillboardAlign::Screen;
+        label.offset.y = 0.92f + 0.32f * (lane % 3);
+        registry.CreateEntity(fg::NameComponent {.name = "Damage"}, fg::TransformComponent {.position = pos},
+                              fx, label);
+    }
+
     void Handle(fr::Registry &registry, fg::AssetRegistry *assets, const MoveFxEvent &e)
     {
         switch(e.phase)
@@ -533,6 +582,7 @@ void MoveFxSystem::Update(float deltaTime)
     // Create visuals first: consumers in this frame see the new instances.
     for(const MoveFxEvent &event : MoveFxBus::Drain())
     {
+        ShowDamage(*mRegistry, event);
         Handle(*mRegistry, mAssets.get(), event);
     }
 
@@ -540,6 +590,25 @@ void MoveFxSystem::Update(float deltaTime)
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, MoveFxInstance &inst, fg::TransformComponent &transform) {
             inst.age += deltaTime;
+            if(inst.kind == MoveFxKind::DamageNumber)
+            {
+                const float t = std::clamp(inst.age / inst.duration, 0.f, 1.f);
+                if(t >= 1.f)
+                {
+                    toDestroy.push_back(entity);
+                    return;
+                }
+                transform.position.y = inst.origin.y + 0.78f * t * (2.f - t);
+                fg::TransformUtil::MarkDirty(*mRegistry, entity);
+                mRegistry->TryGetComponents<fg::BillboardTextComponent>(entity, [&](auto &label) {
+                    label.text = inst.damage < 1.f ? std::format("-{:.1f}", inst.damage)
+                                                  : std::format("-{:.0f}", inst.damage);
+                    const float pop = std::sin(3.14159f * std::min(1.f, t * 4.f));
+                    label.heightMeters = (inst.hit ? 0.36f : 0.28f) + 0.12f * pop;
+                    label.borderColor.w = label.color.w = std::min(1.f, (1.f - t) * 3.5f);
+                });
+                return;
+            }
             mRegistry->TryGetComponents<fg::BillboardComponent>(entity, [&](fg::BillboardComponent &art) {
                 const float t = std::clamp(inst.age / inst.duration, 0.0f, 1.0f);
                 const bool pop = inst.kind == MoveFxKind::BubblePop;

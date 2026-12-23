@@ -56,6 +56,7 @@ enum class MoveFxKind : std::uint8_t
     HealFlash,
     /// Particles only (beam splash); nothing is drawn by MoveFxRenderSystem.
     Impact,
+    DamageNumber,
 };
 
 /// Lifetime-bound combat effect. Its entity may also carry a ParticleEmitterComponent that
@@ -82,6 +83,11 @@ struct MoveFxInstance
     float      releaseAge = -1.0f;
     fra::Vec2  vinePhases {0.0f}; // Independent, stable phase per vine for this cast.
     bool       hit        = false;
+    // Damage labels live independently of the victim, including on knockout.
+    std::int64_t damageTarget = -1;
+    std::int64_t damageSource = -1;
+    std::size_t damageMove = 0;
+    float damage = 0.f;
 };
 
 /// Persistent status visual on a Pokémon (Burn, Poison, Stun, reserved previews).

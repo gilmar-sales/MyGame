@@ -61,12 +61,13 @@ void StatusEffectSystem::Update(float deltaTime)
             {
                 effect.tick -= effect.interval;
                 const float dmg = effect.intensity * static_cast<float>(effect.stacks);
-                vitals.hp       = std::max(0.0f, vitals.hp - dmg);
+                const float beforeTick = vitals.hp;
+                vitals.hp = std::max(0.f, beforeTick - dmg);
                 MoveFxEvent pulse;
                 pulse.phase  = MoveFxPhase::Pulse;
                 pulse.moveId = effect.kind == StatusEffectKind::Burn ? "burn" : "poison";
                 pulse.target = entity;
-                pulse.value  = dmg;
+                pulse.value  = beforeTick - vitals.hp;
                 MoveFxBus::Push(std::move(pulse));
                 if(vitals.hp <= 0.0f)
                 {
@@ -167,12 +168,13 @@ void StatusEffectSystem::Update(float deltaTime)
             {
                 status.leechSeedTick -= 1.0f;
                 const float dmg = status.leechSeedDps;
-                vitals.hp       = std::max(0.0f, vitals.hp - dmg);
+                const float beforeTick = vitals.hp;
+                vitals.hp = std::max(0.f, beforeTick - dmg);
                 MoveFxEvent pulse;
                 pulse.phase  = MoveFxPhase::Pulse;
                 pulse.moveId = "leech_seed";
                 pulse.target = entity;
-                pulse.value  = dmg;
+                pulse.value  = beforeTick - vitals.hp;
                 MoveFxBus::Push(std::move(pulse));
                 if(vitals.hp <= 0.0f)
                 {

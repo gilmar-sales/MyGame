@@ -306,7 +306,7 @@ namespace PokemonCombat
     }
 
     inline void PushFxContact(fr::Registry &registry, fr::Entity attacker, fr::Entity defender,
-                              const MoveDef &move, const fra::Vec3 *contact = nullptr)
+                              const MoveDef &move, const fra::Vec3 *contact = nullptr, float damage = 0.f)
     {
         const fra::Vec3 from = fg::TransformUtil::GetWorldPose(registry, attacker).position;
         const fra::Vec3 to   = fg::TransformUtil::GetWorldPose(registry, defender).position;
@@ -315,6 +315,7 @@ namespace PokemonCombat
 
         MoveFxEvent event;
         event.phase  = MoveFxPhase::Contact;
+        event.value  = damage;
         event.beamWidth = 2.f * move.radius;
         event.moveId = std::string(move.id);
         event.author = attacker;
@@ -741,8 +742,9 @@ namespace PokemonCombat
                             std::max(1.0f, move.power * std::max(0.05f, powerScale));
                         const int dmg = CalcDamage(scaledPower, offense, defense, stab, typeMult,
                                                    RandomFactor());
-                        defVitals.hp  = std::max(0.0f, defVitals.hp - static_cast<float>(dmg));
-                        PushFxContact(registry, attacker, defender, move, contact);
+                        const float before = defVitals.hp;
+                        defVitals.hp = std::max(0.f, before - static_cast<float>(dmg));
+                        PushFxContact(registry, attacker, defender, move, contact, before - defVitals.hp);
                         if(defVitals.hp <= 0.0f)
                         {
                             defVitals.knockedOut = true;

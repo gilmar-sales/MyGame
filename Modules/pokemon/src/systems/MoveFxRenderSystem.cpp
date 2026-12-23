@@ -18,6 +18,7 @@
 #include <array>
 #include <cmath>
 #include <vector>
+#include <Frigga/ECS/Components/BillboardTextComponent.hpp>
 
 namespace
 {
@@ -658,13 +659,37 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
         });
 
     mRegistry->CreateMutation()->Each(
-        [&](fr::Entity, MoveFxInstance &inst, fg::TransformComponent &) {
+        [&](fr::Entity entity, MoveFxInstance &inst, fg::TransformComponent &) {
             const float life  = inst.duration > 0.0f ? inst.age / inst.duration : 1.0f;
             const float alpha = 1.0f - Clamp01(life);
             // Contact events use the target center. Bring the ink onto the visible surface.
             const auto contact = inst.origin + fra::Cross(right, up) * 0.36f;
             switch(inst.kind)
             {
+            case MoveFxKind::DamageNumber: {
+                if(!inst.hit || inst.age >= 0.18f)
+                    break;
+                const float t = inst.age / 0.18f;
+                mRegistry->TryGetComponents<fg::BillboardTextComponent>(entity, [&](auto &label) {
+                    // Tapered rays open outward from the actual hit, independent of the rising text.
+                    for(int i = 0; i < 8; ++i)
+                    {
+                        const float angle = kTwoPi * i / 8.f + 0.32f;
+                        const auto ray = right * std::cos(angle) + up * std::sin(angle);
+                        const float reach = (i % 2 ? 0.45f : 0.68f) * (0.55f + 0.45f * t);
+                        fra::StripPoint points[2] {};
+                        points[0].pos = contact + ray * (reach * t);
+                        points[0].width = 0.105f * (1.f - t);
+                        points[0].color = {1.f, 1.f, 1.f, 1.f - t};
+                        points[1].pos = contact + ray * reach;
+                        points[1].width = 0.008f;
+                        points[1].color = WithAlpha(label.color, 1.f - t);
+                        points[1].u = 1.f;
+                        bb.Strip(points, fra::StripStyle {}, right, up);
+                    }
+                });
+                break;
+            }
             case MoveFxKind::HeadbuttRing: {
                 Sprite(bb, mHeadbutt, contact, 0.8f + 0.86f * Smooth(life * 2.6f),
                        Smooth(alpha * 1.6f), -life * 0.28f);
