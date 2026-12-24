@@ -27,7 +27,8 @@
         "ItemUseSystem",
         "PokemonHudSystem",
         "LeechSeedRenderSystem",
-        "MoveFxRenderSystem"
+        "MoveFxRenderSystem",
+        "MainMenuSystem"
       ]
     },
     {

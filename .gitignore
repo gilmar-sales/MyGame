@@ -6,3 +6,4 @@ CMakeUserPresets.json
 .openidea/
 __cmake_*
 *.log
+settings.cfg

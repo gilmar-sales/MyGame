@@ -1,0 +1,7 @@
+{
+  "id": "mainmenu",
+  "name": "Main Menu",
+  "target": "mainmenu",
+  "library": "build/libmainmenu.so",
+  "bundled": false
+}

@@ -1,0 +1,5411 @@
+{
+  "version": 10,
+  "editorCamera": {
+    "transform": {
+      "position": [
+        1.1096829175949097,
+        2.8062148094177246,
+        3.504045248031616
+      ],
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "rotation": [
+        0.9324912428855896,
+        -0.3150893449783325,
+        0.16728323698043823,
+        0.056525103747844696
+      ]
+    },
+    "fovDegrees": 97.88197326660156,
+    "nearPlane": 0.10000000149011612,
+    "farPlane": 1000.0
+  },
+  "entities": [
+    {
+      "name": "Ground",
+      "transform": {
+        "position": [
+          0.0,
+          -0.5749574303627014,
+          0.0
+        ],
+        "scale": [
+          2000.0,
+          0.20000000298023224,
+          2000.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": "Cube",
+        "source": null,
+        "index": null,
+        "castShadows": true
+      },
+      "material": {
+        "default": true,
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": null,
+        "roughnessFactor": null,
+        "metalnessFactor": null,
+        "emissiveFactor": null,
+        "aoFactor": null,
+        "alphaCutoff": null,
+        "alphaMode": null,
+        "clearcoat": null,
+        "clearcoatRoughness": null,
+        "transmission": null,
+        "ior": null,
+        "unlit": null,
+        "doubleSided": null,
+        "receiveShadows": null,
+        "packedMetallicRoughness": null,
+        "techniqueId": null,
+        "runtimeMaterialId": null,
+        "guid": null
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": {
+        "motion": "Static",
+        "shape": "Box",
+        "halfExtents": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "radius": 0.5,
+        "height": 1.0,
+        "mass": 1.0,
+        "friction": 0.5,
+        "restitution": 0.0,
+        "collisionLayer": 0,
+        "collideWithLayers": 65535,
+        "isSensor": false,
+        "centerOffset": [
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Directional Light",
+      "transform": {
+        "position": [
+          0.0,
+          4.000000953674316,
+          -1.1920928955078125e-07
+        ],
+        "scale": [
+          1.0000001192092896,
+          1.0,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7608471512794495,
+          -0.4702245593070984,
+          0.38042131066322327,
+          0.23511753976345062
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": {
+        "type": "Directional",
+        "color": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "radius": 40.0,
+        "intensity": 1.5,
+        "innerAngleDegrees": 25.0,
+        "outerAngleDegrees": 35.0,
+        "halfWidth": 1.0,
+        "halfHeight": 1.0,
+        "castShadows": true
+      },
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "PostEffects",
+      "transform": null,
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Cell",
+      "transform": null,
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": {
+        "kind": 0,
+        "name": "Cell",
+        "fragment": "Cell/cell.frag.spv",
+        "enabled": true,
+        "materialMaskIds": [],
+        "bands": 3.0,
+        "edgeDepthScale": 80.0,
+        "edgeNormalScale": 4.0,
+        "strength": 1.0,
+        "edgeColor": [
+          0.019999999552965164,
+          0.019999999552965164,
+          0.03999999910593033,
+          1.0
+        ],
+        "shadowLift": 0.2199999988079071,
+        "edgeWidth": 1.0,
+        "contrast": 1.0499999523162842,
+        "saturation": 1.149999976158142,
+        "exposure": 0.0,
+        "vignette": 0.3499999940395355,
+        "glowIntensity": 2.200000047683716,
+        "glowRadius": 8.0,
+        "muGlowLevel": 13.0,
+        "scope": 0,
+        "order": 0,
+        "lift": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gain": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "tintColor": [
+          0.15000000596046448,
+          0.44999998807907104,
+          0.550000011920929,
+          1.0
+        ],
+        "glowColor": [
+          1.0,
+          0.8500000238418579,
+          0.25,
+          1.0
+        ],
+        "tintStrength": 0.550000011920929,
+        "fogDensity": 1.7999999523162842,
+        "maxDepth": 0.8500000238418579,
+        "heatSpeed": 1.2000000476837158,
+        "glowFill": 0.25
+      },
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 2
+    },
+    {
+      "name": "Color Grade",
+      "transform": null,
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": {
+        "kind": 2,
+        "name": "Cell",
+        "fragment": "Post/color_grade.frag.spv",
+        "enabled": true,
+        "materialMaskIds": [],
+        "bands": 4.0,
+        "edgeDepthScale": 80.0,
+        "edgeNormalScale": 2.0,
+        "strength": 1.0,
+        "edgeColor": [
+          0.019999999552965164,
+          0.019999999552965164,
+          0.03999999910593033,
+          1.0
+        ],
+        "shadowLift": 0.2199999988079071,
+        "edgeWidth": 1.0,
+        "contrast": 1.0499999523162842,
+        "saturation": 1.0,
+        "exposure": 0.0,
+        "vignette": 0.3499999940395355,
+        "glowIntensity": 2.200000047683716,
+        "glowRadius": 8.0,
+        "muGlowLevel": 13.0,
+        "scope": 0,
+        "order": 0,
+        "lift": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "gain": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "tintColor": [
+          0.15000000596046448,
+          0.44999998807907104,
+          0.550000011920929,
+          1.0
+        ],
+        "glowColor": [
+          1.0,
+          0.8500000238418579,
+          0.25,
+          1.0
+        ],
+        "tintStrength": 0.550000011920929,
+        "fogDensity": 1.7999999523162842,
+        "maxDepth": 0.8500000238418579,
+        "heatSpeed": 1.2000000476837158,
+        "glowFill": 0.25
+      },
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 2
+    },
+    {
+      "name": "Main Camera",
+      "transform": {
+        "position": [
+          0.0,
+          2.2,
+          6.0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ],
+        "rotation": [
+          0.99255,
+          -0.12187,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": {
+        "fovDegrees": 50.0,
+        "nearPlane": 0.10000000149011612,
+        "farPlane": 1000.0,
+        "primary": true,
+        "locked": true
+      },
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": {
+        "active": true
+      },
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "007_Squirtle",
+      "transform": {
+        "position": [
+          0.6,
+          -0.47,
+          0.6
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": {
+        "modelSource": "Models/Gen1/007_Squirtle.glb",
+        "clipName": "Battle Idle",
+        "timeSec": 0.858206570148468,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": true,
+        "previewInEdit": true,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      },
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Body",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/007_Squirtle.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/007_Squirtle_pm0007_00_Body1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "1e77f8d4fffe14118c48a2a85099da57"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 6
+    },
+    {
+      "name": "Eye",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/007_Squirtle.glb",
+        "index": 2,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/007_Squirtle_pm0007_00_Eye1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "3ecf92fd5b3da8e7ce796dd0fb206035"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 6
+    },
+    {
+      "name": "004_Charmander",
+      "transform": {
+        "position": [
+          1.9,
+          -0.47,
+          1.2
+        ],
+        "scale": [
+          1.763529658317566,
+          1.763529658317566,
+          1.763529658317566
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": {
+        "modelSource": "Models/Gen1/004_Charmander.glb",
+        "clipName": "Battle Idle",
+        "timeSec": 0.6831734776496887,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": true,
+        "previewInEdit": true,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      },
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Eye",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/004_Charmander.glb",
+        "index": 0,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Eye1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "220899618a68394ec62d057903f78a3d"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 9
+    },
+    {
+      "name": "Body",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/004_Charmander.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Body1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "063826700c4e98535f8cc911b4ac0d0f"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 9
+    },
+    {
+      "name": "CharmanderTailFlame",
+      "transform": {
+        "position": [
+          0.0,
+          0.135,
+          -0.5
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": {
+        "type": "Point",
+        "color": [
+          1.0,
+          0.24,
+          0.035
+        ],
+        "radius": 1.35,
+        "intensity": 0.48,
+        "innerAngleDegrees": 25.0,
+        "outerAngleDegrees": 35.0,
+        "castShadows": false
+      },
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": {
+        "velocity": [
+          0.0,
+          1.05,
+          0.0
+        ],
+        "velocityJitter": [
+          0.15,
+          0.24,
+          0.15
+        ],
+        "spawnRate": 42.0,
+        "lifetime": 0.29,
+        "size0": 0.235,
+        "size1": 0.035,
+        "color0": [
+          1.0,
+          1.0,
+          1.0,
+          0.96
+        ],
+        "color1": [
+          1.0,
+          0.48,
+          0.18,
+          0.0
+        ],
+        "blend": "Alpha",
+        "texture": "Textures/VFX/tail_flame.png",
+        "maxParticles": 40,
+        "playing": true
+      },
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 9
+    },
+    {
+      "name": "Bulbasaur",
+      "transform": {
+        "position": [
+          3.1,
+          -0.47,
+          0.5
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": {
+        "modelSource": "Models/Gen1/001_Bulbasaur.glb",
+        "clipName": "Battle Idle",
+        "timeSec": 0.6749950051307678,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": true,
+        "previewInEdit": true,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      },
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Eyes",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/001_Bulbasaur.glb",
+        "index": 4,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/001_Bulbasaur_Image_2.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.5,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "ee536ff221d2290b2ed2de8f9bb17646"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 13
+    },
+    {
+      "name": "Bulb",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/001_Bulbasaur.glb",
+        "index": 5,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/001_Bulbasaur_Image_0.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.5,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "7b3137784a9a818a2452ac4eb909a2a4"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 13
+    },
+    {
+      "name": "Body",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/001_Bulbasaur.glb",
+        "index": 6,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/001_Bulbasaur_Image_1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.5,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "a93495bd8b976c2e0d3f75ed7aae3f69"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 13
+    },
+    {
+      "name": "016_Pidgey",
+      "transform": {
+        "position": [
+          2.0,
+          -0.47,
+          -1.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": {
+        "modelSource": "Models/Gen1/016_Pidgey.glb",
+        "clipName": "Battle Idle",
+        "timeSec": 0.8832613229751587,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": false,
+        "previewInEdit": true,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      },
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Rig_Pidgey",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 17
+    },
+    {
+      "name": "Pidgey",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "Pidgey (0)",
+      "transform": {
+        "position": [
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/016_Pidgey.glb",
+        "index": 0,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/016_Pidgey_pm0016_00_Body1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Gen1/016_Pidgey.glb#0"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 19
+    },
+    {
+      "name": "Pidgey (1)",
+      "transform": {
+        "position": [
+          -0.0,
+          0.0,
+          -0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/016_Pidgey.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/016_Pidgey_pm0016_00_Eye1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Gen1/016_Pidgey.glb#1"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 19
+    },
+    {
+      "name": "MCH_Wing_Forearm.L",
+      "transform": {
+        "position": [
+          0.31769225001335144,
+          0.505672037601471,
+          0.11803478747606277
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          -0.3306637704372406,
+          0.24619902670383453,
+          0.7307593822479248,
+          0.5440941452980042
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_Wing_Forearm.R",
+      "transform": {
+        "position": [
+          -0.3176937699317932,
+          0.5056689977645874,
+          0.11803493648767471
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          1.0
+        ],
+        "rotation": [
+          0.3306628167629242,
+          -0.2461998611688614,
+          0.7307577133178711,
+          0.5440964698791504
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_Wing_Hand.L",
+      "transform": {
+        "position": [
+          0.4790050983428955,
+          0.569936215877533,
+          0.25978711247444153
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999998807907104,
+          0.9999998807907104
+        ],
+        "rotation": [
+          -0.46178486943244934,
+          0.4778716266155243,
+          0.5192686319351196,
+          0.5373579859733582
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_Wing_Hand.R",
+      "transform": {
+        "position": [
+          -0.4790070652961731,
+          0.5699319839477539,
+          0.25978782773017883
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.46178773045539856,
+          -0.47786960005760193,
+          0.519271194934845,
+          0.5373548865318298
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_Wing_UpperArm.L",
+      "transform": {
+        "position": [
+          0.09454595297574997,
+          0.49336889386177063,
+          0.1252143532037735
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0000001192092896
+        ],
+        "rotation": [
+          0.5217636227607727,
+          -0.4938029944896698,
+          -0.5052465200424194,
+          -0.478170782327652
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_Wing_UpperArm.R",
+      "transform": {
+        "position": [
+          -0.09454730153083801,
+          0.49336880445480347,
+          0.12521441280841827
+        ],
+        "scale": [
+          1.0000001192092896,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.5217602849006653,
+          -0.4938063323497772,
+          0.5052434802055359,
+          0.47817420959472656
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_01.L",
+      "transform": {
+        "position": [
+          0.25099998712539673,
+          0.490383505821228,
+          0.1120000034570694
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0000001192092896
+        ],
+        "rotation": [
+          -0.45438405871391296,
+          0.8814979791641235,
+          0.05884779617190361,
+          0.11416381597518921
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_01.R",
+      "transform": {
+        "position": [
+          -0.25099998712539673,
+          0.490383505821228,
+          0.1120000034570694
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0000001192092896
+        ],
+        "rotation": [
+          -0.45438405871391296,
+          0.8814979791641235,
+          -0.05884779617190361,
+          -0.11416381597518921
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_02.L",
+      "transform": {
+        "position": [
+          0.32600000500679016,
+          0.5203834772109985,
+          0.15800000727176666
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          -0.4699726402759552,
+          0.867095410823822,
+          0.07869181036949158,
+          0.1451857089996338
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_02.R",
+      "transform": {
+        "position": [
+          -0.32600000500679016,
+          0.5203834772109985,
+          0.15800000727176666
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          -0.4699726402759552,
+          0.867095410823822,
+          -0.07869181036949158,
+          -0.1451857089996338
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_03.L",
+      "transform": {
+        "position": [
+          0.40299999713897705,
+          0.5423834919929504,
+          0.2199999988079071
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          -0.49562156200408936,
+          0.8422796130180359,
+          0.10749097913503647,
+          0.18267463147640228
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_03.R",
+      "transform": {
+        "position": [
+          -0.40299999713897705,
+          0.5423834919929504,
+          0.2199999988079071
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          -0.49562156200408936,
+          0.8422796130180359,
+          -0.10749097913503647,
+          -0.18267463147640228
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_04.L",
+      "transform": {
+        "position": [
+          0.4950000047683716,
+          0.5583835244178772,
+          0.2750000059604645
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0000001192092896
+        ],
+        "rotation": [
+          -0.5211017727851868,
+          0.8221642971038818,
+          0.12266144156455994,
+          0.1935281753540039
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_04.R",
+      "transform": {
+        "position": [
+          -0.4950000047683716,
+          0.5583835244178772,
+          0.2750000059604645
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0000001192092896
+        ],
+        "rotation": [
+          -0.5211017727851868,
+          0.8221642971038818,
+          -0.12266144156455994,
+          -0.1935281753540039
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_05.L",
+      "transform": {
+        "position": [
+          0.6240000128746033,
+          0.556383490562439,
+          0.289000004529953
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          -0.5293472409248352,
+          0.8223797678947449,
+          0.11286389827728271,
+          0.1753423660993576
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_05.R",
+      "transform": {
+        "position": [
+          -0.6240000128746033,
+          0.556383490562439,
+          0.289000004529953
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          -0.5293472409248352,
+          0.8223797678947449,
+          -0.11286389827728271,
+          -0.1753423660993576
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_06.L",
+      "transform": {
+        "position": [
+          0.7459999918937683,
+          0.556383490562439,
+          0.296999990940094
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          0.9999998807907104
+        ],
+        "rotation": [
+          -0.5456643104553223,
+          0.7999651432037354,
+          0.14065709710121155,
+          0.20620881021022797
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "MCH_WingFeather_06.R",
+      "transform": {
+        "position": [
+          -0.7459999918937683,
+          0.556383490562439,
+          0.296999990940094
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          0.9999998807907104
+        ],
+        "rotation": [
+          -0.5456643104553223,
+          0.7999651432037354,
+          -0.14065709710121155,
+          -0.20620881021022797
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "Root",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 18
+    },
+    {
+      "name": "COG",
+      "transform": {
+        "position": [
+          1.1147704981340212e-10,
+          0.2957504689693451,
+          0.03144904971122742
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 40
+    },
+    {
+      "name": "CTRL_Wing.L",
+      "transform": {
+        "position": [
+          0.2199999988079071,
+          0.31563302874565125,
+          0.10355095565319061
+        ],
+        "scale": [
+          1.0,
+          0.9999998807907104,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.70710688829422,
+          -0.7071066498756409,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 41
+    },
+    {
+      "name": "CTRL_Wing.R",
+      "transform": {
+        "position": [
+          -0.2199999988079071,
+          0.31563302874565125,
+          0.10355095565319061
+        ],
+        "scale": [
+          1.0,
+          0.9999998807907104,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.70710688829422,
+          -0.7071066498756409,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 41
+    },
+    {
+      "name": "Pelvis",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0000001192092896
+        ],
+        "rotation": [
+          -0.6111689805984497,
+          0.7915001511573792,
+          -2.924724906705478e-10,
+          -2.924726016928503e-10
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 41
+    },
+    {
+      "name": "MCH_IK_Thigh.L",
+      "transform": {
+        "position": [
+          0.07619993388652802,
+          0.025000225752592087,
+          0.037893399596214294
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999999403953552,
+          1.0
+        ],
+        "rotation": [
+          0.7934537529945374,
+          -0.6084650158882141,
+          0.0018101995810866356,
+          -0.014079958200454712
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 44
+    },
+    {
+      "name": "MCH_IK_Shin.L",
+      "transform": {
+        "position": [
+          -8.752977009862661e-09,
+          0.17757771909236908,
+          5.820766091346741e-10
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.9948850870132446,
+          -0.10099295526742935,
+          1.3633575690619182e-07,
+          -0.0020346716046333313
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 45
+    },
+    {
+      "name": "MCH_Result_Shin.L",
+      "transform": {
+        "position": [
+          -6.046320777386427e-09,
+          -8.207280188798904e-09,
+          3.958120942115784e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          -3.354944055899978e-08,
+          -9.313225746154785e-10,
+          6.402842700481415e-10
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 46
+    },
+    {
+      "name": "MCH_Result_Thigh.L",
+      "transform": {
+        "position": [
+          -4.787580110132694e-09,
+          2.1401319827418774e-08,
+          1.1292286217212677e-08
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          1.0,
+          -3.052264574421315e-08,
+          2.4010662902362867e-10,
+          1.480657596530932e-09
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 45
+    },
+    {
+      "name": "MCH_IK_Thigh.R",
+      "transform": {
+        "position": [
+          -0.07620008289813995,
+          0.025000641122460365,
+          0.03789316117763519
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999997615814209,
+          1.0
+        ],
+        "rotation": [
+          0.7934536933898926,
+          -0.6084652543067932,
+          -0.0018092537065967917,
+          0.014073447324335575
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 44
+    },
+    {
+      "name": "MCH_IK_Shin.R",
+      "transform": {
+        "position": [
+          8.658389560878277e-10,
+          0.17757800221443176,
+          4.656612873077393e-10
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.9948851466178894,
+          -0.10099261999130249,
+          5.246095611255441e-07,
+          0.002032946329563856
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 49
+    },
+    {
+      "name": "MCH_Result_Shin.R",
+      "transform": {
+        "position": [
+          4.496541805565357e-09,
+          -2.444721758365631e-09,
+          1.1641532182693481e-10
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          1.0,
+          -7.436029569873881e-09,
+          1.6298146165993899e-09,
+          4.656613428188905e-10
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 50
+    },
+    {
+      "name": "MCH_Result_Thigh.R",
+      "transform": {
+        "position": [
+          -5.318725015968084e-09,
+          -7.697417458985001e-08,
+          5.238689482212067e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          -1.3584212865680456e-08,
+          -2.9613147489726543e-09,
+          -1.4551915228366852e-11
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 49
+    },
+    {
+      "name": "Tail1",
+      "transform": {
+        "position": [
+          7.403965582852834e-07,
+          0.22157412767410278,
+          0.014318540692329407
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.9948824644088745,
+          -0.10103897750377655,
+          2.741173545928177e-07,
+          -2.1318360268196557e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 44
+    },
+    {
+      "name": "Tail2",
+      "transform": {
+        "position": [
+          -1.5631940186722204e-13,
+          0.12934166193008423,
+          1.2508882818451639e-12
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          1.0
+        ],
+        "rotation": [
+          0.9997673630714417,
+          0.02156982198357582,
+          -1.3656361943503725e-06,
+          6.0610577747866046e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 53
+    },
+    {
+      "name": "Thigh.L",
+      "transform": {
+        "position": [
+          0.07619993388652802,
+          0.025000225752592087,
+          0.037893399596214294
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.7934538125991821,
+          -0.6084648966789246,
+          0.0018101539462804794,
+          -0.014079920016229153
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 44
+    },
+    {
+      "name": "Shin.L",
+      "transform": {
+        "position": [
+          -8.694769348949194e-09,
+          0.17757771909236908,
+          3.4924596548080444e-10
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.9948850870132446,
+          -0.10099298506975174,
+          1.3409785992735124e-07,
+          -0.0020346613600850105
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 55
+    },
+    {
+      "name": "Foot.L",
+      "transform": {
+        "position": [
+          -3.899913281202316e-09,
+          0.08228407055139542,
+          1.1641532182693481e-09
+        ],
+        "scale": [
+          1.0,
+          1.000000238418579,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.0030726988334208727,
+          -0.012443482875823975,
+          0.9213241338729858,
+          -0.38858404755592346
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 56
+    },
+    {
+      "name": "Toe_A_01.L",
+      "transform": {
+        "position": [
+          0.025850282981991768,
+          0.047973498702049255,
+          0.00045090808998793364
+        ],
+        "scale": [
+          1.0,
+          0.9999998211860657,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.7694428563117981,
+          0.21957680583000183,
+          0.5939600467681885,
+          0.08339797705411911
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 57
+    },
+    {
+      "name": "Toe_A_02.L",
+      "transform": {
+        "position": [
+          -7.450580596923828e-09,
+          0.053529463708400726,
+          7.450580596923828e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.8341050148010254,
+          -0.011837027035653591,
+          0.5461309552192688,
+          -0.0766138806939125
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 58
+    },
+    {
+      "name": "Toe_B_01.L",
+      "transform": {
+        "position": [
+          -0.02585027739405632,
+          0.047752466052770615,
+          -0.0004508920246735215
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.749791145324707,
+          0.23170040547847748,
+          -0.6159197688102722,
+          -0.06907255202531815
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 57
+    },
+    {
+      "name": "Toe_B_02.L",
+      "transform": {
+        "position": [
+          0.0,
+          0.05139410123229027,
+          -3.725290298461914e-09
+        ],
+        "scale": [
+          0.9999998807907104,
+          0.9999998807907104,
+          1.0
+        ],
+        "rotation": [
+          0.8483807444572449,
+          -0.009218534454703331,
+          -0.5243590474128723,
+          0.07219921052455902
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 60
+    },
+    {
+      "name": "Toe_C_01.L",
+      "transform": {
+        "position": [
+          0.0013293590163812041,
+          -0.00036327377893030643,
+          -0.031211981549859047
+        ],
+        "scale": [
+          1.0000001192092896,
+          1.000000238418579,
+          1.0000001192092896
+        ],
+        "rotation": [
+          -0.014018720015883446,
+          -0.0028339484706521034,
+          -0.3687320351600647,
+          0.9294257164001465
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 57
+    },
+    {
+      "name": "Toe_C_02.L",
+      "transform": {
+        "position": [
+          -9.747544993388146e-10,
+          0.048942241817712784,
+          1.0532943406360573e-09
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0000001192092896
+        ],
+        "rotation": [
+          0.9924488663673401,
+          -0.12265896797180176,
+          -7.789825531290262e-07,
+          3.58463148586452e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 62
+    },
+    {
+      "name": "Thigh.R",
+      "transform": {
+        "position": [
+          -0.07620008289813995,
+          0.025000641122460365,
+          0.03789316117763519
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999997615814209,
+          1.0
+        ],
+        "rotation": [
+          0.7934536933898926,
+          -0.6084652543067932,
+          -0.0018093287944793701,
+          0.014073505997657776
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 44
+    },
+    {
+      "name": "Shin.R",
+      "transform": {
+        "position": [
+          1.520675141364336e-09,
+          0.17757800221443176,
+          3.4924596548080444e-10
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.9948851466178894,
+          -0.10099263489246368,
+          6.278449973251554e-07,
+          0.0020329540129750967
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 64
+    },
+    {
+      "name": "Foot.R",
+      "transform": {
+        "position": [
+          8.119968697428703e-09,
+          0.08228430896997452,
+          1.6298145055770874e-09
+        ],
+        "scale": [
+          1.000000238418579,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.006620054133236408,
+          0.0190021600574255,
+          0.920875072479248,
+          -0.3893381655216217
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 65
+    },
+    {
+      "name": "Toe_A_01.R",
+      "transform": {
+        "position": [
+          -0.02580704353749752,
+          0.04797334969043732,
+          0.001560503849759698
+        ],
+        "scale": [
+          0.9999998211860657,
+          0.9999997615814209,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.7725178003311157,
+          0.21263684332370758,
+          -0.5912303328514099,
+          -0.09191565960645676
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 66
+    },
+    {
+      "name": "Toe_A_02.R",
+      "transform": {
+        "position": [
+          -1.862645149230957e-09,
+          0.05352945998311043,
+          4.6566128730773926e-09
+        ],
+        "scale": [
+          1.0,
+          0.9999997615814209,
+          1.0
+        ],
+        "rotation": [
+          0.8265402317047119,
+          -0.00918130949139595,
+          -0.5567978620529175,
+          0.08199603110551834
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 67
+    },
+    {
+      "name": "Toe_B_01.R",
+      "transform": {
+        "position": [
+          0.02580706961452961,
+          0.047752298414707184,
+          -0.001560494303703308
+        ],
+        "scale": [
+          1.0,
+          0.9999998211860657,
+          1.0
+        ],
+        "rotation": [
+          0.7466591596603394,
+          0.2376258373260498,
+          0.6184341907501221,
+          0.059776853770017624
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 66
+    },
+    {
+      "name": "Toe_B_02.R",
+      "transform": {
+        "position": [
+          1.862645149230957e-09,
+          0.051394108682870865,
+          2.7939677238464355e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.8553577065467834,
+          -0.011552507989108562,
+          0.5134976506233215,
+          -0.06745278835296631
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 69
+    },
+    {
+      "name": "Toe_C_01.R",
+      "transform": {
+        "position": [
+          -0.0026682030875235796,
+          -0.000363426748663187,
+          -0.031126104295253754
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999997615814209
+        ],
+        "rotation": [
+          0.025499382987618446,
+          0.005135995801538229,
+          -0.3679659962654114,
+          0.9294753670692444
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 66
+    },
+    {
+      "name": "Toe_C_02.R",
+      "transform": {
+        "position": [
+          9.314300442042622e-09,
+          0.04894221946597099,
+          2.459501935447861e-09
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.9924057722091675,
+          -0.12300747632980347,
+          9.312091542312828e-09,
+          -3.779792052682751e-07
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 71
+    },
+    {
+      "name": "Spine_01",
+      "transform": {
+        "position": [
+          7.536216983794475e-09,
+          0.0,
+          -4.470348358154297e-08
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.847658634185791,
+          0.5305420160293579,
+          2.273810423503164e-06,
+          2.2738106508768396e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 41
+    },
+    {
+      "name": "Spine_02",
+      "transform": {
+        "position": [
+          -7.105427357601002e-14,
+          0.07799377292394638,
+          -1.862710874434015e-08
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.9607825875282288,
+          -0.2773028314113617,
+          -3.3642390206978234e-08,
+          -9.227510417986196e-07
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 73
+    },
+    {
+      "name": "BreastFeathers",
+      "transform": {
+        "position": [
+          -5.296243443808635e-07,
+          0.06788156926631927,
+          0.1759270578622818
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.36023399233818054,
+          0.9328619837760925,
+          -2.7829723876493517e-06,
+          1.4950431932447827e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 74
+    },
+    {
+      "name": "Spine_03",
+      "transform": {
+        "position": [
+          8.526512829121202e-14,
+          0.12824158370494843,
+          -2.2910284780408574e-12
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.9886376261711121,
+          -0.150318443775177,
+          -2.5684126825353815e-08,
+          -5.043374358137953e-07
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 74
+    },
+    {
+      "name": "Clavicle.L",
+      "transform": {
+        "position": [
+          0.03220438212156296,
+          0.005610574036836624,
+          0.008734729140996933
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.7327917218208313,
+          -0.5388413071632385,
+          -0.3859941065311432,
+          -0.15386666357517242
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 76
+    },
+    {
+      "name": "UpperArm.L",
+      "transform": {
+        "position": [
+          1.1966367452487248e-08,
+          0.0971846729516983,
+          -1.4901161193847656e-08
+        ],
+        "scale": [
+          0.9999998807907104,
+          1.0,
+          0.9999998211860657
+        ],
+        "rotation": [
+          0.9129118323326111,
+          -0.2342657744884491,
+          -0.10076450556516647,
+          -0.31868183612823486
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 77
+    },
+    {
+      "name": "Forearm.L",
+      "transform": {
+        "position": [
+          1.0508715675427993e-08,
+          0.22360050678253174,
+          1.0622898116707802e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.9234855771064758,
+          0.10935105383396149,
+          -0.06326693296432495,
+          -0.36223480105400085
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 78
+    },
+    {
+      "name": "Hand.L",
+      "transform": {
+        "position": [
+          1.385903214412565e-08,
+          0.22415494918823242,
+          -5.21540641784668e-08
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.9421806335449219,
+          -0.15447217226028442,
+          0.03804004192352295,
+          0.2949354350566864
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 79
+    },
+    {
+      "name": "WingFeather_04.L",
+      "transform": {
+        "position": [
+          0.013240807689726353,
+          0.018047206103801727,
+          -0.01094138715416193
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.8012139797210693,
+          -0.16522307693958282,
+          -0.1353662610054016,
+          0.5589575171470642
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 80
+    },
+    {
+      "name": "WingFeather_05.L",
+      "transform": {
+        "position": [
+          0.012079508043825626,
+          0.14779187738895416,
+          -0.0084988446906209
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999998807907104,
+          0.9999998211860657
+        ],
+        "rotation": [
+          0.7902647852897644,
+          -0.157203808426857,
+          -0.1353665441274643,
+          0.5765799880027771
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 80
+    },
+    {
+      "name": "WingFeather_06.L",
+      "transform": {
+        "position": [
+          0.005776778794825077,
+          0.2698196768760681,
+          -0.004319414496421814
+        ],
+        "scale": [
+          0.9999998807907104,
+          0.9999998211860657,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.8181069493293762,
+          -0.14014866948127747,
+          -0.11293322592973709,
+          0.5461736917495728
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 80
+    },
+    {
+      "name": "WingFeather_01.L",
+      "transform": {
+        "position": [
+          0.03949000686407089,
+          -0.05619438737630844,
+          0.0008581317961215973
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.47239163517951965,
+          -0.23101797699928284,
+          -0.1389242261648178,
+          0.8391525149345398
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 79
+    },
+    {
+      "name": "WingFeather_02.L",
+      "transform": {
+        "position": [
+          0.024537265300750732,
+          0.03546982258558273,
+          0.0047414302825927734
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          0.5053805112838745,
+          -0.2342901974916458,
+          -0.11862057447433472,
+          0.8219658136367798
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 79
+    },
+    {
+      "name": "WingFeather_03.L",
+      "transform": {
+        "position": [
+          0.020283237099647522,
+          0.13639795780181885,
+          -0.0024980977177619934
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          1.0
+        ],
+        "rotation": [
+          0.5491947531700134,
+          -0.231495663523674,
+          -0.086668461561203,
+          0.7983003854751587
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 79
+    },
+    {
+      "name": "Clavicle.R",
+      "transform": {
+        "position": [
+          -0.03220442682504654,
+          0.005610600113868713,
+          0.008734527975320816
+        ],
+        "scale": [
+          1.0000001192092896,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.7327927947044373,
+          -0.538840651512146,
+          0.38599446415901184,
+          0.15386298298835754
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 76
+    },
+    {
+      "name": "UpperArm.R",
+      "transform": {
+        "position": [
+          -4.515790408277098e-09,
+          0.09718501567840576,
+          7.450580596923828e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0000001192092896
+        ],
+        "rotation": [
+          0.9129109382629395,
+          -0.2342715859413147,
+          0.10076175630092621,
+          0.31868091225624084
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 87
+    },
+    {
+      "name": "Forearm.R",
+      "transform": {
+        "position": [
+          -3.5278304721941822e-09,
+          0.22360052168369293,
+          -2.561137080192566e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.9234851598739624,
+          0.10935436934232712,
+          0.06326348334550858,
+          0.36223548650741577
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 88
+    },
+    {
+      "name": "Hand.R",
+      "transform": {
+        "position": [
+          1.4901161193847656e-08,
+          0.2241552621126175,
+          -5.587935447692871e-08
+        ],
+        "scale": [
+          1.0000001192092896,
+          1.0,
+          1.0000001192092896
+        ],
+        "rotation": [
+          0.9421817660331726,
+          -0.15446434915065765,
+          -0.038040827959775925,
+          -0.2949362099170685
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 89
+    },
+    {
+      "name": "WingFeather_04.R",
+      "transform": {
+        "position": [
+          -0.01324031874537468,
+          0.018044928088784218,
+          -0.010937406681478024
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999999403953552,
+          0.9999998211860657
+        ],
+        "rotation": [
+          0.8012135028839111,
+          -0.16522742807865143,
+          0.1353631317615509,
+          -0.5589576363563538
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 90
+    },
+    {
+      "name": "WingFeather_05.R",
+      "transform": {
+        "position": [
+          -0.012079190462827682,
+          0.1477895975112915,
+          -0.008496291004121304
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7902642488479614,
+          -0.15720807015895844,
+          0.13536334037780762,
+          -0.5765803456306458
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 90
+    },
+    {
+      "name": "WingFeather_06.R",
+      "transform": {
+        "position": [
+          -0.005776610691100359,
+          0.2698175609111786,
+          -0.004318144638091326
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          0.9999998807907104
+        ],
+        "rotation": [
+          0.818106472492218,
+          -0.14015306532382965,
+          0.11293014138936996,
+          -0.5461736917495728
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 90
+    },
+    {
+      "name": "WingFeather_01.R",
+      "transform": {
+        "position": [
+          -0.039490990340709686,
+          -0.05619478225708008,
+          0.0008611250668764114
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          -0.472392201423645,
+          0.23101650178432465,
+          -0.13892671465873718,
+          0.8391521573066711
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 89
+    },
+    {
+      "name": "WingFeather_02.R",
+      "transform": {
+        "position": [
+          -0.024538159370422363,
+          0.035469427704811096,
+          0.004744917154312134
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          0.9999999403953552
+        ],
+        "rotation": [
+          -0.5053809285163879,
+          0.2342885434627533,
+          -0.11862296611070633,
+          0.8219656944274902
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 89
+    },
+    {
+      "name": "WingFeather_03.R",
+      "transform": {
+        "position": [
+          -0.020284026861190796,
+          0.1363976150751114,
+          -0.0024940334260463715
+        ],
+        "scale": [
+          1.0000001192092896,
+          1.0000001192092896,
+          1.0000001192092896
+        ],
+        "rotation": [
+          -0.5491952300071716,
+          0.2314939796924591,
+          -0.08667074143886566,
+          0.7983004450798035
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 89
+    },
+    {
+      "name": "FlankFeathers_01.L",
+      "transform": {
+        "position": [
+          0.1227358877658844,
+          0.005722341127693653,
+          -0.02042732760310173
+        ],
+        "scale": [
+          0.9999998211860657,
+          1.0000001192092896,
+          0.9999998211860657
+        ],
+        "rotation": [
+          -0.25990939140319824,
+          0.9568079710006714,
+          0.10305381566286087,
+          0.07965939491987228
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 76
+    },
+    {
+      "name": "FlankFeathers_02.L",
+      "transform": {
+        "position": [
+          3.259629011154175e-09,
+          0.21698711812496185,
+          -2.0256265997886658e-08
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.9865861535072327,
+          0.1264907866716385,
+          -0.02363012731075287,
+          0.1004464328289032
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 97
+    },
+    {
+      "name": "FlankFeathers_01.R",
+      "transform": {
+        "position": [
+          -0.12273578345775604,
+          0.00572338979691267,
+          -0.020428460091352463
+        ],
+        "scale": [
+          1.000000238418579,
+          1.0000001192092896,
+          1.0000005960464478
+        ],
+        "rotation": [
+          -0.2599071264266968,
+          0.9568091034889221,
+          -0.10305321961641312,
+          -0.07965318858623505
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 76
+    },
+    {
+      "name": "FlankFeathers_02.R",
+      "transform": {
+        "position": [
+          1.5192199498414993e-08,
+          0.2169879674911499,
+          -4.423782229423523e-09
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.9865857362747192,
+          0.1264968365430832,
+          0.023628925904631615,
+          -0.10044346004724503
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 99
+    },
+    {
+      "name": "Neck",
+      "transform": {
+        "position": [
+          0.0,
+          0.0558367483317852,
+          -7.453138550772564e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          -1.0803341865539551e-07,
+          -1.1084466677857563e-12,
+          -9.379164112033322e-13
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 76
+    },
+    {
+      "name": "Head",
+      "transform": {
+        "position": [
+          1.1368683772161603e-13,
+          0.06048978492617607,
+          -1.4904481204780495e-08
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.9764772653579712,
+          0.21562033891677856,
+          -6.66443975205766e-06,
+          -4.456393980944995e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 101
+    },
+    {
+      "name": "Crest",
+      "transform": {
+        "position": [
+          -1.3737698054683278e-06,
+          0.1630566567182541,
+          -0.01775754988193512
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          0.9999998807907104
+        ],
+        "rotation": [
+          -0.6200798153877258,
+          0.784538745880127,
+          2.2675760646961862e-06,
+          -3.708405301949824e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 102
+    },
+    {
+      "name": "LowerBeak",
+      "transform": {
+        "position": [
+          8.665275572639075e-07,
+          0.06275102496147156,
+          0.10800004005432129
+        ],
+        "scale": [
+          0.9999998807907104,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.896002471446991,
+          0.44404923915863037,
+          0.00025765897589735687,
+          0.00011881926911883056
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 102
+    },
+    {
+      "name": "IK_Foot.L",
+      "transform": {
+        "position": [
+          0.08140208572149277,
+          0.010999999940395355,
+          0.012545649893581867
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7071068286895752,
+          -0.7071067094802856,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 40
+    },
+    {
+      "name": "MCH_Heel.L",
+      "transform": {
+        "position": [
+          0.0,
+          0.11754564940929413,
+          -0.010999999940395355
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 105
+    },
+    {
+      "name": "MCH_ToePivot.L",
+      "transform": {
+        "position": [
+          0.0,
+          -0.29500001668930054,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 106
+    },
+    {
+      "name": "MCH_Ball.L",
+      "transform": {
+        "position": [
+          -0.0011474937200546265,
+          0.13736124336719513,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 107
+    },
+    {
+      "name": "MCH_Ankle.L",
+      "transform": {
+        "position": [
+          0.0011474937200546265,
+          0.04009310528635979,
+          0.06785617768764496
+        ],
+        "scale": [
+          1.0,
+          1.000000238418579,
+          1.000000238418579
+        ],
+        "rotation": [
+          0.013714369386434555,
+          -0.004071468487381935,
+          -0.28456974029541016,
+          0.9585486054420471
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 108
+    },
+    {
+      "name": "MCH_Toe_A_01.L",
+      "transform": {
+        "position": [
+          0.025850288569927216,
+          0.04797350615262985,
+          0.0004508936544880271
+        ],
+        "scale": [
+          1.0,
+          0.9999997615814209,
+          1.0
+        ],
+        "rotation": [
+          0.7694427967071533,
+          0.2195766270160675,
+          0.593960165977478,
+          0.08339792490005493
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 109
+    },
+    {
+      "name": "MCH_Toe_A_02.L",
+      "transform": {
+        "position": [
+          -2.7939677238464355e-09,
+          0.05352947488427162,
+          -9.313225746154785e-10
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          0.8341051340103149,
+          -0.011837015859782696,
+          0.5461307764053345,
+          -0.07661384344100952
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 110
+    },
+    {
+      "name": "MCH_Toe_B_01.L",
+      "transform": {
+        "position": [
+          -0.025850292295217514,
+          0.04775247722864151,
+          -0.0004509096033871174
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7497912645339966,
+          0.23170024156570435,
+          -0.6159196496009827,
+          -0.0690724328160286
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 109
+    },
+    {
+      "name": "MCH_Toe_B_02.L",
+      "transform": {
+        "position": [
+          0.0,
+          0.05139411240816116,
+          -1.862645149230957e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.8483806252479553,
+          -0.009218552149832249,
+          -0.5243592262268066,
+          0.07219909876585007
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 112
+    },
+    {
+      "name": "MCH_Toe_C_01.L",
+      "transform": {
+        "position": [
+          0.0013293628580868244,
+          -0.0003632862353697419,
+          -0.031211981549859047
+        ],
+        "scale": [
+          1.0,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          -0.01401875726878643,
+          -0.0028339484706521034,
+          -0.36873185634613037,
+          0.9294257760047913
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 109
+    },
+    {
+      "name": "MCH_Toe_C_02.L",
+      "transform": {
+        "position": [
+          -4.015609178509294e-09,
+          0.04894223436713219,
+          -2.6185205115325516e-09
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.9924488663673401,
+          -0.12265907973051071,
+          -7.29247915387532e-07,
+          3.5884324915969046e-06
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 114
+    },
+    {
+      "name": "IK_Foot.R",
+      "transform": {
+        "position": [
+          -0.08139976114034653,
+          0.010999999940395355,
+          0.012545314617455006
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7071068286895752,
+          -0.7071067094802856,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 40
+    },
+    {
+      "name": "MCH_Heel.R",
+      "transform": {
+        "position": [
+          0.0,
+          0.11754530668258667,
+          -0.010999999940395355
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 116
+    },
+    {
+      "name": "MCH_ToePivot.R",
+      "transform": {
+        "position": [
+          0.0,
+          -0.29499998688697815,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 117
+    },
+    {
+      "name": "MCH_Ball.R",
+      "transform": {
+        "position": [
+          0.002087913453578949,
+          0.13736160099506378,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 118
+    },
+    {
+      "name": "MCH_Ankle.R",
+      "transform": {
+        "position": [
+          -0.002087913453578949,
+          0.040093086659908295,
+          0.06785524636507034
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.000000238418579,
+          1.0000004768371582
+        ],
+        "rotation": [
+          -0.02494157664477825,
+          0.00738474540412426,
+          -0.2838042378425598,
+          0.9585293531417847
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 119
+    },
+    {
+      "name": "MCH_Toe_A_01.R",
+      "transform": {
+        "position": [
+          -0.025807050988078117,
+          0.04797336459159851,
+          0.0015604988439008594
+        ],
+        "scale": [
+          0.9999999403953552,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7725180387496948,
+          0.21263685822486877,
+          -0.5912300944328308,
+          -0.09191558510065079
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 120
+    },
+    {
+      "name": "MCH_Toe_A_02.R",
+      "transform": {
+        "position": [
+          6.51925802230835e-09,
+          0.053529445081949234,
+          9.313225746154785e-10
+        ],
+        "scale": [
+          1.0000001192092896,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          0.8265397548675537,
+          -0.009181302040815353,
+          -0.5567983388900757,
+          0.08199602365493774
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 121
+    },
+    {
+      "name": "MCH_Toe_B_01.R",
+      "transform": {
+        "position": [
+          0.025807054713368416,
+          0.04775231331586838,
+          -0.0015604947693645954
+        ],
+        "scale": [
+          1.0000001192092896,
+          0.9999998807907104,
+          1.0
+        ],
+        "rotation": [
+          0.746658980846405,
+          0.23762573301792145,
+          0.618434488773346,
+          0.05977682024240494
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 120
+    },
+    {
+      "name": "MCH_Toe_B_02.R",
+      "transform": {
+        "position": [
+          1.862645149230957e-09,
+          0.05139410123229027,
+          -9.313225746154785e-10
+        ],
+        "scale": [
+          0.9999998807907104,
+          1.0000001192092896,
+          1.0
+        ],
+        "rotation": [
+          0.8553577661514282,
+          -0.011552470736205578,
+          0.5134975910186768,
+          -0.06745272129774094
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 123
+    },
+    {
+      "name": "MCH_Toe_C_01.R",
+      "transform": {
+        "position": [
+          -0.002668222179636359,
+          -0.0003634071908891201,
+          -0.03112608566880226
+        ],
+        "scale": [
+          0.9999999403953552,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.025499388575553894,
+          0.005136118270456791,
+          -0.3679659962654114,
+          0.9294754862785339
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 120
+    },
+    {
+      "name": "MCH_Toe_C_02.R",
+      "transform": {
+        "position": [
+          8.132855278120132e-09,
+          0.048942189663648605,
+          2.4357342809366855e-09
+        ],
+        "scale": [
+          1.0,
+          0.9999998807907104,
+          0.9999998211860657
+        ],
+        "rotation": [
+          0.9924057722091675,
+          -0.12300746887922287,
+          8.982859611705862e-08,
+          -3.801113734880346e-07
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 125
+    },
+    {
+      "name": "IK_Knee_Pole.L",
+      "transform": {
+        "position": [
+          0.07996148616075516,
+          0.1393563151359558,
+          -0.16320690512657166
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7071068286895752,
+          -0.7071067094802856,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 40
+    },
+    {
+      "name": "IK_Knee_Pole.R",
+      "transform": {
+        "position": [
+          -0.07996102422475815,
+          0.13935542106628418,
+          -0.16320723295211792
+        ],
+        "scale": [
+          1.0,
+          0.9999999403953552,
+          0.9999999403953552
+        ],
+        "rotation": [
+          0.7071068286895752,
+          -0.7071067094802856,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 40
+    }
+  ]
+}

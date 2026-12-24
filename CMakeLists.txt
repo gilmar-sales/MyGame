@@ -39,6 +39,9 @@ endif()
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Modules/pokemon/CMakeLists.txt")
   add_subdirectory(Modules/pokemon)
 endif()
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Modules/mainmenu/CMakeLists.txt")
+  add_subdirectory(Modules/mainmenu)
+endif()
 # FRIGGA_MANAGED_MODULE_SUBDIRS_END
 
 frigga_install_game(Pokemon "Pokemon")

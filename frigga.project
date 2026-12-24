@@ -2,7 +2,7 @@
   "version": 6,
   "name": "Pokemon",
   "template": "3d",
-  "scene": "Scenes/main.json",
+  "scene": "Scenes/menu.json",
   "ecs": {
     "archetypeChunkCapacity": 512,
     "threadCount": 4
@@ -37,6 +37,13 @@
       "id": "pokemon",
       "target": "pokemon",
       "library": "build/pokemon.dll",
+      "enabled": true,
+      "source": "project"
+    },
+    {
+      "id": "mainmenu",
+      "target": "mainmenu",
+      "library": "build/mainmenu.dll",
       "enabled": true,
       "source": "project"
     }
