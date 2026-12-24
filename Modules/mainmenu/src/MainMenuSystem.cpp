@@ -4,6 +4,9 @@
 #include <Freya/Core/Renderer.hpp>
 #include <Frigga/Graphics/GraphicsConfigIO.hpp>
 
+#include <SDL3/SDL.h>
+
+#include <algorithm>
 #include <array>
 #include <fstream>
 #include <sstream>
@@ -82,9 +85,11 @@ MainMenuSystem::MainMenuSystem(const skr::Arc<fr::Registry> &registry,
                                const skr::Arc<fg::AssetRegistry> &assets,
                                const skr::Arc<fg::SceneSimulationState> &simulation,
                                const skr::Arc<fg::Input> &input,
-                               const skr::Arc<fg::IAudioEngine> &audio)
+                               const skr::Arc<fg::IAudioEngine> &audio,
+                               const skr::Arc<fg::SceneLoader> &loader,
+                               const skr::Arc<fg::FrameDispatcher> &dispatcher)
     : fr::System(registry), mScene(scene), mAssets(assets), mSimulation(simulation), mInput(input),
-      mAudio(audio)
+      mAudio(audio), mLoader(loader), mDispatcher(dispatcher)
 {
 }
 
@@ -125,7 +130,7 @@ void MainMenuSystem::loadSettings()
         mSettings.Parse(contents.str());
     }
     // Always applied, so the renderer's own quality state matches what the menu shows.
-    mBoundary.Post(*window, [this] { applySettings(); });
+    mDispatcher->Post([this] { applySettings(); });
 }
 
 void MainMenuSystem::saveSettings() const
@@ -210,10 +215,10 @@ void MainMenuSystem::drawTitle(fra::UiContext &ui)
     draw.Rect({x - 40.f, h * 0.5f - 250.f, 440.f, 500.f}, kPanel, 20.f, 3.f, kInk);
     Text(ui, {x, h * 0.5f - 210.f, 360.f, 90.f}, "Pokemon", 72.f, kGold);
 
-    if(ButtonAt(ui, {x, h * 0.5f - 60.f, 360.f, 60.f}, "Jogar"))
+    if(ButtonAt(ui, {x, h * 0.5f - 60.f, 360.f, 60.f}, "Jogar") &&
+       mLoader->Request(kGameScene, {.minimumSeconds = 0.5f}))
     {
-        mScreen        = Screen::Loading;
-        mLoadingFrames = 0;
+        mScreen = Screen::Loading;
     }
     if(ButtonAt(ui, {x, h * 0.5f + 20.f, 360.f, 60.f}, "Opções"))
     {
@@ -365,36 +370,32 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
     {
         mDirty = false;
         saveSettings();
-        mBoundary.Post(*mScene->GetWindow(), [this] { applySettings(); });
+        mDispatcher->Post([this] { applySettings(); });
     }
 }
 
 void MainMenuSystem::drawLoading(fra::UiContext &ui)
 {
-    const auto size = ui.LogicalSize();
-    ui.GetDraw()->Rect({0.f, 0.f, size.x, size.y}, kInk);
-    Text(ui, {size.x * 0.5f - 130.f, size.y * 0.5f - 30.f, 260.f, 60.f}, "Carregando...", 40.f,
-         kWhite);
-
-    // Loading blocks, so let this screen reach the display first.
-    if(++mLoadingFrames == 3)
+    const auto &status = mLoader->Status();
+    if(status.phase == fg::SceneLoadPhase::Failed || status.phase == fg::SceneLoadPhase::Idle)
     {
-        mBoundary.Post(*mScene->GetWindow(), [this] { startGame(); });
-    }
-}
-
-void MainMenuSystem::startGame()
-{
-    // Stop + Play rebuilds the physics world for the new scene.
-    mSimulation->Stop();
-    const auto game = mAssets->ResourcesRoot().parent_path() / kGameScene;
-    if(!mScene->LoadScene(game))
-    {
+        // Failed (the engine logs the reason), or cancelled by Stop in the Editor.
         mScreen = Screen::Title;
+        return;
     }
-    mScene->PreferGameplayCamera();
-    mSimulation->Play();
-    mInput->SetCursorLocked(true);
+
+    auto       &draw = *ui.GetDraw();
+    const auto  size = ui.LogicalSize();
+    const float x    = size.x * 0.5f - 240.f;
+    const float y    = size.y * 0.5f;
+    draw.Rect({0.f, 0.f, size.x, size.y}, kInk);
+    Text(ui, {x, y - 70.f, 480.f, 60.f}, "Carregando...", 40.f, kWhite);
+    draw.Rect({x, y + 10.f, 480.f, 16.f}, kPanel, 8.f);
+    if(status.progress > 0.f)
+    {
+        // Never narrower than its rounded ends.
+        draw.Rect({x, y + 10.f, std::max(16.f, 480.f * status.progress), 16.f}, kGold, 8.f);
+    }
 }
 
 void MainMenuSystem::quit()
@@ -417,6 +418,10 @@ void MainMenuSystem::Update(float deltaTime)
 {
     if(!mSimulation->IsPlaying() || mScene->GetPath().filename() != kMenuScene)
     {
+        if(mScreen == Screen::Loading && mSimulation->IsPlaying())
+        {
+            mInput->SetCursorLocked(true); // The game has just loaded.
+        }
         mScreen = Screen::Title;
         return;
     }
@@ -429,13 +434,7 @@ void MainMenuSystem::Update(float deltaTime)
 
     if(!mInitialised)
     {
-        const auto &services = mScene->GetWindowServices();
-        if(!services)
-        {
-            return;
-        }
         mInitialised = true;
-        mBoundary.Bind(services->GetService<fra::EventManager>());
         loadSettings();
     }
     mInput->SetCursorLocked(false);

@@ -1,12 +1,13 @@
 #pragma once
 
-#include "FrameBoundary.hpp"
 #include "MenuSettings.hpp"
 
 #include <Frigga/Asset/AssetRegistry.hpp>
 #include <Frigga/Audio/IAudioEngine.hpp>
+#include <Frigga/Core/FrameDispatcher.hpp>
 #include <Frigga/Input/Input.hpp>
 #include <Frigga/Scene/Scene.hpp>
+#include <Frigga/Scene/SceneLoader.hpp>
 #include <Frigga/Scene/SceneSimulationState.hpp>
 
 #include <Freya/Core/UiContext.hpp>
@@ -24,7 +25,9 @@ class MainMenuSystem: public fr::System
     MainMenuSystem(const skr::Arc<fr::Registry> &registry, const skr::Arc<fg::Scene> &scene,
                    const skr::Arc<fg::AssetRegistry> &assets,
                    const skr::Arc<fg::SceneSimulationState> &simulation,
-                   const skr::Arc<fg::Input> &input, const skr::Arc<fg::IAudioEngine> &audio);
+                   const skr::Arc<fg::Input> &input, const skr::Arc<fg::IAudioEngine> &audio,
+                   const skr::Arc<fg::SceneLoader> &loader,
+                   const skr::Arc<fg::FrameDispatcher> &dispatcher);
 
     void Update(float deltaTime) override;
 
@@ -54,7 +57,6 @@ class MainMenuSystem: public fr::System
     bool choiceRow(fra::UiContext &ui, float y, std::string_view id, std::string_view label,
                    std::span<const std::string_view> items, int &selected);
 
-    void startGame();
     void quit();
 
     skr::Arc<fg::Scene>                mScene;
@@ -62,14 +64,14 @@ class MainMenuSystem: public fr::System
     skr::Arc<fg::SceneSimulationState> mSimulation;
     skr::Arc<fg::Input>                mInput;
     skr::Arc<fg::IAudioEngine>         mAudio;
+    skr::Arc<fg::SceneLoader>          mLoader;
+    skr::Arc<fg::FrameDispatcher>      mDispatcher;
 
-    FrameBoundary mBoundary;
     MenuSettings  mSettings;
     MenuSettings  mDefaults;
     fg::InputMap  mBaseBindings;
     bool          mInitialised   = false;
     bool          mDirty         = false;
-    int           mLoadingFrames = 0;
     int           mAppliedWidth  = 0;
     int           mAppliedHeight = 0;
     Screen        mScreen        = Screen::Title;
