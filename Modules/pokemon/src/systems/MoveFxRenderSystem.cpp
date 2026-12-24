@@ -588,6 +588,7 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
         if(!mForkFlame)
             mForkFlame = mTailFlame;
         mDrain = load("leech_drain.png");
+        mSandDust = load("sand_dust.png");
         mLeaf = load("razor_leaf.png");
         mBubble = load("bubble.png");
         mSplash = load("splash.png");
@@ -754,8 +755,67 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             }
         });
 
+    auto dust = [&](const fra::Vec3 &center, float size, float opacity, float angle) {
+        const auto x = right * std::cos(angle) + up * std::sin(angle);
+        const auto y = up * std::cos(angle) - right * std::sin(angle);
+        FaceCamera(bb, mSandDust, center, x, -y, size, opacity);
+    };
+
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, PokemonProjectile &shot, fg::TransformComponent &pose) {
+            if(shot.moveId == "sand_attack" && !shot.consumed)
+            {
+                // Successive puffs stay at their emission points as the leading cloud advances.
+                const fra::Vec3 velocity {shot.velX, 0, shot.velZ};
+                const auto side = Side(velocity);
+                const float fade = Smooth(shot.life / 0.12f);
+                // Each puff inherits the width of the cloud when it was emitted.
+                constexpr float spreadTime = 0.43f;
+                constexpr float interval = 0.05f;
+                const int last = int(shot.flightTime / interval);
+                for(int i = std::max(0, last - 4); i <= last; ++i)
+                {
+                    const float age = shot.flightTime - i * interval;
+                    const float t = age / 0.22f;
+                    const float spread = Smooth(i * interval / spreadTime);
+                    const float offset = (i % 2 ? -1.f : 1.f) * (0.04f + 0.38f * spread + 0.28f * t);
+                    const auto center = pose.position - velocity * age + side * offset
+                                      + fra::Vec3 {0, -0.58f + 0.18f * spread + 0.28f * t, 0};
+                    dust(center, (0.28f + 0.62f * spread) * (1.f + Smooth(t)),
+                         fade * Smooth(age / 0.04f) * (1.f - Smooth(t)), offset * 0.55f);
+                }
+                const float grow = Smooth(shot.flightTime / spreadTime);
+                const float size = 0.32f + 1.92f * grow;
+                const auto center = pose.position + fra::Vec3 {0, 0.29f * size - 0.68f, 0};
+                dust(center, size, fade, 0.09f * std::sin(shot.flightTime * 16.f));
+                return;
+            }
+            if(shot.moveId == "gust" && !shot.consumed)
+            {
+                // The vortex spins around world Y while its center follows the projectile.
+                const float growth = Smooth(shot.flightTime / 0.09f);
+                const float fade = Smooth(shot.life / 0.12f);
+                const auto foot = pose.position - fra::Vec3 {0, MoveTrajectory::kSpawnHeight - 0.06f, 0};
+                for(int i = 0; i < 3; ++i)
+                {
+                    std::array<fra::StripPoint, 49> spiral {};
+                    for(int j = 0; j < 49; ++j)
+                    {
+                        auto &p = spiral[j];
+                        p.u = j / 48.f;
+                        const float t = p.u;
+                        const float angle = kTwoPi * (1.28f * t + i / 3.f) - shot.flightTime * 17.f;
+                        const float radius = shot.radius * (0.3f + 1.48f * t * t) * (0.55f + 0.45f * growth);
+                        p.pos = foot + fra::Vec3 {radius * std::cos(angle), t * (0.65f + 0.95f * growth),
+                                                 radius * std::sin(angle)};
+                        p.width = (i == 1 ? 0.065f : 0.155f) * 4.f * t * (1.f - t);
+                        p.color = i == 1 ? fra::Vec4 {1.f, 1.f, 1.f, fade}
+                                         : fra::Vec4 {0.56f, 0.91f, 1.f, 0.82f * fade};
+                    }
+                    bb.Strip(spiral, fra::StripStyle {}, right, up);
+                }
+                return;
+            }
             if(shot.moveId == "razor_leaf" && !shot.consumed)
             {
                 const fra::Vec3 velocity {shot.velX, shot.velY, shot.velZ};
@@ -856,6 +916,44 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             const auto contact = inst.origin + fra::Cross(right, up) * 0.36f;
             switch(inst.kind)
             {
+            case MoveFxKind::SandBurst: {
+                const float scale = inst.hit ? 1.f : 0.38f;
+                for(int i = -1; i <= 1; ++i)
+                {
+                    const float t = Clamp01((life - 0.055f * (i + 1)) / 0.89f);
+                    const float bloom = Smooth(t / (inst.hit ? 0.32f : 0.65f));
+                    const float fade = 1.f - Smooth((t - 0.34f) / 0.66f);
+                    const auto center = inst.origin + right * (i * scale * (0.36f * bloom + 0.34f * t))
+                                      + fra::Vec3 {0, scale * (0.28f * t - 0.12f * std::abs(i)), 0};
+                    const float size = (i == 0 ? 1.85f : 1.18f) * scale * (0.75f * bloom + 0.25f * t);
+                    dust(center, size, fade, i * 0.26f * t);
+                }
+                break;
+            }
+            case MoveFxKind::WindRing:
+                DrawRing(bb, inst.origin, inst.normal, 0.12f + (inst.hit ? 0.85f : 0.45f) * Smooth(life),
+                         0.09f * alpha, {0.65f, 0.95f, 1.f, alpha}, fra::BillboardBlend::Additive, right, up);
+                break;
+            case MoveFxKind::BeakJab:
+            case MoveFxKind::WingSweep: {
+                const bool jab = inst.kind == MoveFxKind::BeakJab;
+                const auto side = Side(inst.dir);
+                fra::StripPoint blade[15] {};
+                for(int i = 0; i < 15; ++i)
+                {
+                    auto &p = blade[i];
+                    p.u = i / 14.f;
+                    const float angle = 2.8f * Smooth(life) - 0.6f - 1.6f * p.u;
+                    p.pos = inst.origin + (jab ? inst.dir * (0.3f + 0.65f * p.u)
+                        : (inst.dir * std::cos(angle) + side * std::sin(angle)) * 0.95f
+                          + fra::Vec3 {0, 0.32f * p.u - 0.16f, 0});
+                    p.width = 0.18f * (jab ? 1.f - p.u : 4.f * p.u * (1.f - p.u));
+                    p.color = jab ? fra::Vec4 {1.f, 0.81f, 0.38f, alpha}
+                                  : fra::Vec4 {0.68f, 0.94f, 1.f, alpha};
+                }
+                bb.Strip(blade, fra::StripStyle {}, right, up);
+                break;
+            }
             case MoveFxKind::LeafBurst: {
                 // Sweep two curved blades across the contact, then let their tails catch up.
                 for(int i = 0; i < 2; ++i)

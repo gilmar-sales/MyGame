@@ -118,6 +118,14 @@ namespace
                 out.emitter.shapeRadius = 0.25f;
             }
         }
+        else if(kind == StatusEffectKind::AccuracyDown && !leaving)
+        {
+            out.emitter = Make({0.f, -0.35f, 0.f}, {0.28f, 0.1f, 0.28f}, 14.f, 0.48f,
+                               {0.98f, 0.73f, 0.32f, 0.85f}, {0.67f, 0.41f, 0.15f, 0.f},
+                               0.055f, 0.025f, fra::BillboardBlend::Alpha, 12);
+            out.emitter.shape = fra::EmitterShape::Sphere;
+            out.emitter.shapeRadius = 0.24f;
+        }
         else if(!leaving)
         {
             // Reserved previews (kPreviewReserved): one cue per status.

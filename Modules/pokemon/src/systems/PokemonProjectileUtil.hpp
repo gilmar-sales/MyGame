@@ -138,8 +138,7 @@ namespace PokemonProjectileUtil
     {
         const MoveDef move = MoveCharge::Apply(base, charge);
         const int count = std::max(1, move.projectileCount);
-        const bool leech =
-            move.delivery == MoveDelivery::StatusRanged || move.id == "leech_seed";
+        const bool leech = move.projectileStyle == ProjectileStyle::Seed;
         const std::uint32_t fallbackMesh = primitives.GetMesh(fg::PrimitiveType::Sphere);
         const auto style = move.projectileStyle;
         const bool leafStyle = style == ProjectileStyle::Leaf;
@@ -172,6 +171,17 @@ namespace PokemonProjectileUtil
 
         for(int i = 0; i < count; ++i)
         {
+            if(style == ProjectileStyle::Sand || style == ProjectileStyle::Gust)
+            {
+                registry.CreateEntity(fg::NameComponent {.name = std::string(move.name)},
+                    fg::TransformComponent {.position = spawnBase},
+                    PokemonProjectile {.owner = static_cast<std::int64_t>(owner),
+                                       .moveId = std::string(move.id),
+                                       .velX = forwardFlat.x * speed, .velZ = forwardFlat.z * speed,
+                                       .life = life, .radius = radius, .damageScale = 1.f,
+                                       .castCharge = charge});
+                continue;
+            }
             if(style == ProjectileStyle::Bubble || style == ProjectileStyle::Ember)
             {
                 // Reserve the central lane for the aim direction.

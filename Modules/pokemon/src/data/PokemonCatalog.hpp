@@ -19,6 +19,8 @@ enum class ProjectileStyle : std::uint8_t
     Seed,
     Bubble,
     Ember,
+    Sand,
+    Gust,
 };
 
 struct MoveDef

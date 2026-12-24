@@ -57,6 +57,10 @@ enum class MoveFxKind : std::uint8_t
     /// Particles only (beam splash); nothing is drawn by MoveFxRenderSystem.
     Impact,
     DamageNumber,
+    BeakJab,
+    WingSweep,
+    WindRing,
+    SandBurst,
 };
 
 /// Lifetime-bound combat effect. Its entity may also carry a ParticleEmitterComponent that

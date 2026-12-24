@@ -2,7 +2,7 @@
   "version": 2,
   "width": 1280,
   "height": 720,
-  "vSync": true,
+  "vSync": false,
   "fullscreen": false,
   "frameCount": 2,
   "clearColorR": 0.00667237,

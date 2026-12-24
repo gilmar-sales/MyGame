@@ -33,4 +33,7 @@ target_include_directories(pokemon PRIVATE
   "${CMAKE_CURRENT_SOURCE_DIR}/../charactermovement/src/components"
   "${CMAKE_CURRENT_SOURCE_DIR}/../thirdpersoncamera/src/components"
 )
-frigga_add_module_tests(pokemon HEADER_ONLY)
+frigga_add_module_tests(pokemon HEADER_ONLY SOURCES src/data/PokemonCatalog.cpp LINK Frigga::simdjson)
+if(TARGET pokemon_tests)
+  target_compile_definitions(pokemon_tests PRIVATE POKEMON_RESOURCES="${CMAKE_CURRENT_SOURCE_DIR}/../../Resources")
+endif()

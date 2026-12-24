@@ -22,6 +22,7 @@ enum class StatusEffectKind : std::uint8_t
     Confusion,
     Slow,
     Regeneration,
+    AccuracyDown,
     Count,
 };
 
@@ -57,6 +58,7 @@ struct StatusEffectInfo
         {"Confusion", "CNF", {0.90f, 0.45f, 0.70f, 1.0f}, "Textures/UI/Status/confusion.png", true, false, false},
         {"Slow", "SLW", {0.40f, 0.50f, 0.70f, 1.0f}, "Textures/UI/Status/slow.png", true, false, false},
         {"Regeneration", "RGN", {0.95f, 0.50f, 0.65f, 1.0f}, "Textures/UI/Status/regeneration.png", true, false, false},
+        {"Accuracy Down", "ACC-", {0.91f, 0.71f, 0.36f, 1.f}, "", false, true, true},
     };
     static_assert(sizeof(kInfo) / sizeof(kInfo[0]) == static_cast<std::size_t>(StatusEffectKind::Count),
                   "StatusEffectInfo table must cover every StatusEffectKind");

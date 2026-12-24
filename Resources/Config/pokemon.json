@@ -64,6 +64,27 @@
       "moves": ["tackle", "bubble", "water_gun", "headbutt"],
       "clips": {},
       "locomotion": { "accelMul": 1.0, "brakeMul": 1.0, "turnMul": 1.0 }
+    },
+    {
+      "id": "pidgey",
+      "displayName": "Pidgey",
+      "primary": "Normal",
+      "secondary": "Flying",
+      "baseHp": 40,
+      "baseAtk": 45,
+      "baseDef": 40,
+      "baseSpAtk": 35,
+      "baseSpDef": 35,
+      "baseSpeed": 56,
+      "baseStamina": 100,
+      "baseExp": 50,
+      "defaultPersonality": "Skittish",
+      "prefab": "Prefabs/Gen1/016_Pidgey.prefab",
+      "portrait": "Textures/UI/Pokemon/016.png",
+      "model": "Models/Gen1/016_Pidgey.glb",
+      "moves": ["peck", "sand_attack", "gust", "wing_attack"],
+      "clips": {},
+      "locomotion": { "accelMul": 1.2, "brakeMul": 1.2, "turnMul": 1.3 }
     }
   ]
 }

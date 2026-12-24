@@ -340,7 +340,7 @@ namespace
 
 namespace
 {
-    constexpr std::array<MoveDef, 12> kMoves {{
+    constexpr std::array<MoveDef, 16> kMoves {{
         MoveDef {.id          = "tackle",
                  .name        = "Tackle",
                  .description = "Lunge forward and ram the foe. Quick melee blow with a short recoil.",
@@ -538,6 +538,35 @@ namespace
                  .radius      = 0.5f,
                  .stopsAtObstacle = true,
                  },
+        MoveDef {.id = "peck", .name = "Peck",
+                 .description = "Jab forward with the beak, then hop back.",
+                 .element = ElementType::Flying, .category = MoveCategory::Physical,
+                 .delivery = MoveDelivery::Melee, .power = 35.f, .stamina = 8.f,
+                 .cooldown = 0.9f, .range = 0.85f, .radius = 0.38f,
+                 .lungeDistance = 0.65f, .lungeDuration = 0.10f,
+                 .recoilDistance = 0.24f, .recoilDuration = 0.12f},
+        MoveDef {.id = "sand_attack", .name = "Sand Attack",
+                 .description = "Kick up sand to disrupt the target's aim for 5 seconds.",
+                 .element = ElementType::Ground, .category = MoveCategory::Status,
+                 .delivery = MoveDelivery::StatusRanged, .stamina = 14.f,
+                 .cooldown = 5.5f, .range = 6.f, .radius = 0.32f,
+                 .projectileCount = 1, .projectileSpeed = 10.f, .projectileLife = 0.6f,
+                 .projectileRadius = 0.32f, .projectileStyle = ProjectileStyle::Sand,
+                 .inflict = StatusEffectKind::AccuracyDown, .inflictDuration = 5.f},
+        MoveDef {.id = "gust", .name = "Gust",
+                 .description = "Send a spinning gust of wind straight ahead.",
+                 .element = ElementType::Flying, .category = MoveCategory::Special,
+                 .delivery = MoveDelivery::Projectile, .power = 40.f, .stamina = 15.f,
+                 .cooldown = 1.8f, .range = 9.f, .radius = 0.36f,
+                 .projectileCount = 1, .projectileSpeed = 12.f, .projectileLife = 0.75f,
+                 .projectileRadius = 0.36f, .projectileStyle = ProjectileStyle::Gust},
+        MoveDef {.id = "wing_attack", .name = "Wing Attack",
+                 .description = "Rush forward and strike with a sweeping wing.",
+                 .element = ElementType::Flying, .category = MoveCategory::Physical,
+                 .delivery = MoveDelivery::Melee, .power = 60.f, .stamina = 23.f,
+                 .cooldown = 2.6f, .range = 1.1f, .radius = 0.85f,
+                 .lungeDistance = 2.f, .lungeDuration = 0.24f,
+                 .chargeSpeed = 10.f},
     }};
 
 } // namespace

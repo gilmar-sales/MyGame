@@ -213,7 +213,26 @@ namespace
 
     void HandleStart(fr::Registry &registry, const MoveFxEvent &e)
     {
-        if(e.moveId == "tackle")
+        if(e.moveId == "sand_attack")
+        {
+            Spawn(registry, Visual {.kind = MoveFxKind::SandBurst,
+                                    .origin = e.origin - fra::Vec3 {0, 0.38f, 0} + e.dir * 0.32f,
+                                    .duration = 0.42f});
+        }
+        else if(e.moveId == "gust")
+        {
+            Spawn(registry, Visual {.kind = MoveFxKind::WindRing,
+                                    .origin = e.origin + e.dir * 0.4f - fra::Vec3 {0, 0.48f, 0},
+                                    .normal = {0, 1, 0}, .duration = 0.2f});
+        }
+        else if(e.moveId == "peck" || e.moveId == "wing_attack")
+        {
+            const bool jab = e.moveId == "peck";
+            Spawn(registry, Visual {.kind = jab ? MoveFxKind::BeakJab : MoveFxKind::WingSweep,
+                                    .origin = e.origin, .dir = e.dir, .duration = jab ? 0.15f : 0.28f,
+                                    .owner = e.author, .follow = true, .followOffset = {0, 0.55f, 0}});
+        }
+        else if(e.moveId == "tackle")
         {
             Visual v;
             v.kind        = MoveFxKind::TackleDust;
@@ -297,7 +316,26 @@ namespace
         v.normal = e.normal;
         v.dir    = e.dir;
 
-        if(def.id == "scratch")
+        if(def.id == "sand_attack")
+        {
+            Spawn(registry, Visual {.kind = MoveFxKind::SandBurst, .origin = e.end,
+                                    .duration = 0.62f, .hit = true});
+            return;
+        }
+        if(def.id == "gust" || def.id == "wing_attack")
+        {
+            v.kind = MoveFxKind::WindRing;
+            if(def.id == "gust")
+                v.normal = {0, 1, 0};
+            v.duration = 0.32f;
+            v.hit = true;
+        }
+        else if(def.id == "peck")
+        {
+            v.kind = MoveFxKind::TackleStar;
+            v.duration = 0.21f;
+        }
+        else if(def.id == "scratch")
         {
             v.kind     = MoveFxKind::ScratchSlash;
             v.duration = 0.29f;

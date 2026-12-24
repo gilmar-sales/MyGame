@@ -321,6 +321,7 @@ namespace PartyOps
             {"bulbasaur", 10},
             {"charmander", 12},
             {"squirtle", 8},
+            {"pidgey", 9},
         };
 
         for(std::size_t i = 0; i < std::size(kStarters) && i < PokemonParty::kSlotCount; ++i)

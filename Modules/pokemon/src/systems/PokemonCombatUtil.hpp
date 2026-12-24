@@ -566,6 +566,14 @@ namespace PokemonCombat
             forward = fra::Normalize(fra::Vec3 {forward.x, 0.0f, forward.z});
         }
 
+        // Sample once per cast so the animation effects and all projectiles share one aim.
+        if(StatusEffects::Has(registry, entity, StatusEffectKind::AccuracyDown))
+        {
+            thread_local std::mt19937 rng {std::random_device {}()};
+            const float yaw = std::uniform_real_distribution<float>(-0.42f, 0.42f)(rng);
+            forward = fra::AngleAxis(yaw, fra::Vec3 {0, 1, 0}) * forward;
+        }
+
         combat.pendingSlot   = slot;
         combat.activeMove    = moveId;
         combat.hitTarget     = -1;
@@ -716,7 +724,18 @@ namespace PokemonCombat
 
                         if(move.category == MoveCategory::Status)
                         {
-                            ApplyLeechSeedLink(registry, attacker, defender, move);
+                            if(move.inflict != StatusEffectKind::Count)
+                            {
+                                StatusEffects::Apply(registry, defender,
+                                    StatusEffectInstance {.kind = move.inflict,
+                                                          .duration = move.inflictDuration,
+                                                          .source = static_cast<std::int64_t>(attacker)});
+                                PushFxContact(registry, attacker, defender, move, contact);
+                            }
+                            else if(move.id == "leech_seed")
+                                ApplyLeechSeedLink(registry, attacker, defender, move);
+                            else
+                                return;
                             NoteAttacker(registry, attacker, defender);
                             dealt = true;
                             return;

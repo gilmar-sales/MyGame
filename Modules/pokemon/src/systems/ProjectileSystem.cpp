@@ -104,8 +104,21 @@ void ProjectileSystem::Update(float deltaTime)
                     return;
                 }
             }
+            const auto owner = static_cast<fr::Entity>(proj.owner);
+            const MoveDef *base = FindMove(proj.moveId);
+            if(!base || !mRegistry->HasComponent<PokemonVitals>(owner))
+            {
+                toDestroy.push_back(entity);
+                return;
+            }
+
+            const bool air = base->projectileStyle == ProjectileStyle::Gust ||
+                             base->projectileStyle == ProjectileStyle::Sand;
+            // Sweep the last partial frame of straight shots up to the guide endpoint.
+            if(air)
+                step = std::min(step, proj.life);
             proj.life -= step;
-            if(proj.life <= 0.0f)
+            if(air ? step <= 0.f : proj.life <= 0.f)
             {
                 MoveFxEvent expire;
                 expire.phase  = MoveFxPhase::Expire;
@@ -113,14 +126,6 @@ void ProjectileSystem::Update(float deltaTime)
                 expire.author = static_cast<fr::Entity>(proj.owner);
                 expire.end    = transform.position;
                 MoveFxBus::Push(std::move(expire));
-                toDestroy.push_back(entity);
-                return;
-            }
-
-            const auto owner = static_cast<fr::Entity>(proj.owner);
-            const MoveDef *base = FindMove(proj.moveId);
-            if(!base || !mRegistry->HasComponent<PokemonVitals>(owner))
-            {
                 toDestroy.push_back(entity);
                 return;
             }
@@ -228,7 +233,7 @@ void ProjectileSystem::Update(float deltaTime)
                 fg::QueryFilter filter {};
                 filter.ignoreEntity = proj.struck >= 0 ? static_cast<std::uint64_t>(proj.struck)
                                                         : static_cast<std::uint64_t>(owner);
-                const float castDist = ballistic ? speed * step : std::max(speed * step, 0.05f) + proj.radius;
+                const float castDist = (ballistic || air) ? speed * step : std::max(speed * step, 0.05f) + proj.radius;
                 const auto  cast =
                     mPhysics->SphereCast(oldPos, dir, proj.radius, castDist, filter);
                 if(def->projectileStyle == ProjectileStyle::Seed && cast.hit &&
@@ -238,7 +243,7 @@ void ProjectileSystem::Update(float deltaTime)
                     toDestroy.push_back(entity);
                     return;
                 }
-                if(bubble && cast.hit)
+                if((bubble || air) && cast.hit)
                 {
                     contact = cast.point;
                     if(!mRegistry->HasComponent<PokemonVitals>(static_cast<fr::Entity>(cast.entityId)))
@@ -301,7 +306,7 @@ void ProjectileSystem::Update(float deltaTime)
             {
                 return;
             }
-            if(hit == fr::NullEntity)
+            if(hit == fr::NullEntity && !(air && mPhysics))
             {
                 float bestDist = proj.radius + 0.65f;
                 for(const auto &[cand, pos] : candidates)
@@ -339,16 +344,11 @@ void ProjectileSystem::Update(float deltaTime)
                                 .hitPos    = hitPos};
                 script->OnProjectileHit(ctx);
             }
-            else if(proj.kind == 1 || def->category == MoveCategory::Status)
-            {
-                PokemonCombat::ApplyLeechSeedLink(*mRegistry, owner, hit, *def);
-                PokemonCombat::NoteAttacker(*mRegistry, owner, hit);
-            }
             else
             {
                 PokemonCombat::ApplyDamage(*mRegistry, mPhysics, mAnimation, owner, hit, *def,
                                            proj.damageScale, false,
-                                           (bubble || def->projectileStyle == ProjectileStyle::Leaf) ? &contact : nullptr);
+                                           (air || bubble || def->projectileStyle == ProjectileStyle::Leaf) ? &contact : nullptr);
             }
 
             if(coal)
