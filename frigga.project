@@ -1,8 +1,12 @@
 {
-  "version": 5,
+  "version": 6,
   "name": "Pokemon",
   "template": "3d",
   "scene": "Scenes/main.json",
+  "ecs": {
+    "archetypeChunkCapacity": 512,
+    "threadCount": 4
+  },
   "publish": {
     "displayName": "Pokemon",
     "executableName": "Pokemon",

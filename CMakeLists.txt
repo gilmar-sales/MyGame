@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.29)
-project(MyGame LANGUAGES CXX)
+project(Pokemon LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,7 +12,7 @@ if(NOT FRIGGA_SDK AND DEFINED ENV{FRIGGA_SDK} AND NOT "$ENV{FRIGGA_SDK}" STREQUA
   set(FRIGGA_SDK "$ENV{FRIGGA_SDK}" CACHE PATH "Frigga SDK or source tree" FORCE)
 endif()
 if(NOT FRIGGA_SDK)
-  message(FATAL_ERROR "Frigga SDK not found. Configure with -DFRIGGA_SDK=<path>, set FRIGGA_SDK, or use CMakeUserPresets.json.")
+  message(FATAL_ERROR "Frigga SDK not found. Configure with -DFRIGGA_SDK=<path> or set the FRIGGA_SDK environment variable.")
 endif()
 if(NOT EXISTS "${FRIGGA_SDK}/cmake/FriggaSdk.cmake")
   message(FATAL_ERROR "Invalid Frigga SDK: ${FRIGGA_SDK}/cmake/FriggaSdk.cmake not found")
@@ -20,9 +20,9 @@ endif()
 include("${FRIGGA_SDK}/cmake/FriggaSdk.cmake")
 enable_testing()
 
-frigga_add_game(MyGame
-  NAME "MyGame"
-  DISPLAY_NAME "MyGame"
+frigga_add_game(Pokemon
+  NAME "Pokemon"
+  DISPLAY_NAME "Pokemon"
   PUBLISHER "Frigga"
   COPYRIGHT "Copyright © Frigga"
   VERSION "1.0.0"
@@ -41,4 +41,4 @@ if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/Modules/pokemon/CMakeLists.txt")
 endif()
 # FRIGGA_MANAGED_MODULE_SUBDIRS_END
 
-frigga_install_game(MyGame "MyGame")
+frigga_install_game(Pokemon "Pokemon")

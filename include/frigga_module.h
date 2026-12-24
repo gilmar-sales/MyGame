@@ -53,8 +53,19 @@ typedef struct FriModuleApi
     void (*on_update)(FriModule *module, float delta_time);
 } FriModuleApi;
 
+/**
+ * ABI revision of everything a module compiles against (FriHost, FriModuleApi and the Freyr
+ * types reached through FriHost::registry / system_manager). Bump it whenever that layout
+ * changes; the Editor refuses to load a module whose revision differs, instead of running
+ * code built against other offsets.
+ */
+#define FRIGGA_MODULE_ABI_VERSION 8u
+
 /** Exported entry point resolved via dlsym / GetProcAddress. */
 FRI_MODULE_API const FriModuleApi *fri_module_api(void);
+
+/** Exported ABI revision; modules built before the check existed do not export it. */
+FRI_MODULE_API uint32_t fri_module_abi_version(void);
 
 #ifdef __cplusplus
 }
