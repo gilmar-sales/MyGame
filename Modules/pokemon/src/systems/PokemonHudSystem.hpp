@@ -1,5 +1,6 @@
 #pragma once
 
+#include "ui/FpsCounter.hpp"
 #include "ui/HudTextureCache.hpp"
 #include "ui/PortraitRenderer.hpp"
 
@@ -48,5 +49,6 @@ class PokemonHudSystem: public fr::System
     bool mPortraitsBound = false;
     HudTextureCache mPortraits;
     PortraitRenderer mPortraitRenderer;
+    FpsCounter mFps;
     skr::Arc<skr::ServiceProvider> mServices;
 };

@@ -374,6 +374,15 @@ namespace
              "   STA " + Vitals(trainer.stamina, trainer.maxStamina), 14, kInk);
     }
 
+    /// Small card to the right of the trainer panel.
+    void DrawFps(fra::UiContext &ui, float fps)
+    {
+        auto &draw = *ui.GetDraw();
+        Card(draw, {380, 24, 108, 40}, kPanel, kInk);
+        Text(draw, ui.Style(), {394, 30, 88, 28},
+             "FPS " + std::to_string(static_cast<int>(std::round(fps))), 18, kWhite);
+    }
+
     std::string BallLabel(const Bag::Stack &ball)
     {
         if(!ball.count) return "Sem bolas";
@@ -743,6 +752,8 @@ void PokemonHudSystem::drawHud(float deltaTime)
 
     const bool launching = party.launch.busy();
     DrawTrainerPanel(ui, trainerView);
+    mFps.Tick(deltaTime);
+    DrawFps(ui, mFps.Value());
     DrawPartyPortraits(ui, slots, party);
 
     if(field.present)
