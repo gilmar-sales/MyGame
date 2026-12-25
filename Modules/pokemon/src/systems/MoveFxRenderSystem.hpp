@@ -34,7 +34,9 @@ class MoveFxRenderSystem: public fr::System
     {
         struct Jet { fra::Vec4 originAge, axisReach, shape; };
         std::array<Jet, 8> jets {};
+        std::array<fra::Vec4, 24> embers {}; // world center and heat radius
         std::uint32_t count = 0;
+        std::uint32_t emberCount = 0;
     };
     skr::Arc<fra::Renderer> mJetRenderer;
     skr::Arc<fra::ShaderPass<FireJets>> mFirePass;

@@ -576,7 +576,7 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
             {
                 mJetRenderer = scene->GetRenderer();
                 mFirePass = mJetRenderer->CreatePass<FireJets>({
-                    .name = "Flamethrower",
+                    .name = "Fire moves",
                     .fragment = path.generic_string(),
                     .stage = fra::PassStage::AfterTransparency,
                     .readsScene = true,
@@ -785,8 +785,24 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
         FaceCamera(bb, mSandDust, center, x, -y, size, opacity);
     };
 
+    if(mFirePass)
+    {
+        mFirePass->params.count = 0;
+        mFirePass->params.emberCount = 0;
+    }
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, PokemonProjectile &shot, fg::TransformComponent &pose) {
+            if(mFirePass && shot.moveId == "ember" && !shot.consumed && shot.life > 0.f)
+            {
+                auto &fx = mFirePass->params;
+                if(fx.emberCount < fx.embers.size())
+                {
+                    const float radius = shot.grounded ? shot.radius * Smooth(shot.life / 0.35f)
+                                                       : shot.radius * 2.1f;
+                    const auto center = pose.position + fra::Vec3{0.f, radius * 0.46f, 0.f};
+                    fx.embers[fx.emberCount++] = fra::Vec4(center, radius);
+                }
+            }
             if(shot.moveId == "sand_attack" && !shot.consumed)
             {
                 // Successive puffs stay at their emission points as the leading cloud advances.
@@ -932,8 +948,6 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                        0.88f, 0.92f, right, up);
         });
 
-    if(mFirePass)
-        mFirePass->params.count = 0;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, MoveFxInstance &inst, fg::TransformComponent &) {
             const float life  = inst.duration > 0.0f ? inst.age / inst.duration : 1.0f;
@@ -1139,7 +1153,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
         });
 
     if(mFirePass)
-        mFirePass->SetEnabled(mFirePass->params.count != 0);
+        mFirePass->SetEnabled(mFirePass->params.count != 0 || mFirePass->params.emberCount != 0);
 
     // Stun stars: three stars orbit the head for as long as the stun lasts.
     mRegistry->CreateMutation()->Each(
