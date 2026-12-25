@@ -4037,6 +4037,441 @@
       "userComponents": null,
       "prefabSource": null,
       "childOf": null
+    },
+    {
+      "name": "Oceano",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "OceanStyle",
+          "properties": [
+            {
+              "name": "enabled",
+              "kind": "Bool",
+              "boolValue": true,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "waveHeight",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.2199999988079071,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "swellLength",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 30.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "speed",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "direction",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 34.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "spread",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "sharpness",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "drag",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.3499999940395355,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "falloff",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.7799999713897705,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "lengthRatio",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.2300000190734863,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "waveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 6,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "chopStrength",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.11999999731779099,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "chopSize",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 3.4000000953674316,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "chopFalloff",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.8799999952316284,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "chopSpeed",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "chopOctaves",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 6,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "water",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.012000000104308128,
+                0.14000000059604645,
+                0.3199999928474426
+              ]
+            },
+            {
+              "name": "crest",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.054999999701976776,
+                0.4300000071525574,
+                0.5199999809265137
+              ]
+            },
+            {
+              "name": "crestGlow",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.6000000238418579,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "shallowColor",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.03500000014901161,
+                0.4300000071525574,
+                0.46000000834465027
+              ]
+            },
+            {
+              "name": "shallowDepth",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 9.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "opacity",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.550000011920929,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "foamColor",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.7799999713897705,
+                0.9399999976158142,
+                0.9800000190734863
+              ]
+            },
+            {
+              "name": "foamWidth",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.3799999952316284,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "foamStrength",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "reflectivity",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.550000011920929,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "roughness",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0017999999690800905,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "sunAzimuth",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": -121.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "sunElevation",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 22.600000381469727,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "glint",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 2.200000047683716,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "glintColor",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                1.0,
+                0.949999988079071,
+                0.8999999761581421
+              ]
+            },
+            {
+              "name": "zenith",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.2199999988079071,
+                0.5,
+                1.600000023841858
+              ]
+            },
+            {
+              "name": "horizon",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.5799999833106995,
+                1.0499999523162842,
+                2.0999999046325684
+              ]
+            },
+            {
+              "name": "hazeStart",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1400.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "hazeEnd",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 2900.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "hazeCurve",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.800000011920929,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "roundness",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "underwater",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.00800000037997961,
+                0.07500000298023224,
+                0.11500000208616257
+              ]
+            },
+            {
+              "name": "absorption",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.20000000298023224,
+                0.05000000074505806,
+                0.03500000014901161
+              ]
+            }
+          ]
+        }
+      ],
+      "prefabSource": null,
+      "childOf": null
     }
   ]
 }

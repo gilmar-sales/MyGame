@@ -1,3 +1,4 @@
+#include "systems/OceanRenderSystem.hpp"
 #include "systems/Inventory.hpp"
 #include "systems/HealingMachine.hpp"
 #include "systems/PokemonStatsSystem.hpp"
@@ -31,6 +32,7 @@
 #include "data/WildTypes.hpp"
 
 #include <Frigga/Module/FriModule.hpp>
+#include "systems/OceanInspector.hpp"
 
 #include <algorithm>
 #include <cstdio>
@@ -269,6 +271,7 @@ FRI_MODULE(module)
 {
     RegisterCoreMoveScripts();
     module.Component<PokemonIdentity>("PokemonIdentity", "Pokemon Identity", DrawIdentity)
+          .Component<ocean::OceanStyle>("OceanStyle", "Ocean Style", ocean::DrawOceanStyle)
           .Component<PokemonIVs>("PokemonIVs", "Pokemon IVs", DrawIVs)
           .Component<PokemonStats>("PokemonStats", "Pokemon Stats", DrawStats)
           .Component<PokemonTypes>("PokemonTypes", "Pokemon Types", DrawTypes)
@@ -310,6 +313,7 @@ FRI_MODULE(module)
           .System<MoveFxSystem>()
           .System<StatusFxSystem>()
           .System<ItemUseSystem>()
+          .System<OceanRenderSystem>("Render")
           .System<PokemonHudSystem>("Render")
           .System<LeechSeedRenderSystem>("Render")
           .System<MoveFxRenderSystem>("Render");
