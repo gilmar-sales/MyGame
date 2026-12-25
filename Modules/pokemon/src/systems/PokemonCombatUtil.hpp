@@ -1,5 +1,6 @@
 #pragma once
 
+#include "systems/MoveTerrainProbe.hpp"
 #include "components/PokemonComponents.hpp"
 #include "components/StatusEffectComponents.hpp"
 #include "data/ElementType.hpp"
@@ -927,15 +928,17 @@ namespace PokemonCombat
     {
         const auto pose = fg::TransformUtil::GetWorldPose(registry, attacker);
         const fra::Vec3 origin  = pose.position + fra::Vec3 {0.0f, 0.6f, 0.0f} + forward * 0.4f;
+        const fra::Vec3 aim     = MoveTerrain::AimBeam(MoveTerrain::Probe(registry, physics),
+                                                       pose.position, forward, move.range);
         const fr::Entity target =
-            FindTarget(registry, physics, attacker, origin, forward, move, candidates);
+            FindTarget(registry, physics, attacker, origin, aim, move, candidates);
         if(target != fr::NullEntity)
         {
             ApplyDamage(registry, physics, animation, attacker, target, move);
         }
         else
         {
-            PushFxMiss(move, attacker, origin, forward);
+            PushFxMiss(move, attacker, origin, aim);
         }
     }
 } // namespace PokemonCombat

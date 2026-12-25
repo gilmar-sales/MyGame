@@ -2,6 +2,7 @@
 
 #include "components/PokemonComponents.hpp"
 #include "data/PokemonCatalog.hpp"
+#include "systems/MoveTerrainProbe.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 #include "systems/PokemonProjectileUtil.hpp"
 
@@ -97,6 +98,14 @@ void MoveCombatSystem::Update(float deltaTime)
             const MoveDef *def = &charged;
             const fra::Vec3 forward {combat.forwardX, 0.0f, combat.forwardZ};
             const fra::Vec3 origin {combat.originX, combat.originY, combat.originZ};
+
+            // Scripted dashes teleport, so they have to climb and descend the floor themselves.
+            auto onFloor = [&](fra::Vec3 pos) {
+                const fra::Vec3 current = fg::TransformUtil::GetWorldPose(*mRegistry, entity).position;
+                pos.y = current.y;
+                pos.y += MoveTerrain::Follow(MoveTerrain::Probe(*mRegistry, mPhysics), current, pos);
+                return pos;
+            };
 
             auto finishAndCooldown = [&]() {
                 if(def->chargeSpeed > 0.0f || combat.savedMaxStrength >= 0.0f)
@@ -229,7 +238,7 @@ void MoveCombatSystem::Update(float deltaTime)
                 combat.motionT =
                     std::min(1.0f, combat.motionT + deltaTime / duration);
                 const float     t    = PokemonCombat::SmoothStep(combat.motionT);
-                const fra::Vec3 pos  = origin + forward * (def->lungeDistance * t);
+                const fra::Vec3 pos  = onFloor(origin + forward * (def->lungeDistance * t));
                 PokemonCombat::SetEntityWorldPos(*mRegistry, mPhysics, entity, pos);
                 applyHitIfNeeded(pos);
 
@@ -238,7 +247,7 @@ void MoveCombatSystem::Update(float deltaTime)
                     return;
                 }
 
-                applyHitIfNeeded(origin + forward * def->lungeDistance);
+                applyHitIfNeeded(pos);
 
                 combat.originX = pos.x;
                 combat.originY = pos.y;
@@ -264,7 +273,7 @@ void MoveCombatSystem::Update(float deltaTime)
                 combat.motionT =
                     std::min(1.0f, combat.motionT + deltaTime / duration);
                 const float     t   = PokemonCombat::SmoothStep(combat.motionT);
-                const fra::Vec3 pos = origin - forward * (def->recoilDistance * t);
+                const fra::Vec3 pos = onFloor(origin - forward * (def->recoilDistance * t));
                 PokemonCombat::SetEntityWorldPos(*mRegistry, mPhysics, entity, pos);
                 if(combat.motionT < 1.0f)
                 {
@@ -298,7 +307,10 @@ void MoveCombatSystem::Update(float deltaTime)
         {
             PokemonProjectileUtil::SpawnForMove(*mRegistry, *mPrimitives, mAssets.get(), spawn.owner,
                                                 *spawn.def, spawn.origin, spawn.forward, spawn.charge,
-                                                mScene.get());
+                                                mScene.get(),
+                                                MoveTerrain::Follow(
+                                                    MoveTerrain::Probe(*mRegistry, mPhysics), spawn.origin,
+                                                    MoveTrajectory::Spawn(spawn.origin, spawn.forward)));
         }
     }
 }

@@ -26,6 +26,7 @@
         "MoveFxSystem",
         "StatusFxSystem",
         "ItemUseSystem",
+        "OceanRenderSystem",
         "PokemonHudSystem",
         "LeechSeedRenderSystem",
         "MoveFxRenderSystem",
@@ -66,8 +67,7 @@
       "hz": 0.0,
       "enabled": true,
       "systems": [
-        "fg::AnimationSystem",
-        "OceanRenderSystem"
+        "fg::AnimationSystem"
       ]
     }
   ]

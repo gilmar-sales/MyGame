@@ -2,6 +2,7 @@
 
 #include "components/MoveFxComponents.hpp"
 #include "systems/MoveTrajectory.hpp"
+#include "systems/MoveTerrainProbe.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 
 #include <Frigga/ECS/Components/CameraComponent.hpp>
@@ -97,7 +98,7 @@ namespace
 
     // Headbutt moves the caster itself. Sweep its body from the feet position,
     // then mark the corridor and the predicted center at the end of the dash.
-    void DrawDash(fra::BillboardDraw &bb, const skr::Arc<fg::Physics> &physics,
+    void DrawDash(fra::BillboardDraw &bb, fr::Registry &registry, const skr::Arc<fg::Physics> &physics,
                   fr::Entity owner, const fra::Vec3 &origin, const fra::Vec3 &forward,
                   float radius, float distance, const fra::Vec4 &color,
                   const fra::Vec3 &right, const fra::Vec3 &up)
@@ -106,20 +107,35 @@ namespace
         const auto side = Side(forward);
         const auto start = origin + vertical * 0.06f;
         bool blocked = false;
-        if(physics)
+        const auto ground = MoveTerrain::Probe(registry, physics);
+        fg::QueryFilter filter {};
+        filter.ignoreEntity = static_cast<std::uint64_t>(owner);
+        // Sweep above the feet so a walkable rise does not read as a wall.
+        const auto body = vertical * (radius + 0.25f);
+        std::vector<fra::Vec3> path {start};
+        float travelled = 0.f;
+        while(!blocked && travelled < distance - 1e-3f)
         {
-            fg::QueryFilter filter {};
-            filter.ignoreEntity = static_cast<std::uint64_t>(owner);
-            const auto hit = physics->SphereCast(start + vertical * radius, forward,
-                                                 radius, distance, filter);
-            if(hit.hit)
+            float step = std::min(MoveTerrain::kSample, distance - travelled);
+            const auto from = path.back();
+            auto next = from + forward * step;
+            next.y += MoveTerrain::Follow(ground, from, next);
+            const float length = fra::Distance(from, next);
+            if(physics)
             {
-                distance = std::clamp(hit.distance, 0.f, distance);
-                blocked = true;
+                const auto unit = (next - from) / length;
+                const auto hit = physics->SphereCast(from + body, unit, radius, length, filter);
+                if(hit.hit)
+                {
+                    next = from + unit * std::clamp(hit.distance, 0.f, length);
+                    blocked = true;
+                }
             }
+            travelled += step;
+            path.push_back(next);
         }
 
-        const auto end = start + forward * distance;
+        const auto end = path.back();
         const auto tip = blocked ? fra::Vec4 {1.f, 0.55f, 0.15f, 1.f} : color;
         fra::StripStyle style;
         style.blend = fra::BillboardBlend::Alpha;
@@ -137,18 +153,24 @@ namespace
             }
             bb.Strip(points, style, right, up);
         };
-        line(start, end, 0.07f, color);
-        const float arrow = std::min(0.42f, distance * 0.4f);
+        const float arrow = std::min(0.42f, fra::Distance(start, end) * 0.4f);
+        for(std::size_t i = 1; i < path.size(); ++i)
+        {
+            line(path[i - 1], path[i], 0.07f, color);
+            for(float sign : {-1.f, 1.f})
+            {
+                const auto offset = side * sign * radius;
+                line(path[i - 1] + offset, path[i] + offset, 0.05f, WithAlpha(color, 0.75f));
+            }
+        }
         for(float sign : {-1.f, 1.f})
         {
-            const auto offset = side * sign * radius;
-            line(start + offset, end + offset, 0.05f, WithAlpha(color, 0.75f));
             line(end, end - forward * arrow + side * sign * arrow, 0.09f, tip);
         }
         DrawRing(bb, end, vertical, radius, 0.055f, tip, style.blend, right, up);
     }
 
-    void DrawAim(fra::BillboardDraw &bb, const skr::Arc<fg::Physics> &physics,
+    void DrawAim(fra::BillboardDraw &bb, fr::Registry &registry, const skr::Arc<fg::Physics> &physics,
                  fr::Entity owner, const MoveDef &move, const fra::Vec3 &origin,
                  const fra::Vec4 &tintColor, const fra::Vec3 &forward, const fra::Vec3 &right, const fra::Vec3 &up)
     {
@@ -167,7 +189,13 @@ namespace
         fra::StripStyle style;
         style.blend = fra::BillboardBlend::Alpha;
         std::vector<fra::StripPoint> path;
-        const int steps = shot && MoveTrajectory::IsBallistic(move.projectileStyle) ? 32 : 1;
+        // Shots are sampled: ballistic ones for their arc, straight ones to follow the floor.
+        const int steps = shot ? 32 : 1;
+        const bool hugsFloor = shot && !MoveTrajectory::IsBallistic(move.projectileStyle);
+        const auto ground = MoveTerrain::Probe(registry, physics);
+        const float spawnLift = shot
+            ? MoveTerrain::Follow(ground, origin, MoveTrajectory::Spawn(origin, forward)) : 0.f;
+        const auto beam = shot ? forward : MoveTerrain::AimBeam(ground, origin, forward, move.range);
         path.reserve(steps + 1);
         for(int i = 0; i < lanes; ++i)
         {
@@ -175,6 +203,7 @@ namespace
             const auto dir = leaf ? forward : MoveTrajectory::LaneDirection(move, forward, lane);
             fra::Vec3 start = shot ? MoveTrajectory::Spawn(origin, forward)
                 : origin + fra::Vec3 {0, 0.6f, 0} + forward * (move.lungeDistance > 0 ? 0.35f : 0.4f);
+            start.y += spawnLift;
             if(leaf)
                 start += fra::Vec3 {forward.z, 0, -forward.x} * (lane * MoveTrajectory::kLeafRadius);
             if(bubble)
@@ -191,7 +220,15 @@ namespace
                 point.width = central ? 0.065f : 0.035f;
                 point.color = color;
                 point.pos = start + (shot ? MoveTrajectory::Flight(move, dir, life * point.u)
-                                          : dir * (reach * point.u));
+                                          : beam * (reach * point.u));
+                if(hugsFloor && j > 0)
+                {
+                    // Same stepwise follow as ProjectileSystem.
+                    const auto from = path.back().pos;
+                    point.pos = from + MoveTrajectory::Flight(move, dir, life * point.u) -
+                                MoveTrajectory::Flight(move, dir, life * path.back().u);
+                    point.pos.y += MoveTerrain::Follow(ground, from, point.pos);
+                }
                 if(physics && j > 0)
                 {
                     const auto from = path.back().pos;
@@ -928,13 +965,13 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                                                fra::Vec4 {0.45f, 1.f, 0.25f, 1.f}, state.aimCharge);
                     if(charged.chargeSpeed > 0.f)
                     {
-                        DrawDash(bb, mPhysics, entity, pose.position, aim,
+                        DrawDash(bb, *mRegistry, mPhysics, entity, pose.position, aim,
                                  PokemonCombat::PresenceRadius(*mRegistry, entity),
                                  charged.lungeDistance, tint, right, up);
                     }
                     else
                     {
-                        DrawAim(bb, mPhysics, entity, charged, pose.position, tint, aim, right, up);
+                        DrawAim(bb, *mRegistry, mPhysics, entity, charged, pose.position, tint, aim, right, up);
                     }
                 });
             }

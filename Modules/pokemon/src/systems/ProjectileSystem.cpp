@@ -5,6 +5,7 @@
 #include "data/PokemonCatalog.hpp"
 #include "moves/MoveScript.hpp"
 #include "systems/MoveFxBus.hpp"
+#include "systems/MoveTerrainProbe.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 
 #include <Frigga/ECS/Components/LightComponent.hpp>
@@ -197,9 +198,18 @@ void ProjectileSystem::Update(float deltaTime)
                 return;
             }
 
-            const fra::Vec3 dir      = vel / speed;
+            fra::Vec3       dir      = vel / speed;
             const fra::Vec3 oldPos   = transform.position;
-            const fra::Vec3 newPos   = oldPos + vel * step;
+            fra::Vec3       newPos   = oldPos + vel * step;
+            float           travel   = speed * step;
+            if(!ballistic)
+            {
+                // Straight shots hug the floor instead of burying themselves in a rise.
+                newPos.y += MoveTerrain::Follow(MoveTerrain::Probe(*mRegistry, mPhysics), oldPos, newPos);
+                travel = fra::Distance(oldPos, newPos);
+                if(travel > 1e-5f)
+                    dir = (newPos - oldPos) / travel;
+            }
             transform.position       = newPos;
             const fra::Quat baseRot =
                 std::abs(dir.y) > 0.999f ? transform.rotation :
@@ -233,7 +243,7 @@ void ProjectileSystem::Update(float deltaTime)
                 fg::QueryFilter filter {};
                 filter.ignoreEntity = proj.struck >= 0 ? static_cast<std::uint64_t>(proj.struck)
                                                         : static_cast<std::uint64_t>(owner);
-                const float castDist = (ballistic || air) ? speed * step : std::max(speed * step, 0.05f) + proj.radius;
+                const float castDist = (ballistic || air) ? travel : std::max(travel, 0.05f) + proj.radius;
                 const auto  cast =
                     mPhysics->SphereCast(oldPos, dir, proj.radius, castDist, filter);
                 if(def->projectileStyle == ProjectileStyle::Seed && cast.hit &&

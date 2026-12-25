@@ -134,7 +134,7 @@ namespace PokemonProjectileUtil
     inline void SpawnForMove(fr::Registry &registry, fg::PrimitiveMeshFactory &primitives,
                              fg::AssetRegistry *assets, fr::Entity owner, const MoveDef &base,
                              const fra::Vec3 &origin, const fra::Vec3 &forwardFlat, float charge = 0.f,
-                             fg::Scene *scene = nullptr)
+                             fg::Scene *scene = nullptr, float lift = 0.f)
     {
         const MoveDef move = MoveCharge::Apply(base, charge);
         const int count = std::max(1, move.projectileCount);
@@ -166,8 +166,9 @@ namespace PokemonProjectileUtil
         const float damageScale = leech ? 1.0f : (Balance::kVolleyScale / static_cast<float>(count));
         const std::int64_t kind = leech ? 1 : 0;
 
+        // `lift` is the floor's rise between the caster and the spawn point.
         const fra::Vec3 spawnBase =
-            MoveTrajectory::Spawn(origin, forwardFlat);
+            MoveTrajectory::Spawn(origin, forwardFlat) + fra::Vec3 {0.f, lift, 0.f};
 
         for(int i = 0; i < count; ++i)
         {
