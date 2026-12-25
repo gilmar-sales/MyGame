@@ -1,11 +1,11 @@
 {
-  "version": 13,
+  "version": 14,
   "editorCamera": {
     "transform": {
       "position": [
-        1.1096829175949097,
-        2.8062148094177246,
-        3.504045248031616
+        -0.001074529718607664,
+        2.1950430870056152,
+        5.914577484130859
       ],
       "scale": [
         1.0,
@@ -13,10 +13,10 @@
         1.0
       ],
       "rotation": [
-        -0.6611812710762024,
-        -0.1859724372625351,
-        0.6996606588363647,
-        -0.19679564237594604
+        0.9904819130897522,
+        -0.13691449165344238,
+        0.014009342528879642,
+        0.0019365136977285147
       ]
     },
     "fovDegrees": 97.88197326660156,
@@ -440,7 +440,7 @@
       "animator": {
         "modelSource": "Models/Gen1/007_Squirtle.glb",
         "clipName": "Battle Idle",
-        "timeSec": 0.08317727595567703,
+        "timeSec": 1.2414897680282593,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -664,7 +664,7 @@
       "animator": {
         "modelSource": "Models/Gen1/004_Charmander.glb",
         "clipName": "Battle Idle",
-        "timeSec": 1.4498094320297241,
+        "timeSec": 1.066454291343689,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -975,7 +975,7 @@
       "animator": {
         "modelSource": "Models/Gen1/001_Bulbasaur.glb",
         "clipName": "Battle Idle",
-        "timeSec": 1.4416311979293823,
+        "timeSec": 1.0582761764526367,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -1281,7 +1281,7 @@
       "animator": {
         "modelSource": "Models/Gen1/016_Pidgey.glb",
         "clipName": "Battle Idle",
-        "timeSec": 0.10823247581720352,
+        "timeSec": 1.2665446996688843,
         "speed": 1.0,
         "playing": true,
         "loop": true,
