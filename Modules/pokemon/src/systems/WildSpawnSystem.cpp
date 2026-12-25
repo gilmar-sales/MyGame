@@ -73,6 +73,7 @@ namespace
     /// How far above the area centre the floor probe starts, and how far below it may reach.
     constexpr float kGroundProbeUp    = 2.0f;
     constexpr float kGroundProbeDepth = 4.0f;
+    constexpr float kMaxSpawnStep     = 0.2f;
 
     /// Walkable height under @p spot, probed down from just above @p fromY. Keeps @p outY at
     /// @p fromY when nothing is hit. Returns false when the first body below is another character
@@ -89,6 +90,11 @@ namespace
             return true;
         }
         if(registry.HasComponent<CharacterControllerComponent>(static_cast<fr::Entity>(hit.entityId)))
+        {
+            return false;
+        }
+        // Something standing on the floor (rock, wall, log): do not spawn on top of it.
+        if(hit.point.y > fromY + kMaxSpawnStep)
         {
             return false;
         }

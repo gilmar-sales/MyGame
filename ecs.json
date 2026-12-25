@@ -8,6 +8,7 @@
       "enabled": false,
       "systems": [
         "fg::AudioSystem",
+        "fg::NavigationSystem",
         "CharacterMovementSystem",
         "ThirdPersonCameraSystem",
         "PokemonStatsSystem",

@@ -179,8 +179,60 @@ namespace {
 
 WildAISystem::WildAISystem(const skr::Arc<fr::Registry> &registry,
                            const skr::Arc<fg::Physics> &physics,
-                           const skr::Arc<fg::AnimationController> &animation)
-    : fr::System(registry), mPhysics(physics), mAnimation(animation) {
+                           const skr::Arc<fg::AnimationController> &animation,
+                           const skr::Arc<fg::NavigationController> &navigation)
+    : fr::System(registry), mNavigation(navigation), mPhysics(physics), mAnimation(animation) {
+}
+
+void WildAISystem::planRoutes(float deltaTime) {
+    FREYR_TRACE("APP", "WildAI.PlanRoutes");
+    const bool ready = mNavigation && mNavigation->IsReady();
+    if (mNavigation && !ready) {
+        // The first bake can run before the static bodies exist; ask again.
+        mBakeRetryTimer += deltaTime;
+        if (mBakeRetryTimer >= 1.0f) {
+            mBakeRetryTimer = 0.0f;
+            mNavigation->RequestRebuild();
+        }
+    }
+
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity entity, WildPokemonAI &, fg::TransformComponent &transform) {
+            WildNav::Route &route = mRoutes[entity];
+            route.age += deltaTime;
+            if (!ready) {
+                route.points.clear();
+                route.planned = false;
+                return;
+            }
+            if (!route.wanted) {
+                return;
+            }
+            route.wanted = false;
+            if (!WildNav::NeedsPlan(route)) {
+                return;
+            }
+            std::vector<fra::Vec3> points;
+            // A goal inside an obstacle can snap to the walkable patch on top of it, so
+            // only floor-level points count; try beside the goal before giving up.
+            constexpr float kAside = 2.0f;
+            const fra::Vec3 offsets[] = {{0.0f, 0.0f, 0.0f},   {kAside, 0.0f, 0.0f},
+                                         {-kAside, 0.0f, 0.0f}, {0.0f, 0.0f, kAside},
+                                         {0.0f, 0.0f, -kAside}};
+            for (const fra::Vec3 &offset : offsets) {
+                const fra::Vec3 probe{route.goal.x + offset.x, transform.position.y,
+                                      route.goal.z + offset.z};
+                fra::Vec3 end{};
+                if (mNavigation->FindNearestPoint(probe, end) &&
+                    std::abs(end.y - transform.position.y) < 1.0f) {
+                    if (!mNavigation->FindPath(transform.position, end, points)) {
+                        points.clear();
+                    }
+                    break;
+                }
+            }
+            WildNav::SetPath(route, std::move(points));
+        });
 }
 
 void WildAISystem::drainPendingDestroys() {
@@ -196,6 +248,7 @@ void WildAISystem::drainPendingDestroys() {
         }
         WildPhysics::DestroyCharacter(*mRegistry, mPhysics, entity);
         mRegistry->DestroyEntity(entity);
+        mRoutes.erase(entity);
     }
 }
 
@@ -302,6 +355,7 @@ void WildAISystem::Update(float deltaTime) {
 
     const bool hasPlayer = playerAlive && mPlayer != fr::NullEntity;
     buildSnapshot(deltaTime, mPlayer != fr::NullEntity, playerPos);
+    planRoutes(deltaTime);
 
     using WildBehavior::Flat;
     using WildBehavior::SafeNormalize;
@@ -400,8 +454,12 @@ void WildAISystem::Update(float deltaTime) {
                     const auto locomote = [&](const fra::Vec3 &dest, float speed, ClipRole clip,
                                               std::uint64_t ignoreId, const fra::Vec3 *face,
                                               float arrive, bool brake = true) -> bool {
-                        const fra::Vec3 to = Flat(dest - pos);
-                        const float dist = fra::Length(to);
+                        WildNav::Heading heading{dest, dest, fra::Length(Flat(dest - pos))};
+                        if (const auto route = mRoutes.find(entity); route != mRoutes.end()) {
+                            heading = WildNav::Follow(route->second, pos, dest);
+                        }
+                        const fra::Vec3 to = Flat(heading.waypoint - pos);
+                        const float dist = heading.remaining;
                         // Finite goals stop with hysteresis (resume radius > stop radius);
                         // directional goals (flee) keep the plain threshold.
                         ai.holding = brake ? WildBehavior::UpdateHolding(ai.holding, dist, arrive)
@@ -410,7 +468,9 @@ void WildAISystem::Update(float deltaTime) {
                             stopMoving(ClipRole::Idle);
                             return true;
                         }
-                        const fra::Vec3 desired = to / dist;
+                        const fra::Vec3 desired =
+                                SafeNormalize(to, SafeNormalize(Flat(dest - pos),
+                                                                fra::Vec3{0.0f, 0.0f, 1.0f}));
                         const fra::Vec3 perp{-desired.z, 0.0f, desired.x};
 
                         if (ai.backoffTimer > 0.0f) {
@@ -886,6 +946,12 @@ void WildAISystem::Update(float deltaTime) {
                         const float strikeLimit = ai.desiredReach * 0.9f + 0.3f;
                         const float arriveCombat =
                                 std::clamp(strikeLimit - standOff - 0.02f, 0.05f, 0.25f);
+                        // Cover in the way: standing at the slot would never open a shot, so
+                        // follow the navmesh towards the target until the line clears.
+                        if (!ai.losClear && inReachNow) {
+                            locomote(tpos, runSpeed, ClipRole::Run, targetId, nullptr, 1.2f);
+                            return;
+                        }
                         if (locomote(spot, runSpeed, ClipRole::Run, targetId, nullptr, arriveCombat)) {
                             faceFlat(toT);
                             ai.decisionTimer = 0.0f; // arrived: decide immediately
