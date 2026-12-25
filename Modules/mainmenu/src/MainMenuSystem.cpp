@@ -15,7 +15,7 @@
 namespace
 {
     constexpr std::string_view kMenuScene    = "menu.json";
-    constexpr std::string_view kGameScene    = "Scenes/main.json";
+    constexpr std::string_view kGameScene    = "Scenes/Kanto.json";
     constexpr std::string_view kSettingsFile = "settings.cfg";
 
     constexpr fra::Vec4 kInk {0.075f, 0.13f, 0.21f, 1.f};

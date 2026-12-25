@@ -9,14 +9,15 @@ Frigga project (3d template).
 - `graphics.json` — Freya Runtime window / quality settings
 - `ecs.json` — ECS pipeline / system layout (created on first Editor open)
 - `Scenes/menu.json` — startup scene (title screen)
-- `Scenes/main.json` — game scene
+- `Scenes/Kanto.json` — game scene loaded after the menu
+- `Scenes/main.json` — alternate game scene
 - `Resources/` — models, textures, prefabs, and fonts owned by this project
 - `Modules/` — optional user-organized shared libraries
 - `include/frigga_user_components.hpp` — FriSet / FriTryGet helpers
 
 ## Main menu
 
-The game starts in `Scenes/menu.json` (module `Modules/mainmenu`), which offers Play, Options and Quit; Play loads `Scenes/main.json`. Player options are saved to `settings.cfg` in the project root and override `graphics.json`; delete it to go back to the defaults. To skip the menu, run the game with `--scene Scenes/main.json`.
+The game starts in `Scenes/menu.json` (module `Modules/mainmenu`), which offers Play, Options and Quit; Play loads `Scenes/Kanto.json`. Player options are saved to `settings.cfg` in the project root and override `graphics.json`; delete it to go back to the defaults. To skip the menu, run the game with `--scene Scenes/Kanto.json`.
 
 ## Branding and publishing metadata
 
