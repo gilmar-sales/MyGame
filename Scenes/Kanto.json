@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        262.25775146484375,
-        23.61228370666504,
-        -400.9731140136719
+        -371.139892578125,
+        21.232851028442383,
+        197.4547576904297
       ],
       "scale": [
         1.0,
@@ -13,66 +13,24 @@
         1.0
       ],
       "rotation": [
-        -0.3082781136035919,
-        0.04805409908294678,
-        0.9387453198432922,
-        0.14633072912693024
+        0.7278422713279724,
+        -0.142927885055542,
+        0.658115029335022,
+        0.1292354166507721
       ]
     },
     "fovDegrees": 50.0,
     "nearPlane": 0.5,
     "farPlane": 2500.0
   },
-  "layers": [],
-  "entities": [
+  "layers": [
     {
-      "name": "Main Camera",
-      "transform": {
-        "position": [
-          0.0,
-          780.0,
-          195.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          0.7880107760429382,
-          -0.6156615018844604,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": {
-        "fovDegrees": 44.0,
-        "nearPlane": 1.0,
-        "farPlane": 2500.0,
-        "primary": true,
-        "locked": true
-      },
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
+      "name": "Spawns",
+      "visible": true,
+      "locked": false
+    }
+  ],
+  "entities": [
     {
       "name": "Directional Light",
       "transform": {
@@ -673,7 +631,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 13
+      "childOf": 12
     },
     {
       "name": "Pista norte",
@@ -776,7 +734,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 14
+      "childOf": 13
     },
     {
       "name": "Pista leste",
@@ -879,7 +837,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 14
+      "childOf": 13
     },
     {
       "name": "Guarda-corpos",
@@ -921,7 +879,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 13
+      "childOf": 12
     },
     {
       "name": "Oeste",
@@ -1024,7 +982,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 17
+      "childOf": 16
     },
     {
       "name": "Norte interno",
@@ -1127,7 +1085,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 17
+      "childOf": 16
     },
     {
       "name": "Leste interno",
@@ -1230,7 +1188,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 17
+      "childOf": 16
     },
     {
       "name": "Sul",
@@ -1333,7 +1291,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 17
+      "childOf": 16
     },
     {
       "name": "Pilares",
@@ -1375,7 +1333,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 13
+      "childOf": 12
     },
     {
       "name": "Pilar 01",
@@ -1478,7 +1436,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 02",
@@ -1581,7 +1539,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 03",
@@ -1684,7 +1642,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 04",
@@ -1787,7 +1745,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 05",
@@ -1890,7 +1848,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 06",
@@ -1993,7 +1951,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 07",
@@ -2096,7 +2054,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 08",
@@ -2199,7 +2157,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 09",
@@ -2302,7 +2260,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 10",
@@ -2405,7 +2363,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 11",
@@ -2508,7 +2466,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 12",
@@ -2611,7 +2569,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 13",
@@ -2714,7 +2672,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 14",
@@ -2817,7 +2775,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 15",
@@ -2920,7 +2878,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 16",
@@ -3023,7 +2981,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 17",
@@ -3126,7 +3084,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 18",
@@ -3229,7 +3187,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 19",
@@ -3332,7 +3290,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 20",
@@ -3435,7 +3393,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 21",
@@ -3538,7 +3496,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 22",
@@ -3641,7 +3599,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 23",
@@ -3744,7 +3702,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Pilar 24",
@@ -3847,7 +3805,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 22
+      "childOf": 21
     },
     {
       "name": "Terrain",
@@ -4035,6 +3993,461 @@
       "billboardText": null,
       "postProcess": null,
       "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Player",
+      "transform": {
+        "position": [
+          -426.3946228027344,
+          7.461398601531982,
+          241.80068969726562
+        ],
+        "scale": [
+          0.9200000166893005,
+          0.9200000166893005,
+          0.9200000166893005
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": {
+        "motion": "Dynamic",
+        "shape": "Capsule",
+        "halfExtents": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "radius": 0.6700000166893005,
+        "height": 1.2899999618530273,
+        "mass": 70.0,
+        "friction": 0.5,
+        "restitution": 0.0,
+        "collisionLayer": 1,
+        "collideWithLayers": 65535,
+        "isSensor": false,
+        "centerOffset": [
+          0.0,
+          1.3300000429153442,
+          0.0
+        ]
+      },
+      "animator": {
+        "modelSource": "Models/CharacterRed.glb",
+        "clipName": "Ground_Pickup",
+        "timeSec": 0.0,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": true,
+        "previewInEdit": false,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      },
+      "audioSource": {
+        "eventPath": "event:/SFX/Example",
+        "volume": 1.0,
+        "pitch": 1.0,
+        "playOnAwake": false,
+        "loop": false,
+        "is3D": true,
+        "minDistance": 1.0,
+        "maxDistance": 50.0
+      },
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "CharacterControllerComponent",
+          "properties": [
+            {
+              "name": "maxSlopeDegrees",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 45.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "locomotionLocked",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "throwAiming",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "throwReleasing",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "throwFacing",
+              "kind": "Vec2",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.0,
+                0.0
+              ]
+            }
+          ]
+        }
+      ],
+      "prefabSource": "Prefabs/Player.prefab",
+      "childOf": null
+    },
+    {
+      "name": "Red Body",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          2.6493752002716064,
+          2.6493752002716064,
+          2.6493752002716064
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/CharacterRed.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": null,
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/CharacterRed.glb#1"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 47
+    },
+    {
+      "name": "Main Camera",
+      "transform": {
+        "position": [
+          0.0,
+          780.0,
+          195.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          0.7880107760429382,
+          -0.6156615018844604,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": {
+        "fovDegrees": 44.0,
+        "nearPlane": 1.0,
+        "farPlane": 2500.0,
+        "primary": true,
+        "locked": true
+      },
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "ThirdPersonCameraComponent",
+          "properties": [
+            {
+              "name": "target",
+              "kind": "Entity",
+              "boolValue": null,
+              "intValue": 47,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pivotOffset",
+              "kind": "Vec3",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": [
+                0.0,
+                1.399999976158142,
+                0.0
+              ]
+            },
+            {
+              "name": "distance",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 6.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "minDistance",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 1.5,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxDistance",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 14.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "shoulderRatio",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "aimShoulderRatio",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.15000000596046448,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "inputBlocked",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "aiming",
+              "kind": "Bool",
+              "boolValue": false,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "aimBlend",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "yaw",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pitch",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 18.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "minPitch",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": -35.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxPitch",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 70.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "collisionRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 0.25,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "collideWithWorld",
+              "kind": "Bool",
+              "boolValue": true,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "lookXAxis",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "LookX",
+              "vec": null
+            },
+            {
+              "name": "lookYAxis",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "LookY",
+              "vec": null
+            },
+            {
+              "name": "zoomAxis",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "Zoom",
+              "vec": null
+            }
+          ]
+        }
+      ],
       "prefabSource": null,
       "childOf": null
     },
@@ -4471,6 +4884,302 @@
         }
       ],
       "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Spawn",
+      "transform": {
+        "position": [
+          -357.7251281738281,
+          1.1471238136291504,
+          268.03729248046875
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "WildSpawnArea",
+          "properties": [
+            {
+              "name": "speciesId",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "bulbasaur,squirtle",
+              "vec": null
+            },
+            {
+              "name": "spawnRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 8.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 8,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "faintRespawnDelay",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 30.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "alertRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 5.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMin",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 8,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMax",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 12,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "escapeArea",
+              "kind": "Entity",
+              "boolValue": null,
+              "intValue": -1,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pendingSpawns",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "lastLiveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "liveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            }
+          ]
+        }
+      ],
+      "prefabSource": null,
+      "editorLayer": "Spawns",
+      "childOf": null
+    },
+    {
+      "name": "Spawn (1)",
+      "transform": {
+        "position": [
+          -395.37921142578125,
+          11.695728302001953,
+          191.13107299804688
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": [
+        {
+          "typeId": "WildSpawnArea",
+          "properties": [
+            {
+              "name": "speciesId",
+              "kind": "String",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": null,
+              "stringValue": "bulbasaur,pidgey",
+              "vec": null
+            },
+            {
+              "name": "spawnRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 38.29999923706055,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "maxCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 8,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "faintRespawnDelay",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 30.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "alertRadius",
+              "kind": "Float",
+              "boolValue": null,
+              "intValue": null,
+              "floatValue": 5.0,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMin",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 8,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "levelMax",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 12,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "escapeArea",
+              "kind": "Entity",
+              "boolValue": null,
+              "intValue": -1,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "pendingSpawns",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "lastLiveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            },
+            {
+              "name": "liveCount",
+              "kind": "Int64",
+              "boolValue": null,
+              "intValue": 0,
+              "floatValue": null,
+              "stringValue": null,
+              "vec": null
+            }
+          ]
+        }
+      ],
+      "prefabSource": null,
+      "editorLayer": "Spawns",
       "childOf": null
     }
   ]
