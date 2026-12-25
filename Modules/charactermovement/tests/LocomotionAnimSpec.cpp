@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 #include "components/LocomotionAnim.hpp"
+#include "components/LocomotionSpeeds.hpp"
+#include <utility>
 
 #include <limits>
 
@@ -28,4 +30,20 @@ TEST(LocomotionAnimSpec, TurnSide)
     EXPECT_TRUE(TurnSide(1, -d170, true) == 1);            // never flips side while active
     EXPECT_TRUE(TurnSide(-1, d170, true) == -1);
     EXPECT_TRUE(TurnSide(1, d90, false) == 0);             // interrupted
+}
+
+TEST(LocomotionSpeedsSpec, CyclesMatchMovementWithoutClampingTheRate)
+{
+    for(const auto &s : {kTrainerSpeeds, kPokemonSpeeds})
+    {
+        for(const auto [move, clip] : {std::pair {s.walk, s.walkClip}, std::pair {s.run, s.runClip},
+                                       std::pair {s.crouch, s.crouchClip}})
+        {
+            EXPECT_FLOAT_EQ(LocomotionAnim::PlaybackRate(move, clip, LocomotionAnim::kMinRate, s.maxRate),
+                            move / clip);
+        }
+        EXPECT_LT(s.walk, s.runExit);
+        EXPECT_LT(s.runExit, s.runEnter);
+        EXPECT_LT(s.runEnter, s.run);
+    }
 }

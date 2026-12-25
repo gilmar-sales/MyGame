@@ -3,6 +3,7 @@
 #include "components/CharacterControllerComponent.hpp"
 #include "components/Locomotion.hpp"
 #include "components/LocomotionAnim.hpp"
+#include "components/LocomotionSpeeds.hpp"
 #include "components/LocomotionTuning.hpp"
 
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
@@ -21,16 +22,11 @@
 
 namespace
 {
-    constexpr float kMoveSpeed     = 4.0f;
-    constexpr float kRunSpeed      = 7.0f;
-    constexpr float kCrouchSpeed   = 2.0f;
     constexpr float kJumpSpeed     = 5.0f;
     /// Hysteresis: separate enter/exit thresholds so Idle<->Walk<->Run do not flicker while
     /// accelerating or braking.
     constexpr float kMoveEnter = 0.30f;
     constexpr float kMoveExit  = 0.15f;
-    constexpr float kRunEnter  = 5.0f;
-    constexpr float kRunExit   = 4.5f;
     /// A one-frame displacement above this (units, beyond what speed allows) is a teleport.
     constexpr float kTeleportDistance = 2.0f;
 
@@ -311,7 +307,7 @@ LocoState CharacterMovementSystem::ContinueTransition(const Frame &frame, bool f
         {
             return PickGroundedState(frame, clips);
         }
-        const float ref = mState == LocoState::StartRun ? kRunSpeed : kMoveSpeed;
+        const float ref = mState == LocoState::StartRun ? kPokemonSpeeds.run : kPokemonSpeeds.walk;
         const bool  atRhythm = frame.planarSpeed >= ref * 0.85f;
         if(finished || atRhythm)
         {
@@ -514,13 +510,17 @@ void CharacterMovementSystem::UpdateAnimation(fr::Entity animator, const Frame &
 
     // Stride sync: only the cycles follow speed (clamped, see LocomotionAnim); every other
     // state (attack, jump, rest, KO, transitions) plays at the authored rate.
+    const LocomotionSpeeds &speeds = clips ? kPokemonSpeeds : kTrainerSpeeds;
     float speed = 1.0f;
     switch(mState)
     {
-    case LocoState::Walk: speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, kMoveSpeed); break;
-    case LocoState::Run: speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, kRunSpeed); break;
+    case LocoState::Walk: speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, speeds.walkClip,
+                                             LocomotionAnim::kMinRate, speeds.maxRate); break;
+    case LocoState::Run: speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, speeds.runClip,
+                                             LocomotionAnim::kMinRate, speeds.maxRate); break;
     case LocoState::CrouchWalk:
-        speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, kCrouchSpeed);
+        speed = LocomotionAnim::PlaybackRate(frame.planarSpeed, speeds.crouchClip,
+                                             LocomotionAnim::kMinRate, speeds.maxRate);
         break;
     default: break;
     }
@@ -617,6 +617,11 @@ void CharacterMovementSystem::Update(float deltaTime)
                 intent            = {n.x, n.z};
             }
 
+            std::optional<LocomotionClips> clipOverride;
+            mRegistry->TryGetComponents<LocomotionClips>(
+                entity, [&](LocomotionClips &c) { clipOverride = c; });
+            const LocomotionSpeeds &speeds = clipOverride ? kPokemonSpeeds : kTrainerSpeeds;
+
             const auto  ground      = mPhysics->GetCharacterGroundInfo(entity);
             // Wild and party Pokémon both use character bodies. Match the actual
             // support so brushing a character beside the player leaves walking intact.
@@ -639,7 +644,7 @@ void CharacterMovementSystem::Update(float deltaTime)
             const bool  teleported =
                 mLoco.initialized && entity == mLocoEntity &&
                 fra::Length(posXZ - mLastPosXZ) >
-                    kTeleportDistance + kRunSpeed * deltaTime * 2.0f;
+                    kTeleportDistance + speeds.run * deltaTime * 2.0f;
             if(!mLoco.initialized || entity != mLocoEntity || teleported)
             {
                 Locomotion::Reset(mLoco, Locomotion::QuatToYaw(pose.rotation));
@@ -672,7 +677,7 @@ void CharacterMovementSystem::Update(float deltaTime)
             const float dashFraction = mDash.Step(sprintPressed, in.mode, intent, deltaTime, budget);
             const bool running = sprint && !crouch && !budget.dashing && Locomotion::HasLength(intent)
                                  && budget.Sprint(deltaTime);
-            intent *= crouch ? kCrouchSpeed : (running ? kRunSpeed : kMoveSpeed);
+            intent *= crouch ? speeds.crouch : (running ? speeds.run : speeds.walk);
             in.intent      = intent;
             if(controller.throwReleasing && Locomotion::HasLength(controller.throwFacing))
             {
@@ -687,7 +692,9 @@ void CharacterMovementSystem::Update(float deltaTime)
             Locomotion::Profile profile {};
             mRegistry->TryGetComponents<LocomotionTuning>(
                 entity, [&](LocomotionTuning &t) { profile = t.Profile(); });
-            const Locomotion::Settings settings = Locomotion::Scale(mLocomotion, profile);
+            Locomotion::Settings settings = Locomotion::Scale(mLocomotion, profile);
+            settings.walkSpeed = speeds.walk; // turn rate is interpolated between these
+            settings.runSpeed  = speeds.run;
             const float yawBefore = mLoco.yaw;
             const Locomotion::Output step = Locomotion::Step(settings, mLoco, in, deltaTime);
             const bool hasIntent  = Locomotion::HasLength(intent);
@@ -736,7 +743,7 @@ void CharacterMovementSystem::Update(float deltaTime)
             frame.throwAiming   = controller.throwAiming;
             frame.throwReleasing = controller.throwReleasing;
             mMoving  = planarSpeed >= (mMoving ? kMoveExit : kMoveEnter);
-            mRunning = planarSpeed >= (mRunning ? kRunExit : kRunEnter);
+            mRunning = planarSpeed >= (mRunning ? speeds.runExit : speeds.runEnter);
             frame.moving        = mMoving;
             frame.running       = mRunning;
             frame.planarSpeed   = planarSpeed;
@@ -746,9 +753,6 @@ void CharacterMovementSystem::Update(float deltaTime)
             frame.noIntentTime  = mNoIntentTime;
             frame.turnError     = turnError;
 
-            std::optional<LocomotionClips> clipOverride;
-            mRegistry->TryGetComponents<LocomotionClips>(
-                entity, [&](LocomotionClips &c) { clipOverride = c; });
             UpdateAnimation(animator, frame, deltaTime, clipOverride ? &*clipOverride : nullptr);
         });
 }
