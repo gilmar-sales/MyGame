@@ -17,6 +17,8 @@
 #include <Freya/EngineOptions.hpp>
 #include <Freya/WindowOptions.hpp>
 #include <filesystem>
+#include <cstdio>
+#include <exception>
 #include <Freya/Core/SplineRope.hpp>
 
 #include <Freya/Math/Math.hpp>
@@ -38,6 +40,7 @@ namespace
     };
     static_assert(sizeof(TailHeat) == 128);
 
+    constexpr std::uint32_t kFireSize = 128;
     constexpr float kTwoPi = 6.2831853f;
 
     float Clamp01(float v)
@@ -368,12 +371,11 @@ namespace
         }
     }
 
-    void DrawElementJet(fra::BillboardDraw &bb, const MoveFxInstance &fx, std::uint32_t texture,
+    void DrawWaterJet(fra::BillboardDraw &bb, const MoveFxInstance &fx, std::uint32_t texture,
                       const fra::Vec3 &towardCamera)
     {
-        const bool water = fx.kind == MoveFxKind::WaterBeam;
-        const float grow = Smooth(fx.age / (water ? 0.05f : 0.075f));
-        const float sustain = Smooth((fx.duration - fx.age) / (water ? 0.09f : 0.12f));
+        const float grow = Smooth(fx.age / 0.05f);
+        const float sustain = Smooth((fx.duration - fx.age) / 0.09f);
         const float reach = fx.length * grow;
         if(reach < 0.01f || sustain <= 0.0f || fra::Dot(fx.dir, fx.dir) < 1e-6f)
         {
@@ -383,8 +385,7 @@ namespace
         const auto axis = fra::Normalize(fx.dir);
         const auto side = Side(axis);
         const auto vertical = fra::Cross(axis, side);
-        const float spread = water ? 0.5f * fx.beamWidth
-                                   : std::clamp(fx.length * 0.25f, 0.425f, 1.45f);
+        const float spread = 0.5f * fx.beamWidth;
         const float radius = std::min(reach * 0.55f, spread * std::sqrt(grow * sustain));
         constexpr int steps = 36;
         constexpr int sides = 10;
@@ -402,21 +403,15 @@ namespace
         {
             const float t = static_cast<float>(k) / steps;
             const float wave = 12.0f * t - 32.0f * fx.age;
-            const float lift = water ? 0.f : 0.28f * t;
-            const float sway = water ? 0.035f : 0.11f;
+            constexpr float sway = 0.035f;
             const auto center = fx.origin + axis * (reach * t)
-                                + radius * t * (vertical * (lift + sway * std::sin(wave))
+                                + radius * t * (vertical * (sway * std::sin(wave))
                                                 + side * (sway * std::cos(1.3f * wave)));
-            // Advect rounded lobes outwards while keeping the nozzle narrow.
-            const float bulge = 1.f + 0.13f * std::sin(46.f * t - 52.f * fx.age);
-            const float profile = water ? 0.23f + 0.55f * t
-                                        : (0.05f + 0.83f * t) * bulge;
-            const float cap = Smooth((1.f - t) / (water ? 0.04f : 0.18f));
+            const float profile = 0.23f + 0.55f * t;
+            const float cap = Smooth((1.f - t) / 0.04f);
             const float coreRadius = radius * profile * std::sqrt(cap) * Smooth(t / 0.03f);
             Section cur {};
-            cur.heat = water ? fra::Vec4 {0.08f, 0.63f, 1.f, 0.78f}
-                             : fra::Mix(fra::Vec4 {1.f, 1.f, 0.43f, 0.98f},
-                                        fra::Vec4 {1.f, 0.24f, 0.03f, 0.82f}, t * t * t);
+            cur.heat = fra::Vec4 {0.08f, 0.63f, 1.f, 0.78f};
             cur.heat.w *= sustain;
             for(int j = 0; j < sides; ++j)
             {
@@ -425,8 +420,8 @@ namespace
                 const auto radial = side * std::cos(angle) + vertical * std::sin(angle);
                 const float ripple = std::sin(wave + 3.f * phase)
                                      + 0.45f * std::cos(1.7f * wave - 2.f * phase);
-                cur.core[j] = center + radial * (coreRadius * (1.f + (water ? 0.045f : 0.13f) * ripple));
-                const float envelope = water ? profile * 1.45f : 1.f;
+                cur.core[j] = center + radial * (coreRadius * (1.f + 0.045f * ripple));
+                const float envelope = profile * 1.45f;
                 cur.edge[j] = center + radial * (radius * envelope * (1.f + 0.14f * t * ripple));
                 if(j < sides / 2)
                     cur.u[j] = t + 0.23f * t * (1.f - t) * std::cos(wave + phase * 2.f);
@@ -443,7 +438,7 @@ namespace
                     q.c3 = cur.core[next];
                     q.color0 = prev.heat;
                     q.color1 = cur.heat;
-                    if(water && j % 5 == 1)
+                    if(j % 5 == 1)
                         q.color0 = q.color1 = {0.58f, 1.f, 1.f, 0.88f * sustain};
                 }
                 // Span opposite edges with twisting sheets of flowing texture.
@@ -466,24 +461,23 @@ namespace
         // Stagger particle births analytically so motion is independent of frame rate.
         for(int i = 0; i < 32; ++i)
         {
-            const float cycle = fx.age / (water ? 0.14f : 0.24f) + i * 0.618034f;
+            const float cycle = fx.age / 0.14f + i * 0.618034f;
             const float life = cycle - std::floor(cycle);
             const float angle = i * 2.4f + life * 0.65f;
             const auto radial = side * std::cos(angle) + vertical * std::sin(angle);
             const auto tangent = fra::Cross(axis, radial);
-            const bool foam = water && fx.hit && grow >= 1.f && i % 2 == 0;
+            const bool foam = fx.hit && grow >= 1.f && i % 2 == 0;
             const float t = foam ? 1.f - life * 0.055f : 0.24f + 0.76f * life;
             const float offset = foam ? 0.42f + life * 1.5f : 0.25f + life * 1.12f;
             const auto pos = fx.origin + axis * (reach * t) + radial * (radius * offset)
-                             + vertical * (radius * life * life * (water ? -0.48f : 0.65f));
+                             + vertical * (radius * life * life * -0.48f);
             const float size = radius * std::sin(kTwoPi * 0.5f * life)
-                               * (foam ? 0.19f : water ? 0.068f : 0.095f);
+                               * (foam ? 0.19f : 0.068f);
             const auto along = (foam ? radial : axis) * size;
             const auto across = tangent * (size * 0.56f);
             const auto bend = radial * (size * 0.65f);
-            const auto color = water ? fra::Vec4 {0.76f, 1.f, 1.f, sustain}
-                                     : fra::Vec4 {1.f, 0.36f * (1.f - life), 0.035f, sustain};
-            // Two tapered halves form a curved ember or droplet.
+            const auto color = fra::Vec4 {0.76f, 1.f, 1.f, sustain};
+            // Two tapered halves form a curved droplet.
             for(float sign : {-1.f, 1.f})
             {
                 auto &q = quads.emplace_back();
@@ -575,7 +569,26 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
                 return fra::TexturePool::BindlessIndex(*handle);
             return 0;
         };
-        mFlameTexture = load("flamethrower.png");
+        try
+        {
+            const auto path = std::filesystem::absolute(assets->ResourcesRoot() / "Shaders/Post/flamethrower.frag.spv");
+            if(scene && scene->GetRenderer() && std::filesystem::exists(path))
+            {
+                mJetRenderer = scene->GetRenderer();
+                mFirePass = mJetRenderer->CreatePass<FireJets>({
+                    .name = "Flamethrower",
+                    .fragment = path.generic_string(),
+                    .stage = fra::PassStage::AfterTransparency,
+                    .readsScene = true,
+                });
+                if(mFirePass)
+                    mFirePass->SetEnabled(false);
+            }
+        }
+        catch(const std::exception &error)
+        {
+            std::fprintf(stderr, "Flamethrower using fallback: %s\n", error.what());
+        }
         mHeadbutt = load("headbutt.png");
         mSpeed = load("speed.png");
         mJet = load("jet.png");
@@ -596,6 +609,23 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
     }
     if(services && assets && scene && scene->GetRenderer())
     {
+        try
+        {
+            const auto fire = std::filesystem::absolute(assets->ResourcesRoot() / "Shaders/Post/tail_flame.comp.spv");
+            if(std::filesystem::exists(fire))
+            {
+                auto compute = scene->GetRenderer()->GetCompute();
+                mFireShader = compute->CreateShader(fire.generic_string());
+                mFireImage = compute->CreateImage2D({kFireSize, kFireSize, fra::ComputeFormat::RGBA16Float});
+                mFireShader->Bind(0, mFireImage);
+                mFireTexture = fra::TexturePool::BindlessIndex(mFireImage->AsTexture());
+            }
+        }
+        catch(const std::exception &error)
+        {
+            std::fprintf(stderr, "Tail flame using sprites: %s\n", error.what());
+        }
+
         const auto path = assets->ResourcesRoot() / "Shaders/Post/tail_heat.frag.spv";
         const auto engine = services->GetService<fra::EngineOptions>();
         const auto options = services->GetService<fra::WindowOptions>();
@@ -622,6 +652,8 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
 
 MoveFxRenderSystem::~MoveFxRenderSystem()
 {
+    if(mFirePass)
+        mJetRenderer->RemovePass(mFirePass);
     if(mTailHeat)
         mTailHeat->SetEnabled(false);
 }
@@ -665,13 +697,12 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
 
     auto &bb = renderer->GetBillboardDraw();
 
-    // Keep the base attached even between particle births. Stagger the rising
-    // flame tips in local space so running never leaves the tail bare.
+    bool fireUpdated = false;
     mFlameTime = std::fmod(mFlameTime + deltaTime, 120.f);
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::NameComponent &name, fg::LightComponent &,
             fg::WorldTransformComponent &world) {
-            if(name.name != "CharmanderTailFlame" || !mTailFlame)
+            if(name.name != "CharmanderTailFlame" || (!mTailFlame && !mFireTexture))
                 return;
             const float phase = static_cast<float>(static_cast<std::uint64_t>(entity) % 97) * 0.13f;
             const float wave = std::sin(mFlameTime * kTwoPi * 3.f + phase);
@@ -698,37 +729,30 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 }
             }
             const auto center = base + up * (0.36f * size);
-            // Pass through the upright silhouette in both directions.
-            const std::array frames {mTailFlame, mCenterFlame, mForkFlame, mCenterFlame};
-            const float frame = mFlameTime * 8.f + phase;
-            const int index = static_cast<int>(frame);
-            const float mix = Smooth(frame - index);
-            FaceCamera(bb, frames[index % frames.size()], center, right, -up, size, 1.f - mix * mix);
-            FaceCamera(bb, frames[(index + 1) % frames.size()], center, right, -up, size, mix);
-            // Short tongues peel off the tip while smaller embers float higher.
-            // Each stream completes a multiple of four cycles in the 120 s clock.
-            for(int i = 0; i < 8; ++i)
+            if(mFireTexture && !fireUpdated)
             {
-                const bool ember = i >= 4;
-                const float rate = (ember ? 1.5f : 2.5f) + (i % 4) * 0.2f;
-                const float cycle = mFlameTime * rate + phase + i * 0.618034f;
-                const int birth = static_cast<int>(cycle);
-                const float t = cycle - birth;
-                const float seed = phase + 2.4f * i + (birth % 4) * (kTwoPi * 0.25f);
-                const float lift = (ember ? 0.58f : 0.34f) + 0.075f * std::cos(seed);
-                const float curl = std::sin(seed + t * 5.f);
-                const float drift = std::sin(seed) * (0.035f + t * (ember ? 0.15f : 0.08f))
-                                    + 0.045f * curl * t;
-                const auto pos = base + right * drift +
-                    fra::Vec3 {0.f, 0.17f + lift * t * (1.25f - 0.25f * t), 0.f};
-                const float tilt = 0.45f * curl;
-                const auto x = right * std::cos(tilt) + up * std::sin(tilt);
-                const auto y = up * std::cos(tilt) - right * std::sin(tilt);
-                const float diameter = (ember ? 0.074f : 0.145f) * (1.f + 0.18f * std::sin(seed))
-                                       * (1.f - 0.68f * t);
-                const float opacity = Smooth(t / 0.13f) * (1.f - Smooth((t - 0.54f) / 0.46f));
-                const auto sprite = ember ? mCenterFlame : frames[(birth + i) % frames.size()];
-                FaceCamera(bb, sprite, pos, x, -y, diameter, opacity);
+                try
+                {
+                    mFireShader->SetConstants(mFlameTime);
+                    mFireShader->DispatchThreads(kFireSize, kFireSize);
+                    fireUpdated = true;
+                }
+                catch(const std::exception &error)
+                {
+                    std::fprintf(stderr, "Tail flame using sprites: %s\n", error.what());
+                    mFireTexture = 0;
+                }
+            }
+            if(mFireTexture)
+                FaceCamera(bb, mFireTexture, center, right, -up, size, 1.f);
+            else
+            {
+                const std::array frames {mTailFlame, mCenterFlame, mForkFlame, mCenterFlame};
+                const float frame = mFlameTime * 8.f + phase;
+                const int index = static_cast<int>(frame);
+                const float mix = Smooth(frame - index);
+                FaceCamera(bb, frames[index % frames.size()], center, right, -up, size, 1.f - mix * mix);
+                FaceCamera(bb, frames[(index + 1) % frames.size()], center, right, -up, size, mix);
             }
         });
 
@@ -908,6 +932,8 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                        0.88f, 0.92f, right, up);
         });
 
+    if(mFirePass)
+        mFirePass->params.count = 0;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, MoveFxInstance &inst, fg::TransformComponent &) {
             const float life  = inst.duration > 0.0f ? inst.age / inst.duration : 1.0f;
@@ -1065,7 +1091,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 if(mJet)
                 {
                     const auto tip = inst.origin + inst.dir * (inst.length * Smooth(inst.age / 0.05f));
-                    DrawElementJet(bb, inst, mJet, fra::Cross(right, up));
+                    DrawWaterJet(bb, inst, mJet, fra::Cross(right, up));
                     if(inst.hit && inst.age >= 0.05f)
                         Sprite(bb, mSplash, tip, inst.beamWidth * (1.f + life * 0.6f),
                                Smooth(alpha * 2), life);
@@ -1076,11 +1102,24 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                          right, up, inst.beamWidth / 0.22f);
                 break;
             case MoveFxKind::FlameBeam:
-                if(mFlameTexture != 0)
+                if(mFirePass && mFirePass->params.count < mFirePass->params.jets.size())
                 {
-                    DrawElementJet(bb, inst, mFlameTexture, fra::Cross(right, up));
+                    const float grow = Smooth(inst.age / 0.075f);
+                    const float sustain = Smooth((inst.duration - inst.age) / 0.12f);
+                    const float reach = inst.length * grow;
+                    if(reach < 0.01f || sustain <= 0.f || fra::Dot(inst.dir, inst.dir) < 1e-6f)
+                        break;
+                    const float spread = std::clamp(inst.length * 0.25f, 0.425f, 1.45f);
+                    const float radius = std::min(reach * 0.55f, spread * std::sqrt(grow * sustain));
+                    auto &params = mFirePass->params;
+                    params.jets[params.count++] = {
+                        fra::Vec4(inst.origin, inst.age),
+                        fra::Vec4(fra::Normalize(inst.dir), reach),
+                        {radius, sustain, inst.hit ? Smooth((grow - 0.85f) / 0.15f) : 0.f, 0.f}
+                    };
                     break;
                 }
+                // Missing pass or more simultaneous jets than the shader can hold.
                 DrawBeam(bb, inst.origin, inst.dir, inst.length, inst.hit, inst.age,
                          inst.duration, {1.0f, 0.95f, 0.6f, 1.0f}, {1.0f, 0.4f, 0.1f, 1.0f},
                          right, up);
@@ -1098,6 +1137,9 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 break;
             }
         });
+
+    if(mFirePass)
+        mFirePass->SetEnabled(mFirePass->params.count != 0);
 
     // Stun stars: three stars orbit the head for as long as the stun lasts.
     mRegistry->CreateMutation()->Each(

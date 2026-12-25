@@ -251,38 +251,7 @@
       "audioSource": null,
       "audioListener": null,
       "billboard": null,
-      "particles": {
-        "velocity": [
-          0.0,
-          1.05,
-          0.0
-        ],
-        "velocityJitter": [
-          0.15,
-          0.24,
-          0.15
-        ],
-        "spawnRate": 42.0,
-        "lifetime": 0.29,
-        "size0": 0.235,
-        "size1": 0.035,
-        "color0": [
-          1.0,
-          1.0,
-          1.0,
-          0.96
-        ],
-        "color1": [
-          1.0,
-          0.48,
-          0.18,
-          0.0
-        ],
-        "blend": "Alpha",
-        "texture": "Textures/VFX/tail_flame.png",
-        "maxParticles": 40,
-        "playing": true
-      },
+      "particles": null,
       "healthBar": null,
       "billboardText": null,
       "postProcess": null,

@@ -181,7 +181,7 @@ namespace
         return v;
     }
 
-    /// Foam / sparks where a beam reached a foe. Outlives the caster and draws nothing itself.
+    /// Foam / dust where a beam reached a foe. Outlives the caster and draws nothing itself.
     Visual BeamImpact(const MoveDef &def, const MoveFxEvent &e)
     {
         Visual v;
@@ -191,23 +191,14 @@ namespace
         v.duration   = 0.3f;
         v.emitUntil  = 0.25f;
         v.hasEmitter = true;
-        if(def.id == "flamethrower")
-        {
-            v.emitter = BurstEmitter(e.normal * 1.5f, fra::Vec3 {1.2f}, 40.0f, 0.3f,
-                                     {1.0f, 0.85f, 0.35f, 1.0f}, {1.0f, 0.3f, 0.05f, 0.0f},
-                                     0.16f, 0.03f, fra::BillboardBlend::Additive);
-        }
-        else
-        {
-            // Water foam; a solar beam's impact reads as green dust.
-            const bool grass = def.id == "solar_beam";
-            v.emitter = BurstEmitter(e.normal * 1.5f, fra::Vec3 {1.2f}, 40.0f, 0.3f,
-                                     grass ? fra::Vec4 {0.7f, 1.0f, 0.5f, 0.9f}
-                                           : fra::Vec4 {0.85f, 0.95f, 1.0f, 0.9f},
-                                     grass ? fra::Vec4 {0.3f, 0.7f, 0.2f, 0.0f}
-                                           : fra::Vec4 {0.3f, 0.6f, 1.0f, 0.0f},
-                                     0.12f, 0.02f, fra::BillboardBlend::Alpha);
-        }
+        // Water foam; a solar beam's impact reads as green dust.
+        const bool grass = def.id == "solar_beam";
+        v.emitter = BurstEmitter(e.normal * 1.5f, fra::Vec3 {1.2f}, 40.0f, 0.3f,
+                                 grass ? fra::Vec4 {0.7f, 1.0f, 0.5f, 0.9f}
+                                       : fra::Vec4 {0.85f, 0.95f, 1.0f, 0.9f},
+                                 grass ? fra::Vec4 {0.3f, 0.7f, 0.2f, 0.0f}
+                                       : fra::Vec4 {0.3f, 0.6f, 1.0f, 0.0f},
+                                 0.12f, 0.02f, fra::BillboardBlend::Alpha);
         return v;
     }
 
@@ -307,7 +298,8 @@ namespace
         {
             const float length = fra::Length(e.end - e.origin);
             Spawn(registry, BeamVisual(def, e, e.author, std::max(0.5f, length), true));
-            Spawn(registry, BeamImpact(def, e));
+            if(def.id != "flamethrower")
+                Spawn(registry, BeamImpact(def, e));
             return;
         }
 
@@ -617,7 +609,7 @@ void MoveFxSystem::Update(float deltaTime)
     if(mAssets)
     {
         mRegistry->CreateMutation()->Each(
-            [&](fr::Entity entity, fg::LightComponent &light, fg::ParticleEmitterComponent &particles,
+            [&](fr::Entity entity, fg::LightComponent &light,
                 fg::TransformComponent &transform, fg::NameComponent &name) {
                 if(name.name != "CharmanderTailFlame")
                     return;
@@ -644,7 +636,6 @@ void MoveFxSystem::Update(float deltaTime)
 
                     const float flicker = std::sin(anim.timeSec * 21.f) + 0.5f * std::sin(anim.timeSec * 37.f);
                     light.intensity = 0.48f + 0.055f * flicker;
-                    particles.runtime.velocity.y = 1.05f + 0.12f * flicker;
                 });
             });
     }
