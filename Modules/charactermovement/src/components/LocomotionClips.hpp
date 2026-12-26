@@ -2,7 +2,7 @@
 
 #include <string>
 
-/// Per-entity clip names for the locomotion state machine (CharacterMovementSystem).
+/// Per-entity clip names for the locomotion state machine (CharacterMotorSystem).
 /// Without this component the entity uses the CharacterRed.glb defaults. With it, each
 /// empty field falls back to `idle`, and to the Red default if `idle` is empty too.
 /// `idleBreaker` is the exception: empty disables the idle fidget entirely.
@@ -19,6 +19,9 @@ struct LocomotionClips
     std::string jumpApex;
     std::string jumpFall;
     std::string jumpLand;
+    /// Empty falls back to idle / walk (the Gen1 GLBs have no swim clips).
+    std::string swimIdle;
+    std::string swimForward;
 
     /// Optional ground transitions. Empty = not available: the state machine skips the
     /// transition and keeps the plain Idle/Walk/Run behaviour (physics never waits for them).

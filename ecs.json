@@ -9,7 +9,8 @@
       "systems": [
         "fg::AudioSystem",
         "fg::NavigationSystem",
-        "CharacterMovementSystem",
+        "TrainerMovementSystem",
+        "PokemonMovementSystem",
         "ThirdPersonCameraSystem",
         "PokemonStatsSystem",
         "StaminaRegenSystem",

@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure animation-sync math shared by the player (CharacterMovementSystem) and the wild
+// Pure animation-sync math shared by the player (TrainerMovementSystem / PokemonMovementSystem) and the wild
 // Pokémon (WildLocomotionSystem). Freya math/<cmath> only, so it is unit-testable.
 
 #include <algorithm>

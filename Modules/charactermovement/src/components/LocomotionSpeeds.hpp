@@ -15,6 +15,9 @@ struct LocomotionSpeeds
     float runExit;
     /// Fastest playback of a cycle before the feet are allowed to slide instead.
     float maxRate;
+    /// In water (Swim_Forward plays at rate 1 at `swim`).
+    float swim;
+    float swimSprint;
 };
 
 /// CharacterRed.glb as scaled in Scenes/main.json (0.92 * 2.649). Clip speeds were measured
@@ -22,10 +25,12 @@ struct LocomotionSpeeds
 inline constexpr LocomotionSpeeds kTrainerSpeeds {
     .walk = 2.1f, .run = 7.0f, .crouch = 1.2f,
     .walkClip = 1.34f, .runClip = 3.46f, .crouchClip = 0.76f,
-    .runEnter = 3.5f, .runExit = 3.0f, .maxRate = 1.6f};
+    .runEnter = 3.5f, .runExit = 3.0f, .maxRate = 1.6f,
+    .swim = 2.2f, .swimSprint = 3.5f};
 
 /// Controlled Pokémon (entities with LocomotionClips).
 inline constexpr LocomotionSpeeds kPokemonSpeeds {
     .walk = 4.0f, .run = 7.0f, .crouch = 2.0f,
     .walkClip = 4.0f, .runClip = 7.0f, .crouchClip = 2.0f,
-    .runEnter = 5.0f, .runExit = 4.5f, .maxRate = 1.35f};
+    .runEnter = 5.0f, .runExit = 4.5f, .maxRate = 1.35f,
+    .swim = 3.0f, .swimSprint = 4.5f};

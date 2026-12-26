@@ -11,14 +11,22 @@
 
 #include "components/Locomotion.hpp"
 #include "components/SprintDash.hpp"
+#include "components/CharacterControllerComponent.hpp"
 #include "components/LocomotionClips.hpp"
+#include "components/LocomotionSpeeds.hpp"
+#include "components/Swimming.hpp"
+#include "OceanStyle.hpp"
+
+#include <Frigga/ECS/Components/NameComponent.hpp>
+#include <Frigga/Scene/Scene.hpp>
 
 #include <cstdint>
+#include <optional>
 #include <random>
 #include <string>
 #include <vector>
 
-/// Player locomotion states. Each one maps to a clip on Models/CharacterRed.glb.
+/// Locomotion states. Each one maps to a clip (CharacterRed.glb names by default).
 enum class LocoState : std::uint8_t
 {
     Idle,
@@ -39,20 +47,37 @@ enum class LocoState : std::uint8_t
     StartRun,
     StopWalk,
     StopRun,
+    SwimIdle,
+    SwimForward,
 };
 
-class CharacterMovementSystem: public fr::System
+/// Shared body motor: physics movement, swimming and the animation state machine. It is not
+/// registered by itself; TrainerMovementSystem and PokemonMovementSystem decide which bodies
+/// they drive, with which controls, and keep separate state.
+class CharacterMotorSystem: public fr::System
 {
   public:
-    CharacterMovementSystem(const skr::Arc<fr::Registry> &registry,
-                            const skr::Arc<fg::Input> &input,
-                            const skr::Arc<fg::Physics> &physics,
-                            const skr::Arc<fg::AnimationController> &animation,
-                            const skr::Arc<fg::AssetRegistry> &assets);
+    CharacterMotorSystem(const skr::Arc<fr::Registry> &registry,
+                         const skr::Arc<fg::Input> &input,
+                         const skr::Arc<fg::Physics> &physics,
+                         const skr::Arc<fg::AnimationController> &animation,
+                         const skr::Arc<fg::AssetRegistry> &assets,
+                         const skr::Arc<fg::Scene> &scene);
 
     void Update(float deltaTime) override;
 
-  private:
+  protected:
+    /// What one body is asked to do this frame. The default is "stand still".
+    struct Command
+    {
+        float horizontal    = 0.0f;
+        float vertical      = 0.0f;
+        bool  jump          = false;
+        bool  crouch        = false;
+        bool  sprint        = false;
+        bool  sprintPressed = false; ///< Press edge, for the dash double-tap.
+    };
+
     /// Per-frame facts the animation state machine decides from.
     struct Frame
     {
@@ -63,6 +88,7 @@ class CharacterMovementSystem: public fr::System
         bool  throwReleasing = false;
         bool  moving        = false;
         bool  running       = false;
+        bool  swimming      = false;
         float planarSpeed   = 0.0f;
         float verticalSpeed = 0.0f;
         /// Movement command is non-zero this frame, and for how long it has been held / released.
@@ -74,6 +100,39 @@ class CharacterMovementSystem: public fr::System
         int   turnSide      = 0; ///< Resolved in UpdateAnimation: 0 none, +1 positive error, -1 negative.
     };
 
+    // --- Control scheme, one per derived system ------------------------------------------
+
+    /// Command for @p entity, or nothing if this system does not drive it. Called once for
+    /// every character body each frame.
+    [[nodiscard]] virtual std::optional<Command>
+    CommandFor(fr::Entity entity, const fg::NameComponent &name, const Command &input) = 0;
+    /// Adds this scheme's own buttons to the movement / jump / sprint already read.
+    virtual void ReadExtraInput(Command &) {}
+
+    [[nodiscard]] virtual const LocomotionSpeeds  &Speeds() const = 0;
+    [[nodiscard]] virtual const Swimming::Profile &SwimProfile() const = 0;
+    [[nodiscard]] virtual bool                     CanDash() const { return false; }
+    /// Species limits, throw facing and other per-scheme tweaks before the locomotion step.
+    virtual void ShapeStep(fr::Entity, const CharacterControllerComponent &,
+                           Locomotion::Settings &, Locomotion::Input &)
+    {
+    }
+    /// Extra animation layers on top of locomotion.
+    virtual void UpdateOverlay(fr::Entity, const Frame &) {}
+    virtual void StopOverlay() {}
+
+    skr::Arc<fg::Input>               mInput;
+    skr::Arc<fg::Physics>             mPhysics;
+    skr::Arc<fg::AnimationController> mAnimation;
+
+  private:
+    [[nodiscard]] Command ReadInput();
+    /// First enabled ocean in the scene.
+    [[nodiscard]] std::optional<ocean::OceanParams> FindOcean() const;
+    void Drive(fr::Entity entity, CharacterControllerComponent &controller, const Command &command,
+               const fra::Quat *cameraRotation, const std::optional<ocean::OceanParams> &sea,
+               float deltaTime);
+
     [[nodiscard]] fr::Entity FindAnimator(fr::Entity player) const;
     [[nodiscard]] float      ClipDuration(const std::string &modelSource,
                                           const std::string &clipName) const;
@@ -84,9 +143,6 @@ class CharacterMovementSystem: public fr::System
     void UpdateAnimation(fr::Entity animator, const Frame &frame, float deltaTime,
                          const LocomotionClips *clips);
     void EnterState(fr::Entity animator, LocoState next, const LocomotionClips *clips);
-    /// Throw poses run on an upper-body layer, so the legs keep following the locomotion.
-    void UpdateThrowLayer(fr::Entity animator, const Frame &frame);
-    void StopThrowLayer();
     /// True if the optional transition @p state has a clip that has not failed to start.
     [[nodiscard]] bool TransitionAvailable(LocoState state, const LocomotionClips *clips) const;
     /// Where a running Turn/Start/Stop transition goes this frame (self = keep playing).
@@ -95,19 +151,16 @@ class CharacterMovementSystem: public fr::System
     /// Drops every timer / cached clip tied to the previous model or control owner.
     void ResetAnimationState();
 
-    skr::Arc<fg::Input>               mInput;
-    skr::Arc<fg::Physics>             mPhysics;
-    skr::Arc<fg::AnimationController> mAnimation;
     skr::Arc<fg::AssetRegistry>       mAssets;
+    skr::Arc<fg::Scene>               mScene;
 
+    bool        mSwimming = false;
     bool        mSprintToggled = false;
     bool        mSprintButtonHeld = false;
     bool        mSprintHeld = false;
     Locomotion::SprintDash mDash {};
     LocoState   mState           = LocoState::Idle;
     std::string mCurrentClip;
-    fr::Entity  mThrowAnimator   = fr::NullEntity; ///< Owner of the active throw layer.
-    std::string mThrowClip;
     float       mJumpStartTimer  = 0.0f;
     float       mIdleTimer       = 0.0f;
     float       mIntentTime      = 0.0f;

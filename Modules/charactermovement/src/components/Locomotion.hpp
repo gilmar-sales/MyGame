@@ -1,6 +1,6 @@
 #pragma once
 
-// Pure locomotion math shared by the player (CharacterMovementSystem) and the wild AI
+// Pure locomotion math shared by the player (CharacterMotorSystem) and the wild AI
 // (WildAISystem). No engine dependencies: only the header-only Freya math module and <cmath>, so it is unit-testable.
 //
 // Conventions
@@ -24,6 +24,7 @@ namespace Locomotion
         Ground,
         Crouch,
         Air,
+        Swim,
     };
 
     struct Settings
@@ -40,6 +41,9 @@ namespace Locomotion
         float turnRun    = 360.0f; ///< deg/s at runSpeed
         float turnCrouch = 270.0f;
         float turnAir    = 180.0f;
+        float turnSwim   = 200.0f;
+
+        float swimControl = 0.45f; ///< fraction of groundAccel / brakeDecel in water
 
         /// Speed scale vs. heading error (frontal locomotion): 100% up to full, 0 from none.
         float fullSpeedAngleDeg = 30.0f;
@@ -77,6 +81,7 @@ namespace Locomotion
             s.turnRun *= p.turnMul;
             s.turnCrouch *= p.turnMul;
             s.turnAir *= p.turnMul;
+            s.turnSwim *= p.turnMul;
         }
         return s;
     }
@@ -194,6 +199,10 @@ namespace Locomotion
         if(mode == Mode::Crouch)
         {
             return Radians(s.turnCrouch);
+        }
+        if(mode == Mode::Swim)
+        {
+            return Radians(s.turnSwim);
         }
         float deg;
         if(speed <= 0.0f)
@@ -337,6 +346,10 @@ namespace Locomotion
             {
                 const float desiredSpeed = std::sqrt(desired.x * desired.x + desired.y * desired.y);
                 accel = desiredSpeed < curSpeed - 1e-4f ? s.brakeDecel : s.groundAccel;
+                if(in.mode == Mode::Swim)
+                {
+                    accel *= s.swimControl;
+                }
             }
             st.velocity  = ApproachVector(st.velocity, desired, accel * h);
             st.commanded = st.velocity;

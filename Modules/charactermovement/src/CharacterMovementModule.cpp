@@ -1,4 +1,5 @@
-#include "systems/CharacterMovementSystem.hpp"
+#include "systems/PokemonMovementSystem.hpp"
+#include "systems/TrainerMovementSystem.hpp"
 #include "components/CharacterControllerComponent.hpp"
 #include "components/LocomotionClips.hpp"
 #include "components/LocomotionTuning.hpp"
@@ -38,5 +39,6 @@ FRI_MODULE(module)
                                                    "Character Controller", DrawCharacterController)
           .Component<LocomotionClips>("LocomotionClips", "Locomotion Clips")
           .Component<LocomotionTuning>("LocomotionTuning", "Locomotion Tuning")
-          .System<CharacterMovementSystem>();
+          .System<TrainerMovementSystem>()
+          .System<PokemonMovementSystem>();
 }

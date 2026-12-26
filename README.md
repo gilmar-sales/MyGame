@@ -19,6 +19,18 @@ Frigga project (3d template).
 
 The game starts in `Scenes/menu.json` (module `Modules/mainmenu`), which offers Play, Options and Quit; Play loads `Scenes/Kanto.json`. Player options are saved to `settings.cfg` in the project root and override `graphics.json`; delete it to go back to the defaults. To skip the menu, run the game with `--scene Scenes/Kanto.json`.
 
+## Character control and swimming
+
+The trainer and the controlled Pokémon have separate systems in `Modules/charactermovement`, on top of a shared motor (`CharacterMotorSystem`):
+
+| | Trainer (`TrainerMovementSystem`) | Pokémon (`PokemonMovementSystem`) |
+| --- | --- | --- |
+| Move, sprint, jump, swim | yes | yes |
+| Crouch, ball throwing | yes | no |
+| Dash (double-tap sprint) | no | yes |
+
+Swimming starts when the water of the scene's `OceanStyle` entity gets deep enough and ends when the body stands in the shallows. Sprint swims faster (uses stamina) and Jump hops out at the surface. Depths are in `components/Swimming.hpp`; `pokemon/src/systems/OceanWaves.hpp` mirrors the wave formula in `Resources/Shaders/Ocean/ocean.inc`.
+
 ## Branding and publishing metadata
 
 The `publish` section of `frigga.project` controls the executable identity: `displayName`, `executableName`, `publisher`, `copyright`, `version`, and `identifier`. Optional platform icons can be set with `iconWindows` (`.ico`), `iconLinux` (`.png`), and `iconMacOS` (`.icns`).

@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        -489.2780456542969,
-        9.575066566467285,
-        256.40313720703125
+        -477.45513916015625,
+        6.037483215332031,
+        243.96084594726562
       ],
       "scale": [
         1.0,
@@ -13,13 +13,13 @@
         1.0
       ],
       "rotation": [
-        0.9705990552902222,
-        -0.05868636816740036,
-        -0.23301257193088531,
-        -0.014088887721300125
+        0.8959414958953857,
+        -0.04993661493062973,
+        0.44067221879959106,
+        0.02456151321530342
       ]
     },
-    "fovDegrees": 50.0,
+    "fovDegrees": 50.101688385009766,
     "nearPlane": 0.5,
     "farPlane": 2500.0
   },
@@ -33,16 +33,21 @@
       "name": "Terrain",
       "visible": true,
       "locked": false
+    },
+    {
+      "name": "Town Positions",
+      "visible": true,
+      "locked": false
     }
   ],
   "entities": [
     {
-      "name": "Pallet",
+      "name": "ArvoreJovemFolhas",
       "transform": {
         "position": [
-          -428.625,
-          6.313600063323975,
-          237.09677124023438
+          -481.26263427734375,
+          4.28339958190918,
+          242.02647399902344
         ],
         "scale": [
           1.0,
@@ -79,12 +84,12 @@
       "childOf": null
     },
     {
-      "name": "Viridian",
+      "name": "ArvoreJovemFolhas",
       "transform": {
         "position": [
-          -424.48370361328125,
-          11.98748779296875,
-          33.19355010986328
+          0.0,
+          0.0,
+          0.0
         ],
         "scale": [
           1.0,
@@ -98,8 +103,48 @@
           0.0
         ]
       },
-      "mesh": null,
-      "material": null,
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Vegetacao/ArvoreJovemFolhas.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Vegetacao/ArvoreJovemFolhas.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.029999999329447746,
+        "alphaMode": "mask",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Vegetacao/ArvoreJovemFolhas.glb#0"
+      },
       "camera": null,
       "light": null,
       "rigidBody": null,
@@ -118,385 +163,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Pewter",
-      "transform": {
-        "position": [
-          -463.8260803222656,
-          18.462196350097656,
-          -341.4193420410156
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Indigo Plateau",
-      "transform": {
-        "position": [
-          -693.66845703125,
-          53.95527648925781,
-          -497.9032287597656
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Celadon",
-      "transform": {
-        "position": [
-          8.282608985900879,
-          8.650033950805664,
-          -156.48387145996094
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Saffron",
-      "transform": {
-        "position": [
-          279.5380554199219,
-          12.561226844787598,
-          -177.8225860595703
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Cerulean",
-      "transform": {
-        "position": [
-          277.4673767089844,
-          5.819222927093506,
-          -388.8387145996094
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Lavender",
-      "transform": {
-        "position": [
-          571.5,
-          23.019393920898438,
-          -135.14515686035156
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Vermilion",
-      "transform": {
-        "position": [
-          269.1847839355469,
-          13.952849388122559,
-          92.46774291992188
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Fuchsia",
-      "transform": {
-        "position": [
-          91.10869598388672,
-          12.104677200317383,
-          388.8387145996094
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Cinnabar",
-      "transform": {
-        "position": [
-          -432.76629638671875,
-          8.100709915161133,
-          588.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
+      "childOf": 0
     },
     {
       "name": "Ponte da Ciclovia",
@@ -580,7 +247,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 11
+      "childOf": 2
     },
     {
       "name": "Pista norte",
@@ -683,7 +350,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 12
+      "childOf": 3
     },
     {
       "name": "Pista leste",
@@ -786,7 +453,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 12
+      "childOf": 3
     },
     {
       "name": "Guarda-corpos",
@@ -828,7 +495,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 11
+      "childOf": 2
     },
     {
       "name": "Oeste",
@@ -931,7 +598,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 15
+      "childOf": 6
     },
     {
       "name": "Norte interno",
@@ -1034,7 +701,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 15
+      "childOf": 6
     },
     {
       "name": "Leste interno",
@@ -1137,7 +804,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 15
+      "childOf": 6
     },
     {
       "name": "Sul",
@@ -1240,7 +907,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 15
+      "childOf": 6
     },
     {
       "name": "Pilares",
@@ -1282,7 +949,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 11
+      "childOf": 2
     },
     {
       "name": "Pilar 01",
@@ -1385,7 +1052,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 02",
@@ -1488,7 +1155,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 03",
@@ -1591,7 +1258,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 04",
@@ -1694,7 +1361,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 05",
@@ -1797,7 +1464,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 06",
@@ -1900,7 +1567,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 07",
@@ -2003,7 +1670,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 08",
@@ -2106,7 +1773,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 09",
@@ -2209,7 +1876,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 10",
@@ -2312,7 +1979,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 11",
@@ -2415,7 +2082,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 12",
@@ -2518,7 +2185,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 13",
@@ -2621,7 +2288,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 14",
@@ -2724,7 +2391,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 15",
@@ -2827,7 +2494,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 16",
@@ -2930,7 +2597,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 17",
@@ -3033,7 +2700,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 18",
@@ -3136,7 +2803,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 19",
@@ -3239,7 +2906,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 20",
@@ -3342,7 +3009,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 21",
@@ -3445,7 +3112,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 22",
@@ -3548,7 +3215,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 23",
@@ -3651,7 +3318,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Pilar 24",
@@ -3754,7 +3421,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 20
+      "childOf": 11
     },
     {
       "name": "Terrain",
@@ -4004,6 +3671,979 @@
       "childOf": null
     },
     {
+      "name": "ArbustoFolhas.glb",
+      "transform": {
+        "position": [
+          -452.66912841796875,
+          5.458637714385986,
+          159.90878295898438
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Pallet",
+      "childOf": null
+    },
+    {
+      "name": "ArbustoFolhas",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Vegetacao/ArbustoFolhas.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Vegetacao/ArbustoFolhas.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.11999999731779099,
+        "alphaMode": "mask",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": true,
+        "receiveShadows": true,
+        "packedMetallicRoughness": true,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Vegetacao/ArbustoFolhas.glb#0"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 38
+    },
+    {
+      "name": "ArbustoFolhas.glb",
+      "transform": {
+        "position": [
+          -453.07342529296875,
+          5.050533294677734,
+          161.03811645507812
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Pallet",
+      "childOf": null
+    },
+    {
+      "name": "ArbustoFolhas",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Vegetacao/ArbustoFolhas.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Vegetacao/ArbustoFolhas.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.11999999731779099,
+        "alphaMode": "mask",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": true,
+        "receiveShadows": true,
+        "packedMetallicRoughness": true,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Vegetacao/ArbustoFolhas.glb#0"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 40
+    },
+    {
+      "name": "ArbustoFolhas.glb",
+      "transform": {
+        "position": [
+          -453.6400146484375,
+          4.500214576721191,
+          162.38323974609375
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Pallet",
+      "childOf": null
+    },
+    {
+      "name": "ArbustoFolhas",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Vegetacao/ArbustoFolhas.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Vegetacao/ArbustoFolhas.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.11999999731779099,
+        "alphaMode": "mask",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": true,
+        "receiveShadows": true,
+        "packedMetallicRoughness": true,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Vegetacao/ArbustoFolhas.glb#0"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 42
+    },
+    {
+      "name": "ArbustoFolhas.glb",
+      "transform": {
+        "position": [
+          -452.28594970703125,
+          5.942653179168701,
+          158.67898559570312
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Pallet",
+      "childOf": null
+    },
+    {
+      "name": "ArbustoFolhas",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Vegetacao/ArbustoFolhas.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Vegetacao/ArbustoFolhas.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.11999999731779099,
+        "alphaMode": "mask",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": true,
+        "receiveShadows": true,
+        "packedMetallicRoughness": true,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Vegetacao/ArbustoFolhas.glb#0"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 44
+    },
+    {
+      "name": "Vermilion",
+      "transform": {
+        "position": [
+          269.1847839355469,
+          13.952849388122559,
+          92.46774291992188
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Viridian",
+      "transform": {
+        "position": [
+          -424.48370361328125,
+          11.98748779296875,
+          33.19355010986328
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Saffron",
+      "transform": {
+        "position": [
+          279.5380554199219,
+          12.561226844787598,
+          -177.8225860595703
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Pewter",
+      "transform": {
+        "position": [
+          -463.8260803222656,
+          18.462196350097656,
+          -341.4193420410156
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Pallet",
+      "transform": {
+        "position": [
+          -428.625,
+          6.313600063323975,
+          237.09677124023438
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Lavender",
+      "transform": {
+        "position": [
+          571.5,
+          23.019393920898438,
+          -135.14515686035156
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Fuchsia",
+      "transform": {
+        "position": [
+          91.10869598388672,
+          12.104677200317383,
+          388.8387145996094
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Cinnabar",
+      "transform": {
+        "position": [
+          -432.76629638671875,
+          8.100709915161133,
+          588.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Cerulean",
+      "transform": {
+        "position": [
+          277.4673767089844,
+          5.819222927093506,
+          -388.8387145996094
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Celadon",
+      "transform": {
+        "position": [
+          8.282608985900879,
+          8.650033950805664,
+          -156.48387145996094
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
+      "name": "Indigo Plateau",
+      "transform": {
+        "position": [
+          -693.66845703125,
+          53.95527648925781,
+          -497.9031982421875
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "editorLayer": "Town Positions",
+      "childOf": null
+    },
+    {
       "name": "Player",
       "transform": {
         "position": [
@@ -4227,7 +4867,7 @@
       "postProcess": null,
       "userComponents": null,
       "prefabSource": null,
-      "childOf": 47
+      "childOf": 57
     },
     {
       "name": "Main Camera",
@@ -4281,7 +4921,7 @@
               "name": "target",
               "kind": "Entity",
               "boolValue": null,
-              "intValue": 47,
+              "intValue": 57,
               "floatValue": null,
               "stringValue": null,
               "vec": null
