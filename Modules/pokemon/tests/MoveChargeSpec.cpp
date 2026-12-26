@@ -43,3 +43,46 @@ TEST(MoveChargeSpec, Behaviour)
     const auto offset = MoveTrajectory::Flight(full, {1, 0, 0}, full.projectileLife);
     EXPECT_TRUE(offset.x == 18.f);
 }
+
+TEST(MoveChargeSpec, AimWaitsForConfirmOrCancel)
+{
+    MoveCharge::AimInput idle;
+    for(bool &ready : idle.ready)
+        ready = true;
+    auto press = idle;
+    press.pressed[0] = true;
+    auto confirm = idle;
+    confirm.confirm = true;
+    auto cancel = idle;
+    cancel.cancel = true;
+
+    int slot = -1;
+    float charge = 0.f;
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, confirm, 0.1f), -1); // nothing to confirm
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, press, 0.1f), -1);
+    EXPECT_EQ(slot, 0);
+    // Keeps charging with the button released and never casts by itself.
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, idle, 10.f), -1);
+    EXPECT_EQ(charge, 1.f);
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, confirm, 0.1f), 0);
+
+    auto both = confirm;
+    both.cancel = true;
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, both, 0.1f), -1); // cancel wins
+    EXPECT_EQ(slot, -1);
+    EXPECT_EQ(charge, 0.f);
+
+    MoveCharge::StepAim(slot, charge, press, 0.1f);
+    MoveCharge::StepAim(slot, charge, idle, 0.5f);
+    auto other = idle;
+    other.pressed[2] = true;
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, other, 0.1f), -1);
+    EXPECT_EQ(slot, 2);
+    EXPECT_EQ(charge, 0.f);
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, other, 0.1f), 2); // same button confirms
+
+    auto unready = confirm;
+    unready.ready[2] = false;
+    EXPECT_EQ(MoveCharge::StepAim(slot, charge, unready, 0.1f), -1);
+    EXPECT_EQ(slot, -1);
+}

@@ -344,7 +344,7 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
         y += kRowStep + 12.f;
         for(const char *line :
             {"WASD: andar    Shift: correr    Espaço: pular    Ctrl: agachar",
-             "1 a 4: golpes    Tab: equipe    B: mochila    E: curar",
+             "1 a 4: golpes (clique confirma, botão direito cancela)    Tab: equipe    B: mochila    E: curar",
              "Clique: lançar Pokémon    Esc: recolher    M: soltar o cursor"})
         {
             Text(ui, {x, y, 600.f, 28.f}, line, 20.f, kMuted);

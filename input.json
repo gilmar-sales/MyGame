@@ -136,6 +136,16 @@
     "mouseButtons": ["Left"],
     "gamepadButtons": []
     },
+    "ConfirmMove": {
+    "keys": [],
+    "mouseButtons": ["Left"],
+    "gamepadButtons": []
+    },
+    "CancelMove": {
+    "keys": [],
+    "mouseButtons": ["Right"],
+    "gamepadButtons": ["East"]
+    },
     "Fire": {
     "keys": [],
     "mouseButtons": ["Left"],

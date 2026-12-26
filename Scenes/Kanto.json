@@ -3,9 +3,9 @@
   "editorCamera": {
     "transform": {
       "position": [
-        -495.5166015625,
-        23.099395751953125,
-        168.0415802001953
+        -442.55462646484375,
+        8.424386024475098,
+        189.58265686035156
       ],
       "scale": [
         1.0,
@@ -13,10 +13,10 @@
         1.0
       ],
       "rotation": [
-        0.8058975338935852,
-        -0.08954282104969025,
-        -0.5816652774810791,
-        -0.0646284967660904
+        0.9935963749885559,
+        0.005547716747969389,
+        0.11284996569156647,
+        -0.0006300944951362908
       ]
     },
     "fovDegrees": 51.587989807128906,
@@ -3300,130 +3300,6 @@
       "childOf": 9
     },
     {
-      "name": "Pedras.glb",
-      "transform": {
-        "position": [
-          -489.1900329589844,
-          3.834061861038208,
-          221.87850952148438
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Pedras",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": {
-        "primitive": null,
-        "source": "Models/Vegetacao/Pedras.glb",
-        "index": 1,
-        "castShadows": true
-      },
-      "material": {
-        "default": false,
-        "albedo": "Textures/Vegetacao/Pedras.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 1.0,
-        "emissiveFactor": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.0,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0,
-        "runtimeMaterialId": null,
-        "guid": "model:Models/Vegetacao/Pedras.glb#0"
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 34
-    },
-    {
       "name": "PinheiroFolhas.glb",
       "transform": {
         "position": [
@@ -3526,6 +3402,130 @@
         "techniqueId": 0,
         "runtimeMaterialId": null,
         "guid": "model:Models/Vegetacao/PinheiroFolhas.glb#0"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 34
+    },
+    {
+      "name": "Margaridas.glb",
+      "transform": {
+        "position": [
+          -490.0536193847656,
+          3.826724052429199,
+          217.26502990722656
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "Margaridas",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Vegetacao/Margaridas.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Vegetacao/Margaridas.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Vegetacao/Margaridas.glb#0"
       },
       "camera": null,
       "light": null,
@@ -3672,12 +3672,12 @@
       "childOf": 38
     },
     {
-      "name": "Margaridas.glb",
+      "name": "Pedras.glb",
       "transform": {
         "position": [
-          -490.0536193847656,
-          3.826724052429199,
-          217.26502990722656
+          -489.1900329589844,
+          3.834061861038208,
+          221.87850952148438
         ],
         "scale": [
           1.0,
@@ -3714,7 +3714,7 @@
       "childOf": null
     },
     {
-      "name": "Margaridas",
+      "name": "Pedras",
       "transform": {
         "position": [
           0.0,
@@ -3735,13 +3735,13 @@
       },
       "mesh": {
         "primitive": null,
-        "source": "Models/Vegetacao/Margaridas.glb",
+        "source": "Models/Vegetacao/Pedras.glb",
         "index": 1,
         "castShadows": true
       },
       "material": {
         "default": false,
-        "albedo": "Textures/Vegetacao/Margaridas.png",
+        "albedo": "Textures/Vegetacao/Pedras.png",
         "normal": null,
         "roughness": null,
         "emissive": null,
@@ -3773,7 +3773,7 @@
         "packedMetallicRoughness": false,
         "techniqueId": 0,
         "runtimeMaterialId": null,
-        "guid": "model:Models/Vegetacao/Margaridas.glb#0"
+        "guid": "model:Models/Vegetacao/Pedras.glb#0"
       },
       "camera": null,
       "light": null,

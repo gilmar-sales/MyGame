@@ -19,6 +19,43 @@ namespace MoveCharge
         return std::clamp(fraction + std::max(dt, 0.f) / kFullSeconds, 0.f, 1.f);
     }
 
+    struct AimInput
+    {
+        bool pressed[4] {}; // edges of the move buttons
+        bool ready[4] {};   // slot can start right now
+        bool confirm = false;
+        bool cancel = false;
+    };
+
+    /// One tick of the player's aim. A move button starts charging its slot, no need to hold it;
+    /// confirm (or the same button again) casts, cancel drops it, another button switches slot.
+    /// Returns the slot to cast with the current charge, or -1. The caller then clears the aim.
+    inline int StepAim(int &slot, float &charge, const AimInput &input, float dt)
+    {
+        if(slot >= 0 && (input.cancel || !input.ready[slot]))
+        {
+            slot = -1;
+            charge = 0.f;
+            return -1;
+        }
+        for(int i = 0; i < 4; ++i)
+        {
+            if(!input.pressed[i] || !input.ready[i])
+                continue;
+            if(i == slot)
+                return slot;
+            slot = i;
+            charge = 0.f;
+            return -1;
+        }
+        if(slot < 0)
+            return -1;
+        if(input.confirm)
+            return slot;
+        charge = Advance(charge, dt); // full charge never auto-casts
+        return -1;
+    }
+
     // Always scale a catalog copy, never a previous frame's result.
     inline MoveDef Apply(MoveDef move, float fraction)
     {

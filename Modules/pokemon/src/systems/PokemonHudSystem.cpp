@@ -778,11 +778,13 @@ void PokemonHudSystem::drawHud(float deltaTime)
                 label += distance;
             }
             const float x = (ui.LogicalSize().x - 460) / 2;
-            const float y = ui.LogicalSize().y - 194;
-            Card(*ui.GetDraw(), {x, y, 460, 70}, kPanel, kInk);
+            const float y = ui.LogicalSize().y - 216;
+            Card(*ui.GetDraw(), {x, y, 460, 92}, kPanel, kInk);
             Text(*ui.GetDraw(), ui.Style(), {x + 16, y + 6, 428, 30}, label, 19, kWhite);
             Meter(*ui.GetDraw(), {x + 16, y + 41, 428, 16}, field.aimCharge,
                   field.aimCharge >= 1 ? kGold : kBlue);
+            Text(*ui.GetDraw(), ui.Style(), {x + 16, y + 62, 428, 24},
+                 "Botão esquerdo confirma • Botão direito cancela", 17, kMuted);
         }
         ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -110.f});
         {

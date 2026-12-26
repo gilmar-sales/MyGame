@@ -4,6 +4,7 @@
 
 #include "components/MoveFxComponents.hpp"
 #include "components/PokemonComponents.hpp"
+#include "systems/MoveCharge.hpp"
 #include "systems/PokemonCombatUtil.hpp"
 #include "systems/PokemonMovesetUtil.hpp"
 
@@ -46,7 +47,7 @@ void MoveInputSystem::Update(float deltaTime)
     bool pressed[4];
     for(int slot = 0; slot < 4; ++slot)
     {
-        // Separate thresholds keep trigger noise from releasing a charged move.
+        // Separate thresholds keep trigger noise from pressing a button twice.
         const float trigger = triggers[slot] ? mInput->GetAxis(triggers[slot]) : 0.f;
         const bool down = mInput->IsDown(actions[slot]) || trigger >= (mHeld[slot] ? 0.2f : 0.4f);
         pressed[slot] = down && !mHeld[slot];
@@ -58,8 +59,13 @@ void MoveInputSystem::Update(float deltaTime)
         targeting = party.launch.aiming();
     });
 
-    // The cancel button also maps to move 4. Consume its edge when leaving aim.
-    const bool blockMoves = launching || mWasLaunching;
+    // Clicks belong to the bag while it is open.
+    bool bagOpen = false;
+    mRegistry->CreateMutation()->Each(
+        [&](fr::Entity, PokemonInventory &bag) { bagOpen = bagOpen || bag.open; });
+
+    // Throwing shares the mouse buttons. Consume their edges when leaving aim.
+    const bool blockMoves = launching || mWasLaunching || bagOpen;
     mWasLaunching = launching;
     fra::Vec3 aim {};
     mRegistry->CreateMutation()->Each(
@@ -91,43 +97,29 @@ void MoveInputSystem::Update(float deltaTime)
                 return;
             }
 
-            auto ready = [&](int index) {
-                return PokemonCombat::CheckMove(*mRegistry, entity, vitals, moves, combat, index)
-                       == PokemonCombat::MoveReject::None;
-            };
-            if(slot >= 0 && !ready(slot))
+            MoveCharge::AimInput input;
+            for(int i = 0; i < 4; ++i)
             {
-                combat.aimCharge = 0.f;
-                slot = -1;
+                input.pressed[i] = pressed[i];
+                input.ready[i] =
+                    PokemonCombat::CheckMove(*mRegistry, entity, vitals, moves, combat, i) ==
+                    PokemonCombat::MoveReject::None;
             }
-            if(slot < 0)
+            input.confirm = mInput->WasPressed("ConfirmMove");
+            input.cancel = mInput->WasPressed("CancelMove");
+            const int cast = MoveCharge::StepAim(slot, combat.aimCharge, input, deltaTime);
+            if(cast < 0)
             {
-                for(int i = 0; i < 4; ++i)
-                {
-                    if(pressed[i] && ready(i))
-                    {
-                        slot = i;
-                        break;
-                    }
-                }
-            }
-            if(slot < 0)
-            {
-                return;
-            }
-
-            if(mHeld[slot])
-            {
-                shoulder = true;
-                // Count the intervals after the first sample. Full charge never auto-casts.
-                if(!pressed[slot])
-                    combat.aimCharge = MoveCharge::Advance(combat.aimCharge, deltaTime);
+                if(slot >= 0)
+                    shoulder = true;
+                else
+                    combat.aimCharge = 0.f;
                 return;
             }
             const auto direction = fra::Dot(aim, aim) > 1e-6f ? fra::Normalize(aim)
                 : PokemonCombat::ForwardFlat(fg::TransformUtil::GetWorldPose(*mRegistry, entity).rotation);
             shoulder = PokemonCombat::TryStartMove(*mRegistry, entity, vitals, moves, combat,
-                                                   slot, direction, combat.aimCharge);
+                                                   cast, direction, combat.aimCharge);
             if(shoulder && mPhysics)
             {
                 mPhysics->SetCharacterFacing(entity, fra::LookRotation(-direction, fra::Vec3 {0, 1, 0}));

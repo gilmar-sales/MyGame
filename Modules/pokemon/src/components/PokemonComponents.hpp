@@ -92,7 +92,7 @@ struct PokemonCombatState
     float        savedMaxStrength = -1.0f;
     /// Player-only: countdown after KO before respawn (0 = not counting).
     float        koRespawnTimer = 0.0f;
-    // Transient player preview. No move is committed until the button goes up.
+    // Transient player preview. No move is committed until it is confirmed.
     int          aimSlot = -1;
     float        aimCharge = 0.0f;
     float        castCharge = 0.0f; // frozen on release, including delayed hits
