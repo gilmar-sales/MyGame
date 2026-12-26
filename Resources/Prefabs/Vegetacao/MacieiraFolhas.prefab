@@ -1,0 +1,108 @@
+{
+  "version": 16,
+  "entities": [
+    {
+      "name": "MacieiraFolhas",
+      "transform": {
+        "position": [
+          -491.23577880859375,
+          3.749117851257324,
+          223.212158203125
+        ],
+        "scale": [
+          1.4700000286102295,
+          1.4700000286102295,
+          1.4700000286102295
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Vegetacao/MacieiraFolhas.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Vegetacao/MacieiraFolhas.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 1.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "model:Models/Vegetacao/MacieiraFolhas.glb#0"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": {
+        "motion": "Static",
+        "shape": "Capsule",
+        "halfExtents": [
+          0.5,
+          0.5,
+          0.5
+        ],
+        "radius": 1.5399999618530273,
+        "height": 1.0,
+        "mass": 1.0,
+        "friction": 0.5,
+        "restitution": 0.0,
+        "collisionLayer": 0,
+        "collideWithLayers": 65535,
+        "isSensor": false,
+        "centerOffset": [
+          0.0,
+          1.440000057220459,
+          0.0
+        ]
+      },
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    }
+  ]
+}

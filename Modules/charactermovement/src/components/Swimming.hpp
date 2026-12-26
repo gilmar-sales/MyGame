@@ -15,10 +15,10 @@ namespace Swimming
         float moveImmersion; ///< Floating submersion while swimming (horizontal pose).
     };
 
-    /// CharacterRed.glb as scaled in the scenes: neck at ~1.8 upright, ~1.26 swimming. The depths
+    /// CharacterRed.glb as scaled in the scenes: shoulders at ~1.8 upright, neck at ~1.26 swimming. The depths
     /// are high so that treading water never happens where the feet reach the bottom too soon.
     inline constexpr Profile kTrainer {
-        .enterDepth = 2.0f, .exitDepth = 1.85f, .idleImmersion = 2.15f, .moveImmersion = 1.15f};
+        .enterDepth = 1.75f, .exitDepth = 1.6f, .idleImmersion = 1.75f, .moveImmersion = 1.15f};
 
     /// Controlled Pokémon (1 m sphere body).
     inline constexpr Profile kPokemon {
