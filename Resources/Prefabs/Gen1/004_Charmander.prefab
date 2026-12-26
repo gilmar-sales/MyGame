@@ -1,18 +1,18 @@
 {
-  "version": 10,
+  "version": 16,
   "entities": [
     {
       "name": "004_Charmander",
       "transform": {
         "position": [
-          0.0,
-          0.0,
-          0.0
+          -456.0577087402344,
+          14.973535537719727,
+          140.97137451171875
         ],
         "scale": [
-          1.763529658317566,
-          1.763529658317566,
-          1.763529658317566
+          1.040482521057129,
+          1.040482521057129,
+          1.040482521057129
         ],
         "rotation": [
           1.0,
@@ -29,7 +29,7 @@
       "animator": {
         "modelSource": "Models/Gen1/004_Charmander.glb",
         "clipName": "",
-        "timeSec": 0.6831734776496887,
+        "timeSec": 1.2247755527496338,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -47,6 +47,11 @@
       },
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,
@@ -124,6 +129,11 @@
       "animator": null,
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,
@@ -201,6 +211,11 @@
       "animator": null,
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,
@@ -215,7 +230,7 @@
       "transform": {
         "position": [
           0.0,
-          0.135,
+          0.13500000536441803,
           -0.5
         ],
         "scale": [
@@ -237,19 +252,26 @@
         "type": "Point",
         "color": [
           1.0,
-          0.24,
-          0.035
+          0.23999999463558197,
+          0.03500000014901161
         ],
-        "radius": 1.35,
-        "intensity": 0.48,
+        "radius": 1.350000023841858,
+        "intensity": 0.47999998927116394,
         "innerAngleDegrees": 25.0,
         "outerAngleDegrees": 35.0,
+        "halfWidth": 1.0,
+        "halfHeight": 1.0,
         "castShadows": false
       },
       "rigidBody": null,
       "animator": null,
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,

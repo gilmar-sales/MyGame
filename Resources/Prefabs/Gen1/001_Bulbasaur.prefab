@@ -1,18 +1,18 @@
 {
-  "version": 9,
+  "version": 16,
   "entities": [
     {
-      "name": "Bulbasaur",
+      "name": "001_Bulbasaur",
       "transform": {
         "position": [
-          0.0,
-          0.0,
-          0.0
+          -455.3377990722656,
+          14.951904296875,
+          140.73353576660156
         ],
         "scale": [
-          1.0,
-          1.0,
-          1.0
+          0.8161998987197876,
+          0.8161998987197876,
+          0.8161998987197876
         ],
         "rotation": [
           1.0,
@@ -29,7 +29,7 @@
       "animator": {
         "modelSource": "Models/Gen1/001_Bulbasaur.glb",
         "clipName": "",
-        "timeSec": 0.6749950051307678,
+        "timeSec": 0.6498889327049255,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -47,6 +47,11 @@
       },
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,
@@ -124,6 +129,11 @@
       "animator": null,
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,
@@ -201,6 +211,11 @@
       "animator": null,
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,
@@ -278,6 +293,11 @@
       "animator": null,
       "audioSource": null,
       "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
       "billboard": null,
       "particles": null,
       "healthBar": null,
