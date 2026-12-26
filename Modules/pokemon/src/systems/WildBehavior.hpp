@@ -18,6 +18,8 @@ namespace WildBehavior
     // --- Tunables (starting values from plans/ia-selvagens.md; validate in game) ---
     /// Leaving the alert needs this multiple of the entry radius (hysteresis).
     inline constexpr float kExitAlertFactor = 1.3f;
+    /// Combat only: target distance (in alert radii) past which contact starts to drop.
+    inline constexpr float kChaseAlertFactor = 2.6f;
     inline constexpr float kProgressWindow  = 0.8f;
     inline constexpr float kProgressMinimum = 0.15f;
     inline constexpr float kBodyRadius      = 0.5f;
@@ -37,9 +39,9 @@ namespace WildBehavior
     {
         switch(personality)
         {
-            case WildPersonality::kAggressive: return 2.0f;
-            case WildPersonality::kPeaceful: return 0.75f;
-            default: return 1.0f;
+            case WildPersonality::kAggressive: return 4.0f;
+            case WildPersonality::kPeaceful: return 1.5f;
+            default: return 2.0f;
         }
     }
 

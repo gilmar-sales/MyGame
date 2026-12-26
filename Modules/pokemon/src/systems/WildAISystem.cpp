@@ -837,7 +837,7 @@ void WildAISystem::Update(float deltaTime) {
                             setState(WildAIState::kReturning, "leash");
                             return;
                         }
-                        if (dist > ai.alertRadius * WildBehavior::kExitAlertFactor) {
+                        if (dist > ai.alertRadius * WildBehavior::kChaseAlertFactor) {
                             ai.loseTimer += dt;
                             if (ai.loseTimer >= WildBehavior::LoseContactSeconds(ai.personality)) {
                                 ai.target = -1;
