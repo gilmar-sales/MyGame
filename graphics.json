@@ -28,7 +28,7 @@
   "ssaoPower": 1.5,
   "ssaoIntensity": 0.5,
   "deferredDebugView": 0,
-  "reverseZ": true,
+  "reverseZ": false,
   "animationQuality": "High",
   "fxaa": false,
   "upscaler": 0,

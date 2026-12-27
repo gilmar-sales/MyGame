@@ -1,5 +1,8 @@
 #include "MainMenuSystem.hpp"
 
+#include "components/PokemonParty.hpp"
+#include "ui/HudTheme.hpp"
+
 #include <Freya/Advanced.hpp>
 #include <Freya/Core/Renderer.hpp>
 #include <Frigga/Graphics/GraphicsConfigIO.hpp>
@@ -15,14 +18,13 @@
 namespace
 {
     constexpr std::string_view kMenuScene    = "menu.json";
+    constexpr std::string_view kMenuScenePath = "Scenes/menu.json";
     constexpr std::string_view kGameScene    = "Scenes/Kanto.json";
     constexpr std::string_view kSettingsFile = "settings.cfg";
 
-    constexpr fra::Vec4 kInk {0.075f, 0.13f, 0.21f, 1.f};
-    constexpr fra::Vec4 kPanel {0.13f, 0.22f, 0.32f, 0.96f};
-    constexpr fra::Vec4 kWhite {1.f};
-    constexpr fra::Vec4 kMuted {0.74f, 0.84f, 0.9f, 1.f};
-    constexpr fra::Vec4 kGold {1.f, 0.81f, 0.24f, 1.f};
+    constexpr std::string_view kPausableScene = "Kanto.json";
+
+    using namespace HudTheme;
 
     constexpr float kRowStep = 44.f;
 
@@ -62,12 +64,12 @@ namespace
         return assets.ResourcesRoot().parent_path() / kSettingsFile;
     }
 
-    void Text(fra::UiContext &ui, fra::UiRect box, std::string_view text, float size,
+    void Label(fra::UiContext &ui, fra::UiRect box, std::string_view text, float size,
               fra::Vec4 color)
     {
         if(ui.Style().font)
         {
-            ui.GetDraw()->Text(box, text, *ui.Style().font, size, color);
+            ui.GetDraw()->Text(box, text, *ui.Style().font, size, color, 0.f, kTextWeight, color);
         }
     }
 
@@ -87,10 +89,17 @@ MainMenuSystem::MainMenuSystem(const skr::Arc<fr::Registry> &registry,
                                const skr::Arc<fg::Input> &input,
                                const skr::Arc<fg::IAudioEngine> &audio,
                                const skr::Arc<fg::SceneLoader> &loader,
-                               const skr::Arc<fg::FrameDispatcher> &dispatcher)
+                               const skr::Arc<fg::FrameDispatcher> &dispatcher,
+                               const skr::Arc<fr::SystemManager> &systems)
     : fr::System(registry), mScene(scene), mAssets(assets), mSimulation(simulation), mInput(input),
-      mAudio(audio), mLoader(loader), mDispatcher(dispatcher)
+      mAudio(audio), mLoader(loader), mDispatcher(dispatcher), mSystems(systems)
 {
+}
+
+MainMenuSystem::~MainMenuSystem()
+{
+    // The conditions are code of this module: none may outlive it.
+    freezeGameplay(false);
 }
 
 void MainMenuSystem::loadSettings()
@@ -199,7 +208,7 @@ bool MainMenuSystem::choiceRow(fra::UiContext &ui, float y, std::string_view id,
                                int &selected)
 {
     const float x = ui.LogicalSize().x * 0.5f - 300.f;
-    Text(ui, {x, y + 4.f, 280.f, 32.f}, label, 20.f, kWhite);
+    Label(ui, {x, y + 4.f, 280.f, 32.f}, label, 20.f, kInk);
     ui.PushParent({x + 300.f, y, 300.f, 32.f});
     const bool changed = ui.ComboBox(id, items, &selected, {300.f, 32.f});
     ui.PopParent();
@@ -212,9 +221,11 @@ void MainMenuSystem::drawTitle(fra::UiContext &ui)
     const float h    = ui.LogicalSize().y;
     const float x    = 96.f;
 
-    draw.Rect({x - 40.f, h * 0.5f - 250.f, 440.f, 500.f}, kPanel, 20.f, 3.f, kInk);
-    Text(ui, {x, h * 0.5f - 210.f, 360.f, 90.f}, "Pokemon", 72.f, kGold);
+    Card(draw, {x - 40.f, h * 0.5f - 250.f, 440.f, 500.f}, 28.f);
+    Label(ui, {x, h * 0.5f - 210.f, 360.f, 90.f}, "Pokemon", 72.f, kInk);
+    draw.Rect({x + 4.f, h * 0.5f - 112.f, 64.f, 6.f}, kAccent, 3.f);
 
+    ui.SetNextVariant("primary");
     if(ButtonAt(ui, {x, h * 0.5f - 60.f, 360.f, 60.f}, "Jogar") &&
        mLoader->Request(kGameScene, {.minimumSeconds = 0.5f}))
     {
@@ -238,20 +249,20 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
     const float top  = ui.LogicalSize().y * 0.5f - 300.f;
     const float x    = cx - 300.f;
 
-    draw.Rect({cx - 340.f, top, 680.f, 600.f}, kPanel, 20.f, 3.f, kInk);
-    Text(ui, {x, top + 20.f, 600.f, 48.f}, "Opções", 38.f, kGold);
+    Card(draw, {cx - 340.f, top, 680.f, 600.f}, 28.f);
+    Label(ui, {x, top + 20.f, 600.f, 48.f}, "Opções", 38.f, kInk);
 
     constexpr std::array<std::string_view, 4> kTabs {"Tela", "Gráficos", "Áudio", "Controles"};
     for(int i = 0; i < static_cast<int>(kTabs.size()); ++i)
     {
         const float tx = x + 152.f * static_cast<float>(i);
+        if(static_cast<int>(mTab) == i)
+        {
+            ui.SetNextVariant("primary");
+        }
         if(ButtonAt(ui, {tx, top + 80.f, 144.f, 40.f}, kTabs[i]))
         {
             mTab = static_cast<Tab>(i);
-        }
-        if(static_cast<int>(mTab) == i)
-        {
-            draw.Rect({tx, top + 124.f, 144.f, 4.f}, kGold, 2.f);
         }
     }
 
@@ -268,8 +279,8 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
         y += kRowStep;
         if(mSettings.fullscreen)
         {
-            Text(ui, {x, y + 4.f, 280.f, 32.f}, "Resolução", 20.f, kMuted);
-            Text(ui, {x + 300.f, y + 4.f, 300.f, 32.f}, "A da área de trabalho", 20.f, kMuted);
+            Label(ui, {x, y + 4.f, 280.f, 32.f}, "Resolução", 20.f, kMuted);
+            Label(ui, {x + 300.f, y + 4.f, 300.f, 32.f}, "A da área de trabalho", 20.f, kMuted);
         }
         else
         {
@@ -345,9 +356,9 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
         for(const char *line :
             {"WASD: andar    Shift: correr    Espaço: pular    Ctrl: agachar",
              "1 a 4: golpes (clique confirma, botão direito cancela)    Tab: equipe    B: mochila    E: curar",
-             "Clique: lançar Pokémon    Esc: recolher    M: soltar o cursor"})
+             "Clique: lançar Pokémon    R: recolher    Esc: pausar    M: soltar o cursor"})
         {
-            Text(ui, {x, y, 600.f, 28.f}, line, 20.f, kMuted);
+            Label(ui, {x, y, 600.f, 28.f}, line, 20.f, kMuted);
             y += 34.f;
         }
     }
@@ -358,10 +369,10 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
         mDirty |= !(mSettings == mDefaults);
         mSettings = mDefaults;
     }
-    if(ButtonAt(ui, {x + 310.f, top + 530.f, 290.f, 48.f}, "Voltar") ||
-       mInput->WasPressed("CancelThrow"))
+    ui.SetNextVariant("primary");
+    if(ButtonAt(ui, {x + 310.f, top + 530.f, 290.f, 48.f}, "Voltar") || mBack)
     {
-        mScreen = Screen::Title;
+        mScreen = homeScreen();
     }
 
     // Sliders change every frame while dragged; apply once the mouse button is up.
@@ -380,7 +391,7 @@ void MainMenuSystem::drawLoading(fra::UiContext &ui)
     if(status.phase == fg::SceneLoadPhase::Failed || status.phase == fg::SceneLoadPhase::Idle)
     {
         // Failed (the engine logs the reason), or cancelled by Stop in the Editor.
-        mScreen = Screen::Title;
+        mScreen = homeScreen();
         return;
     }
 
@@ -388,13 +399,13 @@ void MainMenuSystem::drawLoading(fra::UiContext &ui)
     const auto  size = ui.LogicalSize();
     const float x    = size.x * 0.5f - 240.f;
     const float y    = size.y * 0.5f;
-    draw.Rect({0.f, 0.f, size.x, size.y}, kInk);
-    Text(ui, {x, y - 70.f, 480.f, 60.f}, "Carregando...", 40.f, kWhite);
-    draw.Rect({x, y + 10.f, 480.f, 16.f}, kPanel, 8.f);
+    draw.Fill({0.f, 0.f, size.x, size.y}, {kSurface, kSurfaceEnd, fra::UiGradient::Vertical});
+    Label(ui, {x, y - 70.f, 480.f, 60.f}, "Carregando...", 40.f, kInk);
+    draw.Rect({x, y + 10.f, 480.f, 16.f}, kTrack, 8.f);
     if(status.progress > 0.f)
     {
         // Never narrower than its rounded ends.
-        draw.Rect({x, y + 10.f, std::max(16.f, 480.f * status.progress), 16.f}, kGold, 8.f);
+        draw.Rect({x, y + 10.f, std::max(16.f, 480.f * status.progress), 16.f}, kAccent, 8.f);
     }
 }
 
@@ -414,21 +425,178 @@ void MainMenuSystem::quit()
     }
 }
 
+void MainMenuSystem::drawPause(fra::UiContext &ui)
+{
+    auto       &draw = *ui.GetDraw();
+    const auto  size = ui.LogicalSize();
+    const float x    = size.x * 0.5f - 180.f;
+    const float top  = size.y * 0.5f - 210.f;
+
+    Card(draw, {x - 40.f, top, 440.f, 420.f}, 28.f);
+    Label(ui, {x, top + 28.f, 360.f, 48.f}, "Pausado", 38.f, kInk);
+    draw.Rect({x + 2.f, top + 80.f, 56.f, 6.f}, kAccent, 3.f);
+
+    ui.SetNextVariant("primary");
+    if(ButtonAt(ui, {x, top + 112.f, 360.f, 56.f}, "Continuar") || mBack)
+    {
+        resume();
+        return;
+    }
+    if(ButtonAt(ui, {x, top + 180.f, 360.f, 56.f}, "Gráficos"))
+    {
+        mScreen = Screen::Options;
+        mTab    = Tab::Graphics;
+    }
+    if(ButtonAt(ui, {x, top + 248.f, 360.f, 56.f}, "Voltar ao menu") &&
+       mLoader->Request(kMenuScenePath, {.minimumSeconds = 0.5f}))
+    {
+        // Stays paused until the menu has replaced the game.
+        mScreen = Screen::Loading;
+    }
+    if(ButtonAt(ui, {x, top + 316.f, 360.f, 56.f}, "Sair do jogo"))
+    {
+        quit();
+    }
+}
+
+MainMenuSystem::Screen MainMenuSystem::homeScreen() const
+{
+    return mPaused ? Screen::Pause : Screen::Title;
+}
+
+/// The engine's pause stops physics, animation, audio and input, but gameplay systems keep
+/// ticking. This skips them; rendering and the engine's own systems go on.
+void MainMenuSystem::freezeGameplay(bool frozen)
+{
+    if(frozen == mFrozen || !mSystems)
+    {
+        return;
+    }
+    mFrozen = frozen;
+    mSystems->ForEachRegisteredSystem([this, frozen](fr::SystemId id, std::string_view label) {
+        if(label.starts_with("fg::") || label.starts_with("fr::") ||
+           label.contains("RenderSystem") || label.contains("MainMenuSystem"))
+        {
+            return;
+        }
+        std::function<bool(fr::Registry &)> condition;
+        if(frozen)
+        {
+            condition = [](fr::Registry &) { return false; };
+        }
+        mSystems->SetSystemRunIf(id, std::move(condition));
+    });
+}
+
+void MainMenuSystem::pause()
+{
+    mSimulation->Pause();
+    if(!mSimulation->IsPaused())
+    {
+        return;
+    }
+    mRestoreCursorLock = mInput->IsCursorLocked();
+    mInput->SetCursorLocked(false);
+    freezeGameplay(true);
+    mPaused        = true;
+    mPauseKeyHeld  = true; // The press that paused must be released first.
+    mPauseKeyArmed = false;
+    mScreen        = Screen::Pause;
+}
+
+void MainMenuSystem::resume()
+{
+    mSimulation->Resume();
+    freezeGameplay(false);
+    mPaused = false;
+    mScreen = Screen::Title;
+    mInput->SetCursorLocked(mRestoreCursorLock);
+}
+
+/// Input reports nothing while paused, so the pause keys are read from SDL. Reacts on release,
+/// so the same press is not seen again by the game after resuming.
+bool MainMenuSystem::pauseKeyReleased()
+{
+    bool down = SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_ESCAPE];
+    int  count = 0;
+    if(SDL_JoystickID *pads = SDL_GetGamepads(&count))
+    {
+        for(int i = 0; i < count; ++i)
+        {
+            if(SDL_Gamepad *pad = SDL_GetGamepadFromID(pads[i]))
+            {
+                down |= SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START);
+            }
+        }
+        SDL_free(pads);
+    }
+    mPauseKeyArmed |= down && !mPauseKeyHeld;
+    mPauseKeyHeld = down;
+    const bool released = mPauseKeyArmed && !down;
+    mPauseKeyArmed &= !released;
+    return released;
+}
+
+/// A ball throw uses Esc to cancel, so it must not pause the game too.
+bool MainMenuSystem::partyBusy()
+{
+    bool busy = false;
+    mRegistry->CreateMutation()->Each(
+        [&busy](fr::Entity, PokemonParty &party) { busy |= party.launch.busy(); });
+    return busy;
+}
+
 void MainMenuSystem::Update(float deltaTime)
 {
-    if(!mSimulation->IsPlaying() || mScene->GetPath().filename() != kMenuScene)
+    // Stop, or the Editor's own resume button, ends our pause.
+    if(mPaused && !mSimulation->IsPaused())
     {
-        if(mScreen == Screen::Loading && mSimulation->IsPlaying())
-        {
-            mInput->SetCursorLocked(true); // The game has just loaded.
-        }
+        freezeGameplay(false);
+        mPaused = false;
+        mScreen = Screen::Title;
+    }
+    if(!mSimulation->IsPlaying())
+    {
         mScreen = Screen::Title;
         return;
     }
+
+    const auto scene = mScene->GetPath().filename();
+    if(mPaused && scene == kMenuScene)
+    {
+        resume(); // "Back to the menu" has finished loading.
+    }
+
     const auto &renderer = mScene->GetRenderer();
     const auto &window   = mScene->GetWindow();
     if(!renderer || !window)
     {
+        return;
+    }
+
+    if(!mPaused && scene != kMenuScene)
+    {
+        if(mScreen == Screen::Loading)
+        {
+            mInput->SetCursorLocked(true); // The game has just loaded.
+        }
+        mScreen = Screen::Title;
+        if(scene != kPausableScene)
+        {
+            return;
+        }
+        // Last frame's state: the throw may have been cancelled by this same key press.
+        const bool wasBusy = mPartyBusy;
+        mPartyBusy         = partyBusy();
+        if(!wasBusy && mInput->WasPressed("Pause"))
+        {
+            if(!mInitialised)
+            {
+                mInitialised = true;
+                loadSettings(); // Started straight into the game.
+            }
+            pause(); // Drawn from the next frame: the HUD owns this one.
+        }
         return;
     }
 
@@ -438,6 +606,7 @@ void MainMenuSystem::Update(float deltaTime)
         loadSettings();
     }
     mInput->SetCursorLocked(false);
+    mBack = mPaused ? pauseKeyReleased() : mInput->WasPressed("CancelThrow");
 
     const auto    viewport = fra::Advanced(*renderer).GetViewportImage();
     std::uint32_t width    = viewport.valid ? viewport.width : window->GetWidth();
@@ -450,29 +619,20 @@ void MainMenuSystem::Update(float deltaTime)
 
     // The context is shared with the HUD: theme it for this frame only.
     const fra::UiStyle previousStyle = ui.Style();
-    auto &vars = ui.Style().vars;
-    vars[static_cast<std::size_t>(fra::UiVar::FontSizeSmall)] = 22.f;
-    vars[static_cast<std::size_t>(fra::UiVar::Rounding)]      = 8.f;
-    auto &colors = ui.Style().colors;
-    const auto color = [&colors](fra::UiCol slot, fra::Vec4 value) {
-        colors[static_cast<std::size_t>(slot)] = value;
-    };
-    color(fra::UiCol::Button, {0.2f, 0.33f, 0.47f, 1.f});
-    color(fra::UiCol::ButtonHovered, {0.27f, 0.46f, 0.64f, 1.f});
-    color(fra::UiCol::ButtonActive, {0.16f, 0.27f, 0.39f, 1.f});
-    color(fra::UiCol::FrameBg, kInk);
-    color(fra::UiCol::PanelBg, kInk);
-    color(fra::UiCol::Text, kWhite);
-    color(fra::UiCol::SliderGrab, kGold);
-    color(fra::UiCol::CheckMark, kGold);
-    color(fra::UiCol::ListSelected, {0.27f, 0.46f, 0.64f, 1.f});
-    color(fra::UiCol::FocusRing, kGold);
+    ApplyWidgetTheme(ui.Style());
+    ui.Style().Var(fra::UiVar::FontSizeSmall) = 22.f;
     if(const auto *font = mAssets->FindFont("Fonts/OpenSans.ttf"))
     {
         ui.Style().font = font;
     }
 
     ui.Begin(deltaTime, {width, height});
+    if(mPaused && mScreen != Screen::Loading)
+    {
+        const auto size = ui.LogicalSize();
+        ui.GetDraw()->RequestSceneBlur(10.f);
+        ui.GetDraw()->Rect({0.f, 0.f, size.x, size.y}, {0.02f, 0.03f, 0.07f, 0.35f});
+    }
     switch(mScreen)
     {
     case Screen::Title:
@@ -483,6 +643,9 @@ void MainMenuSystem::Update(float deltaTime)
         break;
     case Screen::Loading:
         drawLoading(ui);
+        break;
+    case Screen::Pause:
+        drawPause(ui);
         break;
     }
     ui.End();

@@ -14,11 +14,13 @@
 #include <Freyr/Freyr.hpp>
 #include <Skirnir/Skirnir.hpp>
 
+#include <Freyr/Core/SystemManager.hpp>
+
 #include <filesystem>
 #include <span>
 #include <string_view>
 
-/// Title screen and options, active while Scenes/menu.json is the loaded scene.
+/// Title screen and options on Scenes/menu.json, and the pause menu of Scenes/Kanto.json.
 class MainMenuSystem: public fr::System
 {
   public:
@@ -27,7 +29,9 @@ class MainMenuSystem: public fr::System
                    const skr::Arc<fg::SceneSimulationState> &simulation,
                    const skr::Arc<fg::Input> &input, const skr::Arc<fg::IAudioEngine> &audio,
                    const skr::Arc<fg::SceneLoader> &loader,
-                   const skr::Arc<fg::FrameDispatcher> &dispatcher);
+                   const skr::Arc<fg::FrameDispatcher> &dispatcher,
+                   const skr::Arc<fr::SystemManager> &systems);
+    ~MainMenuSystem() override;
 
     void Update(float deltaTime) override;
 
@@ -37,6 +41,7 @@ class MainMenuSystem: public fr::System
         Title,
         Options,
         Loading,
+        Pause,
     };
     enum class Tab
     {
@@ -57,6 +62,15 @@ class MainMenuSystem: public fr::System
     bool choiceRow(fra::UiContext &ui, float y, std::string_view id, std::string_view label,
                    std::span<const std::string_view> items, int &selected);
 
+    void drawPause(fra::UiContext &ui);
+    void pause();
+    void resume();
+    void freezeGameplay(bool frozen);
+    bool pauseKeyReleased();
+    bool partyBusy();
+    /// Where "back" leads from the options.
+    [[nodiscard]] Screen homeScreen() const;
+
     void quit();
 
     skr::Arc<fg::Scene>                mScene;
@@ -66,6 +80,7 @@ class MainMenuSystem: public fr::System
     skr::Arc<fg::IAudioEngine>         mAudio;
     skr::Arc<fg::SceneLoader>          mLoader;
     skr::Arc<fg::FrameDispatcher>      mDispatcher;
+    skr::Arc<fr::SystemManager>        mSystems;
 
     MenuSettings  mSettings;
     MenuSettings  mDefaults;
@@ -76,4 +91,12 @@ class MainMenuSystem: public fr::System
     int           mAppliedHeight = 0;
     Screen        mScreen        = Screen::Title;
     Tab           mTab           = Tab::Display;
+
+    bool mPaused            = false; ///< Paused by this menu.
+    bool mFrozen            = false;
+    bool mBack              = false;
+    bool mPartyBusy         = false;
+    bool mPauseKeyHeld      = false;
+    bool mPauseKeyArmed     = false;
+    bool mRestoreCursorLock = false;
 };

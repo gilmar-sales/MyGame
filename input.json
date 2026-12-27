@@ -1,6 +1,11 @@
 {
   "version": 1,
   "actions": {
+    "Pause": {
+    "keys": ["Escape"],
+    "mouseButtons": [],
+    "gamepadButtons": ["Start"]
+    },
     "Move2": {
     "keys": ["Num2"],
     "mouseButtons": [],
@@ -32,7 +37,7 @@
     "gamepadButtons": []
     },
     "RecallPokemon": {
-    "keys": ["Escape"],
+    "keys": ["R"],
     "mouseButtons": [],
     "gamepadButtons": ["North"]
     },
@@ -114,12 +119,12 @@
     "BagOptions": {
     "keys": ["Tab"],
     "mouseButtons": [],
-    "gamepadButtons": ["Back"]
+    "gamepadButtons": ["West"]
     },
     "Bag": {
     "keys": ["B"],
     "mouseButtons": [],
-    "gamepadButtons": ["Start"]
+    "gamepadButtons": ["Back"]
     },
     "BagUse": {
     "keys": ["Return"],

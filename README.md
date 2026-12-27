@@ -19,6 +19,10 @@ Frigga project (3d template).
 
 The game starts in `Scenes/menu.json` (module `Modules/mainmenu`), which offers Play, Options and Quit; Play loads `Scenes/Kanto.json`. Player options are saved to `settings.cfg` in the project root and override `graphics.json`; delete it to go back to the defaults. To skip the menu, run the game with `--scene Scenes/Kanto.json`.
 
+## Pause menu
+
+Esc (gamepad Start) pauses `Scenes/Kanto.json`, with Resume, Graphics, Back to the menu and Quit. It lives in `Modules/mainmenu`, which also freezes the gameplay systems while paused (systems whose name contains `RenderSystem` keep running). Recalling the Pokémon is on R; the bag is on B (gamepad Back).
+
 ## Character control and swimming
 
 The trainer and the controlled Pokémon have separate systems in `Modules/charactermovement`, on top of a shared motor (`CharacterMotorSystem`):

@@ -201,7 +201,7 @@ namespace
     void Portrait(fra::UiDraw &draw, float x, float y, float size, fra::TextureHandle image,
                   fra::Vec4 color, bool fainted)
     {
-        draw.Rect({x, y, size, size}, fra::Mix(color, kWhite, .55f), size / 2, 3.f, kInk);
+        draw.Rect({x, y, size, size}, fra::Mix(color, kWhite, .55f), size / 2, 3.f, kRim);
         fra::UiImageOpts opts;
         opts.tint = fainted ? kFaintedTint : kWhite;
         opts.rounding = (size - 6) / 2;
@@ -217,30 +217,30 @@ namespace
         }
         else if(id == Id::Potion || id == Id::SuperPotion)
         {
-            draw.Rect({x - 9, y - 21, 18, 12}, kWhite, 3, 2, kInk);
-            draw.Rect({x - 16, y - 13, 32, 34}, id == Id::Potion ? kBlue : kRed, 9, 2, kInk);
+            draw.Rect({x - 9, y - 21, 18, 12}, kWhite, 3, 2, kRim);
+            draw.Rect({x - 16, y - 13, 32, 34}, id == Id::Potion ? kBlue : kRed, 9, 2, kRim);
             draw.Rect({x - 3, y - 5, 6, 18}, kWhite, 1);
             draw.Rect({x - 9, y + 1, 18, 6}, kWhite, 1);
         }
         else if(id == Id::Oran || id == Id::Stamina)
         {
-            draw.Rect({x, y - 22, 17, 10}, kGreen, 5, 2, kInk);
-            draw.Rect({x - 18, y - 14, 36, 35}, id == Id::Oran ? kBlue : kYellow, 17, 2, kInk);
+            draw.Rect({x, y - 22, 17, 10}, kGreen, 5, 2, kRim);
+            draw.Rect({x - 18, y - 14, 36, 35}, id == Id::Oran ? kBlue : kYellow, 17, 2, kRim);
             draw.Rect({x - 10, y - 7, 8, 8}, kWhite, 4);
         }
         else if(id == Id::Map)
         {
-            draw.Rect({x - 18, y - 16, 36, 32}, kGreen, 4, 2, kInk);
-            draw.Rect({x - 6, y - 15, 12, 30}, kPaper, 1);
+            draw.Rect({x - 18, y - 16, 36, 32}, kGreen, 4, 2, kRim);
+            draw.Rect({x - 6, y - 15, 12, 30}, kWhite, 1);
             draw.Rect({x - 5, y - 6, 10, 10}, kRed, 5);
         }
         else
         {
-            draw.Rect({x - 18, y - 18, 36, 36}, id == Id::Ball ? kRed : id == Id::UltraBall ? kInk : kBlue, 18, 2, kInk);
+            draw.Rect({x - 18, y - 18, 36, 36}, id == Id::Ball ? kRed : id == Id::UltraBall ? kRim : kBlue, 18, 2, kRim);
             if(Bag::FindBall(id))
             {
                 draw.PushClip({x-18, y, 36, 18});
-                draw.Rect({x-18, y-18, 36, 36}, kWhite, 18, 2, kInk);
+                draw.Rect({x-18, y-18, 36, 36}, kWhite, 18, 2, kRim);
                 draw.PopClip();
                 if(id == Id::GreatBall)
                 {
@@ -252,9 +252,9 @@ namespace
                     draw.Line({x-9, y-4}, {x-9, y-14}, 4, kYellow);
                     draw.Line({x+9, y-4}, {x+9, y-14}, 4, kYellow);
                 }
-                draw.Rect({x-17, y-2, 34, 4}, kInk, 1);
+                draw.Rect({x-17, y-2, 34, 4}, kRim, 1);
             }
-            draw.Rect({x - 7, y - 7, 14, 14}, kWhite, 7, 3, kInk);
+            draw.Rect({x - 7, y - 7, 14, 14}, kWhite, 7, 3, kRim);
         }
     }
 
@@ -277,13 +277,14 @@ namespace
         };
         auto button = [&](fra::UiRect rect, Control control, std::string_view label) {
             const bool hot = hit(rect, control);
-            draw.Rect(rect, hot ? kGold : kInk, 9, 2, hot ? kWhite : kGrey);
-            Text(draw, style, {rect.x + 14, rect.y + 5, rect.w - 23, 28}, label, 17, hot ? kInk : kGold);
+            draw.Shadow(rect, 12, 5.f, kShadow, {0.f, 2.f});
+            Surface(draw, rect, 12, kSurface, hot ? kAccentSoft : kSurfaceEnd, hot ? kAccent : kBorder);
+            Text(draw, style, {rect.x + 14, rect.y + 7, rect.w - 23, 28}, label, 17, kInk);
         };
         const float right = ui.LogicalSize().x - 24;
         if(!bag.open)
         {
-            button({right - 198, 24, 198, 38}, Control::Toggle, "[B / Start] Mochila");
+            button({right - 198, 24, 198, 38}, Control::Toggle, "[B / Back] Mochila");
             return hovered;
         }
 
@@ -291,19 +292,22 @@ namespace
         const auto &slots = bag.slots[bag.pocket];
         const auto occupied = std::ranges::count_if(slots, [](auto s) { return s.count > 0; });
         const float x = right - 564;
-        Card(draw, {x, 24, 564, 486}, kPanel, kInk);
-        Text(draw, style, {x + 18, 35, 160, 34}, "Mochila", 24, kWhite);
+        Card(draw, {x, 24, 564, 486});
+        Text(draw, style, {x + 18, 35, 160, 34}, "Mochila", 24, kInk);
         Text(draw, style, {x + 188, 40, 180, 28},
              std::to_string(occupied) + " / " + std::to_string(Bag::capacity) + " slots", 17, kMuted);
-        button({x + 374, 33, 174, 36}, Control::Toggle, "[B / Start] Fechar");
+        button({x + 374, 33, 174, 36}, Control::Toggle, "[B / Back] Fechar");
         for(int i = 0; i < Bag::PocketCount; ++i)
         {
             const float left = x + 16 + i * 107.f;
             const bool selected = i == bag.pocket;
             const fra::UiRect rect {left, 79, 103, 36};
             const bool hot = bag.mode == Mode::Browse && hit(rect, Control::Pocket, i);
-            draw.Rect(rect, selected ? kGold : kInk, 9, 2, hot ? kBlue : kInk);
-            Text(draw, style, {left + 9, 85, 89, 26}, Bag::pockets[i], 16, selected ? kInk : kMuted);
+            if(selected)
+                Surface(draw, rect, 12, fra::Mix(kAccent, kWhite, .14f), kAccent, kAccent);
+            else
+                Surface(draw, rect, 12, kSurface, hot ? kAccentSoft : kSurfaceEnd, hot ? kAccent : kBorder);
+            Text(draw, style, {left + 9, 86, 89, 26}, Bag::pockets[i], 16, selected ? kWhite : kMuted);
         }
 
         for(int i = 0; i < Bag::capacity; ++i)
@@ -317,8 +321,10 @@ namespace
             const bool source = (i == bag.source && (bag.mode == Mode::Move || bag.mode == Mode::Split))
                                 || bag.pointer.pressed == Bag::Target {Control::Slot, i};
             const auto ink = focus || stack.count ? kInk : kMuted;
-            draw.Rect(rect, focus ? kGold : stack.count ? kPaper : kInk,
-                      10, 3, hot ? kGreen : source ? kBlue : focus ? kWhite : kInk);
+            const auto edge = hot ? kGreen : source ? kBlue : focus ? kAccent : kBorder;
+            Surface(draw, rect, 14, focus ? kAccentSoft : kSurface,
+                    focus ? kAccentSoft : stack.count ? kSurface : kSurfaceEnd, edge,
+                    hot || source || focus ? 2.f : 1.f);
             Text(draw, style, {left + 9, top + 6, 26, 23}, std::to_string(i + 1), 15, ink);
             DrawItemIcon(draw, left + 60, top + 33, stack.id);
             if(stack.count)
@@ -326,8 +332,8 @@ namespace
         }
 
         const auto &item = Bag::Info(slots[bag.cursor].id);
-        Text(draw, style, {x + 20, 351, 204, 32}, item.name, 20, kGold);
-        Text(draw, style, {x + 225, 354, 320, 27}, item.description, 17, kWhite);
+        Text(draw, style, {x + 20, 351, 204, 32}, item.name, 20, kAccent);
+        Text(draw, style, {x + 225, 354, 320, 27}, item.description, 17, kInk);
         std::string message = bag.feedback;
         if(bag.mode == Mode::Actions)
         {
@@ -336,8 +342,11 @@ namespace
                 const float left = x + 16 + i * 134.f;
                 const fra::UiRect rect {left, 390, 129, 34};
                 const bool hot = hit(rect, Control::Action, i);
-                draw.Rect(rect, i == bag.action ? kGold : kInk, 8, 2, hot ? kBlue : kInk);
-                Text(draw, style, {left + 14, 395, 110, 26}, Bag::actions[i], 17, i == bag.action ? kInk : kWhite);
+                if(i == bag.action)
+                    Surface(draw, rect, 12, fra::Mix(kAccent, kWhite, .14f), kAccent, kAccent);
+                else
+                    Surface(draw, rect, 12, kSurface, hot ? kAccentSoft : kSurfaceEnd, hot ? kAccent : kBorder);
+                Text(draw, style, {left + 14, 397, 110, 26}, Bag::actions[i], 17, i == bag.action ? kWhite : kInk);
             }
         }
         else
@@ -346,7 +355,7 @@ namespace
                 message = "Descartar a pilha inteira? Enter/Y confirma.";
             if(message.empty() && bag.mode == Mode::Move) message = "Escolha o destino para mover, trocar ou juntar.";
             if(message.empty() && bag.mode == Mode::Split) message = "Escolha um slot vazio para metade da pilha.";
-            Text(draw, style, {x + 20, 392, 525, 28}, message, 18, bag.mode == Mode::Discard ? kGold : kWhite);
+            Text(draw, style, {x + 20, 392, 525, 28}, message, 18, bag.mode == Mode::Discard ? kRed : kInk);
         }
 
         const bool browse = bag.mode == Mode::Browse;
@@ -363,7 +372,7 @@ namespace
     {
         auto &draw = *ui.GetDraw();
         const auto &style = ui.Style();
-        Card(draw, {24, 24, 344, 104}, kPaper, kInk);
+        Card(draw, {24, 24, 344, 104});
         Portrait(draw, 40, 40, 72, trainer.image, kGold, false);
         Text(draw, style, {132, 31, 154, 30}, trainer.name, 22, kInk);
         Text(draw, style, {290, 35, 68, 24}, "Lv." + std::to_string(trainer.level), 17, kInk);
@@ -378,9 +387,9 @@ namespace
     void DrawFps(fra::UiContext &ui, float fps)
     {
         auto &draw = *ui.GetDraw();
-        Card(draw, {380, 24, 108, 40}, kPanel, kInk);
+        Card(draw, {380, 24, 108, 40}, 14.f);
         Text(draw, ui.Style(), {394, 30, 88, 28},
-             "FPS " + std::to_string(static_cast<int>(std::round(fps))), 18, kWhite);
+             "FPS " + std::to_string(static_cast<int>(std::round(fps))), 18, kMuted);
     }
 
     std::string BallLabel(const Bag::Stack &ball)
@@ -397,8 +406,8 @@ namespace
         const auto c = size * .5f;
         const float radius = std::min(285.f, std::min(c.x, c.y) * .78f);
         const auto radial = [](float angle) { return fra::Vec2(std::sin(angle), -std::cos(angle)); };
-        draw.Rect({0, 0, size.x, size.y}, {0.02f, .04f, .09f, .52f});
-        draw.Rect({c.x-radius, c.y-radius, 2*radius, 2*radius}, kPanel, radius, 3, kInk);
+        draw.Rect({0, 0, size.x, size.y}, {0.02f, .03f, .07f, .42f});
+        Card(draw, {c.x-radius, c.y-radius, 2*radius, 2*radius}, radius);
         for(int i = 0; i < int(slots.size()); ++i)
         {
             const auto &slot = slots[i];
@@ -406,8 +415,8 @@ namespace
             const bool empty = slot.state == PartySlotState::Empty;
             const float a = i * PartyThrow::sector;
             const float start = a - PartyThrow::sector * .5f;
-            const auto accent = selected ? kGold : slot.state == PartySlotState::Active ? kBlue : kGrey;
-            draw.Line(c, c + radius * radial(start), 5, kInk);
+            const auto accent = selected ? kAccent : slot.state == PartySlotState::Active ? kBlue : kTrack;
+            draw.Line(c, c + radius * radial(start), 2, kTrack);
             for(int j = 0; j < 20; ++j)
             {
                 const auto point = [&](int n) {
@@ -417,10 +426,10 @@ namespace
             }
             const auto p = c + radial(a) * radius * .72f;
             const float r = radius * (selected ? .185f : .15f);
-            if(selected) draw.Rect({p.x-r-5, p.y-r-5, 2*r+10, 2*r+10}, kGold, r+5);
+            if(selected) draw.Rect({p.x-r-5, p.y-r-5, 2*r+10, 2*r+10}, kAccent, r+5);
             if(empty)
             {
-                draw.Rect({p.x-r, p.y-r, 2*r, 2*r}, kInk, r);
+                Surface(draw, {p.x-r, p.y-r, 2*r, 2*r}, r, kSurfaceEnd, kSurfaceEnd);
                 Text(draw, ui.Style(), {p.x-7, p.y-16, 24, 32}, "+", 24, kMuted);
             }
             else
@@ -431,28 +440,29 @@ namespace
             }
         }
         const float hub = radius * .42f;
-        draw.Rect({c.x-hub, c.y-hub, 2*hub, 2*hub}, kInk, hub, 3, kMuted);
+        Card(draw, {c.x-hub, c.y-hub, 2*hub, 2*hub}, hub);
         const auto *slot = shot.slot >= 0 ? &slots[shot.slot] : nullptr;
         const bool empty = slot && slot->state == PartySlotState::Empty;
         const float w = hub * 1.56f;
         if(!slot)
         {
             DrawItemIcon(draw, c.x, c.y-39, shot.ball.id);
-            Text(draw, ui.Style(), {c.x-62, c.y-12, 132, 28}, BallLabel(shot.ball), 20, kWhite);
-            Text(draw, ui.Style(), {c.x-45, c.y+18, 100, 26}, "Capturar", 19, kGold);
-            Text(draw, ui.Style(), {c.x-58, c.y+46, 132, 24}, "Scroll • trocar", 16, kMuted);
+            Text(draw, ui.Style(), {c.x-62, c.y-12, 132, 28}, BallLabel(shot.ball), 20, kInk);
+            Text(draw, ui.Style(), {c.x-45, c.y+18, 100, 26}, "Capturar", 19, kAccent);
+            Text(draw, ui.Style(), {c.x-58, c.y+46, 132, 24}, "Scroll · trocar", 16, kMuted);
         }
         else
         {
-            Text(draw, ui.Style(), {c.x-w/2, c.y-30, w, 32}, empty ? "Vazio" : slot->title, 23, kWhite);
+            Text(draw, ui.Style(), {c.x-w/2, c.y-30, w, 32}, empty ? "Vazio" : slot->title, 23, kInk);
             Text(draw, ui.Style(), {c.x-w/2, c.y+4, w, 30},
                  empty ? "Indisponível" : slot->fainted ? "K.O." :
-                 "Mirar", 18, kGold);
+                 "Mirar", 18, kAccent);
         }
         const auto pointer = c + shot.cursor * hub;
-        if(slot) draw.Rect({pointer.x-6, pointer.y-6, 12, 12}, kGold, 6);
+        if(slot) draw.Rect({pointer.x-6, pointer.y-6, 12, 12}, kAccent, 6, 2, kWhite);
+        Card(draw, {c.x-175, c.y+radius+10, 350, 40}, 20.f);
         Text(draw, ui.Style(), {c.x-155, c.y+radius+18, 330, 30},
-             "Solte Tab para confirmar • Esc cancela", 18, kWhite);
+             "Solte Tab para confirmar · Esc cancela", 18, kInk);
     }
 
     void DrawThrow(fra::UiContext &ui, fr::Registry &registry, const PartyThrow &shot,
@@ -474,7 +484,7 @@ namespace
                 if(v.z >= -.05f) continue;
                 const auto p = c + fra::Vec2(v.x, -v.y) * (focal / -v.z);
                 const float r = i == count ? 10.f : 3.5f;
-                draw.Rect({p.x-r, p.y-r, 2*r, 2*r}, color, r, 1, kInk);
+                draw.Rect({p.x-r, p.y-r, 2*r, 2*r}, color, r, 1, kRim);
             }
             // Where the Pokémon will stand, when the throw ends in the air or on a wall.
             if(!shot.capturing() && fra::Distance(shot.spawn, shot.landing) > .5f)
@@ -486,14 +496,14 @@ namespace
             }
         });
         const float y = 2*c.y - 232;
-        Card(draw, {c.x-210, y, 420, 104}, kPanel, kInk);
+        Card(draw, {c.x-210, y, 420, 104});
         Text(draw, ui.Style(), {c.x-192, y+7, 384, 30},
-             label + "    Força " + std::to_string(int(shot.power*100)) + "%", 21, kWhite);
+             label + "    Força " + std::to_string(int(shot.power*100)) + "%", 21, kInk);
         Meter(draw, {c.x-192, y+41, 384, 17}, shot.power, color);
         Text(draw, ui.Style(), {c.x-192, y+66, 384, 28},
-             !shot.valid ? "Alvo bloqueado • Esc cancela" :
-             shot.phase == PartyThrow::Phase::Charge ? "Solte para lançar • Esc cancela" :
-             "Segure o botão esquerdo • Esc cancela", 17, kMuted);
+             !shot.valid ? "Alvo bloqueado · Esc cancela" :
+             shot.phase == PartyThrow::Phase::Charge ? "Solte para lançar · Esc cancela" :
+             "Segure o botão esquerdo · Esc cancela", 17, kMuted);
     }
 
     /// Portrait wrapped in a circular HP ring, with the level in a small badge.
@@ -503,12 +513,13 @@ namespace
         const float r = size / 2;
         if(slot.state == PartySlotState::Empty)
         {
-            draw.Rect({x + 4, y + 4, size - 8, size - 8}, {fra::Vec3(kPanel), .55f}, r - 4, 2.f, kInk);
+            Surface(draw, {x + 4, y + 4, size - 8, size - 8}, r - 4, {fra::Vec3(kSurface), .7f},
+                    {fra::Vec3(kSurfaceEnd), .7f});
             return;
         }
         if(active) draw.Rect({x - 4, y - 4, size + 8, size + 8}, kGold, r + 4);
         draw.Shadow({x, y, size, size}, r, 5.f, {0.f, 0.f, 0.f, .4f}, {0.f, 3.f});
-        draw.Rect({x, y, size, size}, kInk, r);
+        draw.Rect({x, y, size, size}, kRim, r);
         const float hp = Fraction(slot.hp, slot.maxHp);
         if(!slot.fainted && hp > 0.f) draw.CooldownRadial({x, y, size, size}, hp, HealthColor(hp), r);
         constexpr float kRing = 5.f;
@@ -518,7 +529,7 @@ namespace
         constexpr float kBadge = 22.f;
         const float bx = x + size - kBadge + 3, by = y + size - kBadge + 3;
         const float font = level.size() > 2 ? 11.f : 13.f;
-        draw.Rect({bx, by, kBadge, kBadge}, slot.fainted ? kGrey : active ? kGold : kPaper, kBadge / 2, 2.f, kInk);
+        draw.Rect({bx, by, kBadge, kBadge}, slot.fainted ? kGrey : active ? kGold : kSurface, kBadge / 2, 2.f, kRim);
         const float textW = static_cast<float>(level.size()) * font * .56f;
         Text(draw, style, {bx + (kBadge - textW) / 2, by + (kBadge - font * 1.4f) / 2, kBadge, font * 1.4f},
              level, font, kInk);
@@ -543,14 +554,14 @@ namespace
         const float y = kTop + kSize + 8;
         if(party.nearHealingMachine && party.notice.empty())
         {
-            draw.Rect({24, y, 344, 42}, kInk, 14);
-            Text(draw, style, {38, y + 8, 316, 28}, "[E / R3] Curar equipe", 18, kGold);
+            Card(draw, {24, y, 344, 42}, 14.f);
+            Text(draw, style, {38, y + 10, 316, 28}, "[E / R3] Curar equipe", 18, kAccent);
         }
         if(!party.notice.empty())
         {
             const float alpha = std::clamp(party.noticeTimer / kNoticeFadeSec, 0.f, 1.f);
-            draw.Rect({24, y, 344, 42}, {fra::Vec3(kInk), alpha}, 14);
-            Text(draw, style, {38, y + 8, 316, 28}, party.notice, 18, {fra::Vec3(kGold), alpha});
+            draw.Rect({24, y, 344, 42}, {fra::Vec3(kSurface), alpha}, 14, 1.f, {fra::Vec3(kBorder), alpha});
+            Text(draw, style, {38, y + 10, 316, 28}, party.notice, 18, {fra::Vec3(kInk), alpha});
         }
     }
 
@@ -559,8 +570,8 @@ namespace
         auto &draw = *ui.GetDraw();
         const auto &style = ui.Style();
         const float y = ui.LogicalSize().y - 186;
-        Card(draw, {24, y, 390, 162}, kPaper, kInk);
-        draw.Rect({39, y + 17, 24, 24}, field.color, 12, 2, kInk);
+        Card(draw, {24, y, 390, 162});
+        draw.Rect({39, y + 17, 24, 24}, field.color, 12, 3, kWhite);
         Text(draw, style, {74, y + 10, 244, 34}, field.title, 24, kInk);
         Text(draw, style, {324, y + 14, 78, 28}, "Lv." + std::to_string(field.level), 19, kInk);
         const float hp = Fraction(field.hp, field.maxHp);
@@ -579,10 +590,12 @@ namespace
         {
             const auto &info = StatusEffectInfoFor(effect.kind);
             const fra::UiRect icon {x + 6, y - 70, 36, 36};
-            draw.Rect({x, y - 76, 48, 70}, kInk, 10, 2, effect.remaining <= 2 ? kRed : info.color);
+            draw.Shadow({x, y - 76, 48, 70}, 14, 5.f, kShadow, {0.f, 2.f});
+            Surface(draw, {x, y - 76, 48, 70}, 14, kSurface, kSurfaceEnd,
+                    effect.remaining <= 2 ? kRed : info.color, 2.f);
             draw.Image(icon, cache.File(std::string(info.iconPath)).value_or(cache.Solid(info.color)));
             draw.CooldownRadial(icon, Fraction(effect.remaining, effect.duration), {0, 0, 0, .6f});
-            Text(draw, style, {x + 8, y - 32, 36, 23}, Seconds(effect.remaining), 15, kWhite);
+            Text(draw, style, {x + 8, y - 32, 36, 23}, Seconds(effect.remaining), 15, kInk);
             x += 54;
         }
     }
@@ -595,21 +608,27 @@ namespace
         const auto r = p.rect;
         const auto color = move ? ElementColor(move->element) : kGrey;
         const bool highlight = aiming || p.hovered || p.focused;
-        Card(draw, r, fra::Mix(kPanel, color, .14f + .22f * p.transition), highlight ? kGold : kInk);
-        draw.Rect({r.x + 9, r.y + 9, 34, 34}, highlight ? kGold : kPaper, 12);
+        const auto face = fra::Mix(color, kRim, .08f);
+        draw.Shadow(r, 18, highlight ? 10.f : 7.f, kShadow, {0.f, highlight ? 4.f : 3.f});
+        Surface(draw, r, 18, fra::Mix(face, kWhite, .12f + .1f * p.transition), face,
+                highlight ? kWhite : fra::Mix(color, kWhite, .35f), highlight ? 3.f : 1.f);
+        draw.Rect({r.x + 9, r.y + 9, 34, 34}, kSurface, 12);
         Text(draw, p.style, {r.x + 20, r.y + 12, 20, 28}, p.slot.hotkey, 20, kInk);
-        Text(draw, p.style, {r.x + 52, r.y + 13, r.w - 60, 28},
+        Text(draw, p.style, {r.x + 52, r.y + 14, r.w - 60, 28},
              move ? std::string_view(move->name) : "Vazio", 19, kWhite);
-        draw.Rect({r.x + 12, r.y + 53, 12, 20}, color, 6);
-        Text(draw, p.style, {r.x + 32, r.y + 51, 100, 24},
-             move ? ElementTypeName(move->element) : "", 16, kWhite);
+        if(move)
+        {
+            draw.Rect({r.x + 11, r.y + 51, 88, 24}, {1.f, 1.f, 1.f, .28f}, 12);
+            Text(draw, p.style, {r.x + 22, r.y + 54, 74, 22}, ElementTypeName(move->element), 15, kWhite);
+        }
         if(p.progress > 0)
         {
-            draw.CooldownRadial({r.x + r.w - 66, r.y + 49, 26, 26}, p.progress, kGold, 13);
-            Text(draw, p.style, {r.x + r.w - 36, r.y + 51, 34, 24}, Seconds(remaining), 15, kGold);
+            draw.Rect({r.x + r.w - 76, r.y + 48, 68, 30}, kSurface, 15);
+            draw.CooldownRadial({r.x + r.w - 72, r.y + 52, 22, 22}, p.progress, kAccent, 11);
+            Text(draw, p.style, {r.x + r.w - 44, r.y + 54, 34, 22}, Seconds(remaining), 15, kInk);
         }
         if(blocked || p.disabled || p.pressed)
-            draw.Rect(r, {0, 0, 0, .35f}, 16);
+            draw.Rect(r, {1.f, 1.f, 1.f, .45f}, 18);
         return true;
     }
 } // namespace
@@ -735,7 +754,7 @@ void PokemonHudSystem::drawHud(float deltaTime)
 
     auto &ui = renderer->GetUiContext();
     if(!ui.GetDraw()) return;
-    const auto *previousFont = ui.Style().font;
+    const fra::UiStyle previousStyle = ui.Style();
     if(mAssets)
     {
         if(const auto *font = mAssets->FindFont("Fonts/OpenSans.ttf"))
@@ -747,6 +766,8 @@ void PokemonHudSystem::drawHud(float deltaTime)
             ui.Style().font = fallback;
         }
     }
+
+    ApplyWidgetTheme(ui.Style());
 
     ui.Begin(deltaTime, {fbW, fbH});
 
@@ -779,12 +800,12 @@ void PokemonHudSystem::drawHud(float deltaTime)
             }
             const float x = (ui.LogicalSize().x - 460) / 2;
             const float y = ui.LogicalSize().y - 216;
-            Card(*ui.GetDraw(), {x, y, 460, 92}, kPanel, kInk);
-            Text(*ui.GetDraw(), ui.Style(), {x + 16, y + 6, 428, 30}, label, 19, kWhite);
+            Card(*ui.GetDraw(), {x, y, 460, 92});
+            Text(*ui.GetDraw(), ui.Style(), {x + 16, y + 6, 428, 30}, label, 19, kInk);
             Meter(*ui.GetDraw(), {x + 16, y + 41, 428, 16}, field.aimCharge,
                   field.aimCharge >= 1 ? kGold : kBlue);
             Text(*ui.GetDraw(), ui.Style(), {x + 16, y + 62, 428, 24},
-                 "Botão esquerdo confirma • Botão direito cancela", 17, kMuted);
+                 "Botão esquerdo confirma · Botão direito cancela", 17, kMuted);
         }
         ui.BeginAnchor(fra::UiAnchor::Bottom, {-barW * 0.5f, -110.f});
         {
@@ -866,7 +887,7 @@ void PokemonHudSystem::drawHud(float deltaTime)
     else if(shot.aiming() && shot.capturing())
         DrawThrow(ui, *mRegistry, shot, BallLabel(shot.ball) +
                   (shot.wildTarget ? "   Captura " + std::to_string(int(std::round(100.f * shot.capture.chance))) + "%" :
-                                     "   •   Captura"));
+                                     "   ·   Captura"));
     else if(shot.phase == PartyThrow::Phase::Resolving)
     {
         auto &draw = *ui.GetDraw();
@@ -875,23 +896,23 @@ void PokemonHudSystem::drawHud(float deltaTime)
         const float y = ui.LogicalSize().y - 210.f;
         const bool escaped = seq.stage == CaptureSequence::Stage::Escape;
         const bool success = seq.stage == CaptureSequence::Stage::Success;
-        Card(draw, {x-165, y, 330, 70}, kPanel, kInk);
+        Card(draw, {x-165, y, 330, 70});
         Text(draw, ui.Style(), {x-145, y+19, 183, 32},
-             success ? "Capturado!" : escaped ? "Escapou!" : "Capturando…", 21,
-             success ? kGold : escaped ? kRed : kWhite);
+             success ? "Capturado!" : escaped ? "Escapou!" : "Capturando...", 21,
+             success ? kAccent : escaped ? kRed : kInk);
         for(int i = 0; i < 3; ++i)
         {
             const bool current = seq.stage == CaptureSequence::Stage::Shake && seq.passed == i;
             const float r = current ? 9.f + 3.f * std::sin(3.14159f * seq.time / seq.duration()) : 9.f;
             draw.Rect({x+54+36*i-r, y+35-r, 2*r, 2*r},
-                      i < seq.passed ? kGreen : escaped ? kRed : current ? kGold : kGrey, r, 2, kInk);
+                      i < seq.passed ? kGreen : escaped ? kRed : current ? kGold : kTrack, r, 1, kBorder);
         }
     }
     else if(shot.aiming() && shot.slot >= 0 && shot.slot < int(slots.size()))
         DrawThrow(ui, *mRegistry, shot, slots[shot.slot].title +
-                  (shot.wildTarget ? "   •   Batalha!" : ""));
+                  (shot.wildTarget ? "   ·   Batalha!" : ""));
     ui.End();
-    ui.Style().font = previousFont;
+    ui.Style() = previousStyle;
 }
 
 void PokemonHudSystem::Update(float deltaTime)
