@@ -27,6 +27,7 @@
     {"path":"Models/Vegetacao/PinheiroFolhas.glb","type":"model","guid":"asset-ecb1df09e31b86e9","sourceSize":32120,"sourceHash":17384275700198122559,"sourceTimestamp":-4639609554180958700,"settings":"","dependencies":[]},
     {"path":"Models/Vegetacao/Samambaia.glb","type":"model","guid":"asset-cabe679c1dc94f96","sourceSize":4596,"sourceHash":4500107791608588754,"sourceTimestamp":-4639605377597506500,"settings":"","dependencies":[]},
     {"path":"Models/Vegetacao/SebeFolhas.glb","type":"model","guid":"asset-2edb7e5698cf2c78","sourceSize":9204,"sourceHash":7877946653444804963,"sourceTimestamp":-4639605384060940500,"settings":"","dependencies":[]},
+    {"path":"Models/Vias/Ponte.glb","type":"model","guid":"asset-066f21c883a11732","sourceSize":28696,"sourceHash":16494711851080010934,"sourceTimestamp":-4639297348347776932,"settings":"","dependencies":[]},
     {"path":"Models/razor_leaf.glb","type":"model","guid":"asset-e0123a4f7cd5979f","sourceSize":21384,"sourceHash":16212128483141667525,"sourceTimestamp":-4640117011309318505,"settings":"","dependencies":[]},
     {"path":"Models/seed.glb","type":"model","guid":"asset-0af645ff8c4375d7","sourceSize":11120,"sourceHash":16980336228494742050,"sourceTimestamp":-4640117011307318517,"settings":"","dependencies":[]},
     {"path":"Textures/Gen1/001_Bulbasaur_Image_0.png","type":"texture","guid":"asset-2b15dfb1a84c94c8","sourceSize":664162,"sourceHash":9094956789555735296,"sourceTimestamp":-4639643724968206758,"settings":"","dependencies":[]},
@@ -66,6 +67,7 @@
     {"path":"Textures/Vegetacao/PinheiroFolhas.png","type":"texture","guid":"asset-c9e4036990eca825","sourceSize":712657,"sourceHash":10219587207779594566,"sourceTimestamp":-4639609555048832800,"settings":"","dependencies":[]},
     {"path":"Textures/Vegetacao/Samambaia.png","type":"texture","guid":"asset-aa78ee90e221a886","sourceSize":215315,"sourceHash":9865781218517159690,"sourceTimestamp":-4639605377598512900,"settings":"","dependencies":[]},
     {"path":"Textures/Vegetacao/SebeFolhas.png","type":"texture","guid":"asset-64cf503b8bd46f50","sourceSize":589256,"sourceHash":4063045693485225428,"sourceTimestamp":-4639605384064449800,"settings":"","dependencies":[]},
+    {"path":"Textures/Vias/Ponte.png","type":"texture","guid":"asset-84f047681c38a642","sourceSize":294875,"sourceHash":15695553929143016046,"sourceTimestamp":-4639297258379591075,"settings":"","dependencies":[]},
     {"path":"Textures/default_gray.png","type":"texture","guid":"asset-3985ce82c6a48a4b","sourceSize":74,"sourceHash":16864906352028020808,"sourceTimestamp":-4640117011287318640,"settings":"","dependencies":[]},
     {"path":"Textures/default_roughness.png","type":"texture","guid":"asset-5425278c5d961480","sourceSize":74,"sourceHash":1942240439602620093,"sourceTimestamp":-4640926463000000000,"settings":"","dependencies":[]}
   ]

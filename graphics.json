@@ -65,7 +65,7 @@
   "enableShadows": true,
   "enableSsao": true,
   "enableBloom": true,
-  "enableFog": true,
+  "enableFog": false,
   "enableVolumetricFog": false,
   "enableSsr": false,
   "autoExposure": false,
