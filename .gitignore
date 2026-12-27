@@ -7,3 +7,4 @@ CMakeUserPresets.json
 __cmake_*
 *.log
 settings.cfg
+map.cfg

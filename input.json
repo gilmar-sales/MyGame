@@ -6,6 +6,16 @@
     "mouseButtons": [],
     "gamepadButtons": ["Start"]
     },
+    "Map": {
+    "keys": ["M"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
+    "MapZoom": {
+    "keys": ["Z"],
+    "mouseButtons": [],
+    "gamepadButtons": []
+    },
     "Move2": {
     "keys": ["Num2"],
     "mouseButtons": [],
@@ -62,7 +72,7 @@
     "gamepadButtons": ["LeftStick"]
     },
     "ToggleCursorLock": {
-    "keys": ["M"],
+    "keys": ["V"],
     "mouseButtons": [],
     "gamepadButtons": []
     },

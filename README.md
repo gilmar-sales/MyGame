@@ -23,6 +23,21 @@ The game starts in `Scenes/menu.json` (module `Modules/mainmenu`), which offers 
 
 Esc (gamepad Start) pauses `Scenes/Kanto.json`, with Resume, Graphics, Back to the menu and Quit. It lives in `Modules/mainmenu`, which also freezes the gameplay systems while paused (systems whose name contains `RenderSystem` keep running). Recalling the Pokémon is on R; the bag is on B (gamepad Back).
 
+## Minimap and map
+
+`Modules/mainmenu/src/map` draws the minimap (top right) and the expanded map (M, or "Mapa" in the pause menu, which is the way in on a gamepad). The ground is painted from the scene itself: terrain layers, heights and water, trees, fences, bridges and roads. Entities named in `kBuildings` (`MapUi.cpp`) get a house icon, and entities of the editor layer `Town Positions` are the towns.
+
+| In the map | Mouse and keyboard | Gamepad |
+| --- | --- | --- |
+| Move / zoom | drag, WASD / wheel, + - | left stick / triggers |
+| Place a pin, or select a point | click, Enter | South |
+| Delete a pin | right click, Delete | West |
+| Follow the selection | F | North |
+| Centre on the player | C | right stick click |
+| Close | M, Esc | East, Back, Start |
+
+Z cycles the minimap range. Pins, the followed destination, the options and the explored ground (for the optional fog) are saved to `map.cfg` in the project root. M used to release the cursor; that is now V.
+
 ## Character control and swimming
 
 The trainer and the controlled Pokémon have separate systems in `Modules/charactermovement`, on top of a shared motor (`CharacterMotorSystem`):

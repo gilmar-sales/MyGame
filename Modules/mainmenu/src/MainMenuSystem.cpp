@@ -1,10 +1,12 @@
 #include "MainMenuSystem.hpp"
 
+#include "components/Inventory.hpp"
 #include "components/PokemonParty.hpp"
 #include "ui/HudTheme.hpp"
 
 #include <Freya/Advanced.hpp>
 #include <Freya/Core/Renderer.hpp>
+#include <Freya/Events/Mouse.hpp>
 #include <Frigga/Graphics/GraphicsConfigIO.hpp>
 
 #include <SDL3/SDL.h>
@@ -32,6 +34,20 @@ namespace
     constexpr std::array<std::string_view, 2> kToggle {"Desligado", "Ligado"};
     constexpr std::array<std::string_view, 2> kModes {"Janela", "Tela cheia"};
     constexpr std::array<std::string_view, 5> kPresets {"Personalizado", "Baixo", "Médio", "Alto", "Ultra"};
+
+    template <typename Function>
+    void forEachGamepad(Function &&function)
+    {
+        int count = 0;
+        if(SDL_JoystickID *pads = SDL_GetGamepads(&count))
+        {
+            for(int i = 0; i < count; ++i)
+            {
+                if(SDL_Gamepad *pad = SDL_GetGamepadFromID(pads[i])) function(pad);
+            }
+            SDL_free(pads);
+        }
+    }
 
     template <typename Quality>
     int ToLevel(Quality quality)
@@ -90,16 +106,29 @@ MainMenuSystem::MainMenuSystem(const skr::Arc<fr::Registry> &registry,
                                const skr::Arc<fg::IAudioEngine> &audio,
                                const skr::Arc<fg::SceneLoader> &loader,
                                const skr::Arc<fg::FrameDispatcher> &dispatcher,
-                               const skr::Arc<fr::SystemManager> &systems)
+                               const skr::Arc<fr::SystemManager> &systems,
+                               const skr::Arc<fra::TexturePool> &textures,
+                               const skr::Arc<fra::EventManager> &events)
     : fr::System(registry), mScene(scene), mAssets(assets), mSimulation(simulation), mInput(input),
-      mAudio(audio), mLoader(loader), mDispatcher(dispatcher), mSystems(systems)
+      mAudio(audio), mLoader(loader), mDispatcher(dispatcher), mSystems(systems),
+      mTextures(textures), mEvents(events)
 {
+    if(mEvents)
+    {
+        mWheelSubscription = mEvents->Subscribe<fra::MouseWheelEvent>(
+            [this](const fra::MouseWheelEvent &event) { mWheel += event.y; });
+    }
 }
 
 MainMenuSystem::~MainMenuSystem()
 {
-    // The conditions are code of this module: none may outlive it.
+    // The conditions and the listener are code of this module: none may outlive it.
     freezeGameplay(false);
+    if(mEvents)
+    {
+        mEvents->Unsubscribe<fra::MouseWheelEvent>(mWheelSubscription);
+    }
+    mMap.Save();
 }
 
 void MainMenuSystem::loadSettings()
@@ -356,7 +385,8 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
         for(const char *line :
             {"WASD: andar    Shift: correr    Espaço: pular    Ctrl: agachar",
              "1 a 4: golpes (clique confirma, botão direito cancela)    Tab: equipe    B: mochila    E: curar",
-             "Clique: lançar Pokémon    R: recolher    Esc: pausar    M: soltar o cursor"})
+             "Clique: lançar Pokémon    R: recolher    Esc: pausar    V: soltar o cursor",
+             "M: mapa    Z: alcance do minimapa"})
         {
             Label(ui, {x, y, 600.f, 28.f}, line, 20.f, kMuted);
             y += 34.f;
@@ -430,9 +460,9 @@ void MainMenuSystem::drawPause(fra::UiContext &ui)
     auto       &draw = *ui.GetDraw();
     const auto  size = ui.LogicalSize();
     const float x    = size.x * 0.5f - 180.f;
-    const float top  = size.y * 0.5f - 210.f;
+    const float top  = size.y * 0.5f - 244.f;
 
-    Card(draw, {x - 40.f, top, 440.f, 420.f}, 28.f);
+    Card(draw, {x - 40.f, top, 440.f, 488.f}, 28.f);
     Label(ui, {x, top + 28.f, 360.f, 48.f}, "Pausado", 38.f, kInk);
     draw.Rect({x + 2.f, top + 80.f, 56.f, 6.f}, kAccent, 3.f);
 
@@ -442,18 +472,22 @@ void MainMenuSystem::drawPause(fra::UiContext &ui)
         resume();
         return;
     }
-    if(ButtonAt(ui, {x, top + 180.f, 360.f, 56.f}, "Gráficos"))
+    if(ButtonAt(ui, {x, top + 180.f, 360.f, 56.f}, "Mapa"))
+    {
+        openMap(true);
+    }
+    if(ButtonAt(ui, {x, top + 248.f, 360.f, 56.f}, "Gráficos"))
     {
         mScreen = Screen::Options;
         mTab    = Tab::Graphics;
     }
-    if(ButtonAt(ui, {x, top + 248.f, 360.f, 56.f}, "Voltar ao menu") &&
+    if(ButtonAt(ui, {x, top + 316.f, 360.f, 56.f}, "Voltar ao menu") &&
        mLoader->Request(kMenuScenePath, {.minimumSeconds = 0.5f}))
     {
         // Stays paused until the menu has replaced the game.
         mScreen = Screen::Loading;
     }
-    if(ButtonAt(ui, {x, top + 316.f, 360.f, 56.f}, "Sair do jogo"))
+    if(ButtonAt(ui, {x, top + 384.f, 360.f, 56.f}, "Sair do jogo"))
     {
         quit();
     }
@@ -498,10 +532,10 @@ void MainMenuSystem::pause()
     mRestoreCursorLock = mInput->IsCursorLocked();
     mInput->SetCursorLocked(false);
     freezeGameplay(true);
-    mPaused        = true;
-    mPauseKeyHeld  = true; // The press that paused must be released first.
-    mPauseKeyArmed = false;
-    mScreen        = Screen::Pause;
+    mPaused  = true;
+    mBackKey = {}; // The press that paused must be released first.
+    mScreen  = Screen::Pause;
+    mMap.Save();
 }
 
 void MainMenuSystem::resume()
@@ -513,28 +547,15 @@ void MainMenuSystem::resume()
     mInput->SetCursorLocked(mRestoreCursorLock);
 }
 
-/// Input reports nothing while paused, so the pause keys are read from SDL. Reacts on release,
-/// so the same press is not seen again by the game after resuming.
-bool MainMenuSystem::pauseKeyReleased()
+/// Input reports nothing while paused, so the pause keys are read from SDL. Callers react on
+/// release, so the same press is not seen again by the game after resuming.
+bool MainMenuSystem::pauseKeyDown() const
 {
     bool down = SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_ESCAPE];
-    int  count = 0;
-    if(SDL_JoystickID *pads = SDL_GetGamepads(&count))
-    {
-        for(int i = 0; i < count; ++i)
-        {
-            if(SDL_Gamepad *pad = SDL_GetGamepadFromID(pads[i]))
-            {
-                down |= SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START);
-            }
-        }
-        SDL_free(pads);
-    }
-    mPauseKeyArmed |= down && !mPauseKeyHeld;
-    mPauseKeyHeld = down;
-    const bool released = mPauseKeyArmed && !down;
-    mPauseKeyArmed &= !released;
-    return released;
+    forEachGamepad([&down](SDL_Gamepad *pad) {
+        down |= SDL_GetGamepadButton(pad, SDL_GAMEPAD_BUTTON_START);
+    });
+    return down;
 }
 
 /// A ball throw uses Esc to cancel, so it must not pause the game too.
@@ -544,6 +565,153 @@ bool MainMenuSystem::partyBusy()
     mRegistry->CreateMutation()->Each(
         [&busy](fr::Entity, PokemonParty &party) { busy |= party.launch.busy(); });
     return busy;
+}
+
+bool MainMenuSystem::bagOpen()
+{
+    bool open = false;
+    mRegistry->CreateMutation()->Each(
+        [&open](fr::Entity, PokemonInventory &bag) { open |= bag.open; });
+    return open;
+}
+
+/// The running game: minimap, and the keys that pause or open the map.
+void MainMenuSystem::playing(float deltaTime)
+{
+    mWheel = 0.f;
+    const auto &renderer = mScene->GetRenderer();
+    // Last frame's state: the throw may have been cancelled by this same key press.
+    const bool wasBusy = mPartyBusy;
+    mPartyBusy         = partyBusy();
+
+    mMap.Bind(mTextures.get(), mAssets->ResourcesRoot().parent_path() / "map.cfg");
+    const bool hasMap = mMap.Gather(*mRegistry, deltaTime);
+    const auto pausing = [this] {
+        if(!mInitialised)
+        {
+            mInitialised = true;
+            loadSettings(); // Started straight into the game.
+        }
+        pause(); // Drawn from the next frame: the HUD owns this one.
+    };
+    if(!wasBusy && mInput->WasPressed("Pause"))
+    {
+        pausing();
+        return;
+    }
+    if(hasMap && !mPartyBusy && mInput->WasPressed("Map"))
+    {
+        pausing();
+        if(mPaused)
+        {
+            openMap(false);
+        }
+        return;
+    }
+    if(mInput->WasPressed("MapZoom"))
+    {
+        mMap.CycleZoom();
+    }
+
+    auto &ui = renderer->GetUiContext();
+    // The bag and the party wheel take the screen over.
+    if(!hasMap || mPartyBusy || bagOpen() || !ui.GetDraw() || ui.LogicalSize().x <= 0.f)
+    {
+        return;
+    }
+    fra::UiStyle style = ui.Style();
+    if(const auto *font = mAssets->FindFont("Fonts/OpenSans.ttf"))
+    {
+        style.font = font;
+    }
+    mMap.DrawHud(ui, style);
+}
+
+void MainMenuSystem::openMap(bool fromPause)
+{
+    mMap.Open();
+    mMapKey       = {};
+    mMapFromPause = fromPause;
+    mWheel        = 0.f;
+    mScreen       = Screen::Map;
+}
+
+/// Where the mouse is in UI coordinates. Freya does not expose it, but places tooltips next
+/// to it; with the safe area out of the way the offset is constant, in the Editor too.
+fra::Vec2 MainMenuSystem::pointer(fra::UiContext &ui)
+{
+    const auto size   = ui.LogicalSize();
+    const auto style  = ui.Style();
+    ui.Style().painter = [](const fra::UiPaintContext &) { return true; };
+    ui.PushParent({0.f, 0.f, size.x, size.y});
+    ui.ItemSlot("map_pointer", {}, 0, false, size);
+    ui.PopParent();
+    ui.Style().Color(fra::UiCol::PanelBg) = {0.f, 0.f, 0.f, 0.f};
+    ui.Style().Color(fra::UiCol::Border)  = {0.f, 0.f, 0.f, 0.f};
+    ui.SetSafeArea({-100000.f, -100000.f, -100000.f, -100000.f});
+    if(ui.BeginTooltip("map_pointer_at", 0.f))
+    {
+        // The tooltip opens 12 px from the mouse, with 8 px of padding.
+        mPointer = {ui.CurrentParent().x - 20.f, ui.CurrentParent().y - 20.f};
+        ui.EndTooltip();
+    }
+    ui.SetSafeArea({});
+    ui.Style() = style;
+    return mPointer;
+}
+
+void MainMenuSystem::updateMap(fra::UiContext &ui, float deltaTime)
+{
+    map::MapInput input;
+    input.mouse        = pointer(ui);
+    const auto buttons = SDL_GetMouseState(nullptr, nullptr);
+    input.primary      = (buttons & SDL_BUTTON_LMASK) != 0;
+    input.secondary    = (buttons & SDL_BUTTON_RMASK) != 0;
+    input.wheel        = mWheel;
+
+    const bool *keys = SDL_GetKeyboardState(nullptr);
+    const auto  axis = [keys](SDL_Scancode negative, SDL_Scancode positive) {
+        return (keys[positive] ? 1.f : 0.f) - (keys[negative] ? 1.f : 0.f);
+    };
+    input.pan = {axis(SDL_SCANCODE_A, SDL_SCANCODE_D) + axis(SDL_SCANCODE_LEFT, SDL_SCANCODE_RIGHT),
+                 axis(SDL_SCANCODE_W, SDL_SCANCODE_S) + axis(SDL_SCANCODE_UP, SDL_SCANCODE_DOWN)};
+    input.zoom   = axis(SDL_SCANCODE_MINUS, SDL_SCANCODE_EQUALS) +
+                   axis(SDL_SCANCODE_KP_MINUS, SDL_SCANCODE_KP_PLUS);
+    input.place  = keys[SDL_SCANCODE_RETURN];
+    input.remove = keys[SDL_SCANCODE_DELETE] || keys[SDL_SCANCODE_BACKSPACE];
+    input.follow = keys[SDL_SCANCODE_F];
+    input.center = keys[SDL_SCANCODE_C];
+
+    bool closeKey = keys[SDL_SCANCODE_M];
+    forEachGamepad([&](SDL_Gamepad *pad) {
+        const auto stick = [pad](SDL_GamepadAxis which) {
+            const float value = SDL_GetGamepadAxis(pad, which) / 32767.f;
+            return std::abs(value) < 0.2f ? 0.f : value;
+        };
+        const auto button = [pad](SDL_GamepadButton which) { return SDL_GetGamepadButton(pad, which); };
+        input.pan.x += stick(SDL_GAMEPAD_AXIS_LEFTX);
+        input.pan.y += stick(SDL_GAMEPAD_AXIS_LEFTY);
+        input.zoom += stick(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER) - stick(SDL_GAMEPAD_AXIS_LEFT_TRIGGER);
+        input.place |= button(SDL_GAMEPAD_BUTTON_SOUTH);
+        input.remove |= button(SDL_GAMEPAD_BUTTON_WEST);
+        input.follow |= button(SDL_GAMEPAD_BUTTON_NORTH);
+        input.center |= button(SDL_GAMEPAD_BUTTON_RIGHT_STICK);
+        closeKey |= button(SDL_GAMEPAD_BUTTON_EAST) || button(SDL_GAMEPAD_BUTTON_BACK);
+    });
+
+    const bool mapReleased = mMapKey.Released(closeKey);
+    if(mMap.DrawExpanded(ui, input, deltaTime) || mapReleased || mBack)
+    {
+        mMap.Save();
+        if(mMapFromPause)
+        {
+            mScreen = Screen::Pause;
+        }
+        else
+        {
+            resume();
+        }
+    }
 }
 
 void MainMenuSystem::Update(float deltaTime)
@@ -557,6 +725,7 @@ void MainMenuSystem::Update(float deltaTime)
     }
     if(!mSimulation->IsPlaying())
     {
+        mMap.Leave();
         mScreen = Screen::Title;
         return;
     }
@@ -574,6 +743,10 @@ void MainMenuSystem::Update(float deltaTime)
         return;
     }
 
+    if(scene != kPausableScene)
+    {
+        mMap.Leave();
+    }
     if(!mPaused && scene != kMenuScene)
     {
         if(mScreen == Screen::Loading)
@@ -581,21 +754,9 @@ void MainMenuSystem::Update(float deltaTime)
             mInput->SetCursorLocked(true); // The game has just loaded.
         }
         mScreen = Screen::Title;
-        if(scene != kPausableScene)
+        if(scene == kPausableScene)
         {
-            return;
-        }
-        // Last frame's state: the throw may have been cancelled by this same key press.
-        const bool wasBusy = mPartyBusy;
-        mPartyBusy         = partyBusy();
-        if(!wasBusy && mInput->WasPressed("Pause"))
-        {
-            if(!mInitialised)
-            {
-                mInitialised = true;
-                loadSettings(); // Started straight into the game.
-            }
-            pause(); // Drawn from the next frame: the HUD owns this one.
+            playing(deltaTime);
         }
         return;
     }
@@ -606,7 +767,7 @@ void MainMenuSystem::Update(float deltaTime)
         loadSettings();
     }
     mInput->SetCursorLocked(false);
-    mBack = mPaused ? pauseKeyReleased() : mInput->WasPressed("CancelThrow");
+    mBack = mPaused ? mBackKey.Released(pauseKeyDown()) : mInput->WasPressed("CancelThrow");
 
     const auto    viewport = fra::Advanced(*renderer).GetViewportImage();
     std::uint32_t width    = viewport.valid ? viewport.width : window->GetWidth();
@@ -647,7 +808,11 @@ void MainMenuSystem::Update(float deltaTime)
     case Screen::Pause:
         drawPause(ui);
         break;
+    case Screen::Map:
+        updateMap(ui, deltaTime);
+        break;
     }
+    mWheel = 0.f;
     ui.End();
     ui.Style() = previousStyle;
 }

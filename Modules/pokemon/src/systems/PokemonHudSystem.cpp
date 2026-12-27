@@ -284,7 +284,8 @@ namespace
         const float right = ui.LogicalSize().x - 24;
         if(!bag.open)
         {
-            button({right - 198, 24, 198, 38}, Control::Toggle, "[B / Back] Mochila");
+            // Top centre: the corner belongs to the minimap.
+            button({ui.LogicalSize().x / 2 - 99, 24, 198, 38}, Control::Toggle, "[B / Back] Mochila");
             return hovered;
         }
 
