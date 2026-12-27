@@ -5,7 +5,7 @@
   "scene": "Scenes/menu.json",
   "ecs": {
     "archetypeChunkCapacity": 512,
-    "threadCount": 4
+    "threadCount": 6
   },
   "publish": {
     "displayName": "Pokemon",

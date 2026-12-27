@@ -512,8 +512,8 @@ MainMenuSystem::Screen MainMenuSystem::homeScreen() const
     return mPaused ? Screen::Pause : Screen::Title;
 }
 
-/// The engine's pause stops physics, animation, audio and input, but gameplay systems keep
-/// ticking. This skips them; rendering and the engine's own systems go on.
+/// The engine's game pause stops physics, animation, audio and navigation, but gameplay
+/// systems keep ticking. This skips them; rendering and the engine's own systems go on.
 void MainMenuSystem::freezeGameplay(bool frozen)
 {
     if(frozen == mFrozen || !mSystems)
@@ -538,11 +538,12 @@ void MainMenuSystem::freezeGameplay(bool frozen)
 
 void MainMenuSystem::pause()
 {
-    mSimulation->Pause();
-    if(!mSimulation->IsPaused())
+    if(!mSimulation->IsRunning())
     {
         return;
     }
+    // The game's pause, not the Editor's: Play goes on and Input keeps reporting.
+    mSimulation->SetGamePaused(true);
     mRestoreCursorLock = mInput->IsCursorLocked();
     mInput->SetCursorLocked(false);
     freezeGameplay(true);
@@ -554,15 +555,15 @@ void MainMenuSystem::pause()
 
 void MainMenuSystem::resume()
 {
-    mSimulation->Resume();
+    mSimulation->SetGamePaused(false);
     freezeGameplay(false);
     mPaused = false;
     mScreen = Screen::Title;
     mInput->SetCursorLocked(mRestoreCursorLock);
 }
 
-/// Input reports nothing while paused, so the pause keys are read from SDL. Callers react on
-/// release, so the same press is not seen again by the game after resuming.
+/// Read from SDL, so they answer whichever viewport has the mouse. Callers react on release,
+/// so the same press is not seen again by the game after resuming.
 bool MainMenuSystem::pauseKeyDown() const
 {
     bool down = SDL_GetKeyboardState(nullptr)[SDL_SCANCODE_ESCAPE];
@@ -727,8 +728,8 @@ void MainMenuSystem::updateMap(fra::UiContext &ui, float deltaTime)
 
 void MainMenuSystem::Update(float deltaTime)
 {
-    // Stop, or the Editor's own resume button, ends our pause.
-    if(mPaused && !mSimulation->IsPaused())
+    // Stop ends our pause.
+    if(mPaused && !mSimulation->IsGamePaused())
     {
         freezeGameplay(false);
         mPaused = false;
