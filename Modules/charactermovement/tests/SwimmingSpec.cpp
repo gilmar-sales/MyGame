@@ -8,7 +8,7 @@ using namespace Swimming;
 
 TEST(SwimmingSpec, EnterAndExitHaveHysteresis)
 {
-    const Profile p = kTrainer;
+    const Profile p = ForHeight(kTrainer, 1.55f);
     EXPECT_FALSE(Update(false, p.enterDepth - 0.05f, true, 0.0f, p)); // wading
     EXPECT_TRUE(Update(false, p.enterDepth, true, 0.0f, p));
     // Between the thresholds the current mode is kept.
@@ -20,11 +20,26 @@ TEST(SwimmingSpec, EnterAndExitHaveHysteresis)
     EXPECT_TRUE(Update(true, p.moveImmersion, false, 0.0f, p));
 }
 
+TEST(SwimmingSpec, DepthsFollowTheBodyHeight)
+{
+    for(const float height: {1.0f, 1.55f, 2.6f})
+    {
+        const Profile p = ForHeight(kTrainer, height);
+        EXPECT_FLOAT_EQ(p.idleImmersion, kTrainer.idle * height);
+        // The head stays out, and the thresholds keep their order.
+        EXPECT_LT(p.enterDepth, height);
+        EXPECT_LT(p.exitDepth, p.enterDepth);
+        EXPECT_LT(p.moveImmersion, p.exitDepth);
+        EXPECT_GT(p.exitDepth, kClearDepth);
+    }
+}
+
 TEST(SwimmingSpec, JumpingOutDoesNotReenterWhileRising)
 {
-    EXPECT_FALSE(Update(false, 2.0f, false, 5.0f, kTrainer));
-    EXPECT_TRUE(Update(false, 2.0f, false, -1.0f, kTrainer));
-    EXPECT_FALSE(Update(true, 0.0f, false, 0.0f, kTrainer)); // clear of the water
+    const Profile p = ForHeight(kTrainer, 1.55f);
+    EXPECT_FALSE(Update(false, 2.0f, false, 5.0f, p));
+    EXPECT_TRUE(Update(false, 2.0f, false, -1.0f, p));
+    EXPECT_FALSE(Update(true, 0.0f, false, 0.0f, p)); // clear of the water
 }
 
 TEST(SwimmingSpec, BodySettlesAtTheImmersionDepthEvenAfterADive)

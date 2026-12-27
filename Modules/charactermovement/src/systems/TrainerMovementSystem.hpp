@@ -23,7 +23,7 @@ class TrainerMovementSystem final: public CharacterMotorSystem
     void ReadExtraInput(Command &command) override;
 
     [[nodiscard]] const LocomotionSpeeds &Speeds() const override { return kTrainerSpeeds; }
-    [[nodiscard]] const Swimming::Profile &SwimProfile() const override
+    [[nodiscard]] const Swimming::Proportions &SwimProportions() const override
     {
         return Swimming::kTrainer;
     }

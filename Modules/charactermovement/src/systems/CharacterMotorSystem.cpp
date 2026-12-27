@@ -525,6 +525,20 @@ CharacterMotorSystem::Command CharacterMotorSystem::ReadInput()
     return command;
 }
 
+float CharacterMotorSystem::BodyTop(const fg::RigidBodyComponent &body)
+{
+    float halfHeight = body.halfExtents.y;
+    if(body.shape == fg::ColliderShape::Sphere)
+    {
+        halfHeight = body.radius;
+    }
+    else if(body.shape == fg::ColliderShape::Capsule)
+    {
+        halfHeight = body.height * 0.5f + body.radius;
+    }
+    return body.centerOffset.y + halfHeight;
+}
+
 std::optional<ocean::OceanParams> CharacterMotorSystem::FindOcean() const
 {
     std::optional<ocean::OceanParams> sea;
@@ -568,11 +582,11 @@ void CharacterMotorSystem::Update(float deltaTime)
     bool       drivesAny = false;
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity entity, fg::NameComponent &name, CharacterControllerComponent &controller,
-            fg::RigidBodyComponent &) {
+            fg::RigidBodyComponent &body) {
             if(const auto command = CommandFor(entity, name, input))
             {
                 drivesAny = true;
-                Drive(entity, controller, *command, cameraRotation ? &*cameraRotation : nullptr,
+                Drive(entity, controller, body, *command, cameraRotation ? &*cameraRotation : nullptr,
                       sea, deltaTime);
             }
         });
@@ -589,13 +603,15 @@ void CharacterMotorSystem::Update(float deltaTime)
 }
 
 void CharacterMotorSystem::Drive(fr::Entity entity, CharacterControllerComponent &controller,
-                                 const Command &command, const fra::Quat *cameraRotation,
+                                 const fg::RigidBodyComponent &body, const Command &command, const fra::Quat *cameraRotation,
                                  const std::optional<ocean::OceanParams> &sea, float deltaTime)
 {
-    const LocomotionSpeeds  &speeds = Speeds();
-    const Swimming::Profile &swim   = SwimProfile();
+    const LocomotionSpeeds &speeds = Speeds();
 
     const auto      pose     = fg::TransformUtil::GetWorldPose(*mRegistry, entity);
+    // Water depths follow the collider, sized and offset by the entity scale like the physics.
+    const Swimming::Profile swim =
+        Swimming::ForHeight(SwimProportions(), BodyTop(body) * pose.scale.y);
     const fra::Vec3 measured = mPhysics->GetCharacterVelocity(entity);
     float           verticalSpeed = measured.y;
 

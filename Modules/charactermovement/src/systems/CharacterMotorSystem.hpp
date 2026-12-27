@@ -18,6 +18,7 @@
 #include "OceanStyle.hpp"
 
 #include <Frigga/ECS/Components/NameComponent.hpp>
+#include <Frigga/ECS/Components/RigidBodyComponent.hpp>
 #include <Frigga/Scene/Scene.hpp>
 
 #include <cstdint>
@@ -110,7 +111,7 @@ class CharacterMotorSystem: public fr::System
     virtual void ReadExtraInput(Command &) {}
 
     [[nodiscard]] virtual const LocomotionSpeeds  &Speeds() const = 0;
-    [[nodiscard]] virtual const Swimming::Profile &SwimProfile() const = 0;
+    [[nodiscard]] virtual const Swimming::Proportions &SwimProportions() const = 0;
     [[nodiscard]] virtual bool                     CanDash() const { return false; }
     /// Species limits, throw facing and other per-scheme tweaks before the locomotion step.
     virtual void ShapeStep(fr::Entity, const CharacterControllerComponent &,
@@ -129,9 +130,13 @@ class CharacterMotorSystem: public fr::System
     [[nodiscard]] Command ReadInput();
     /// First enabled ocean in the scene.
     [[nodiscard]] std::optional<ocean::OceanParams> FindOcean() const;
-    void Drive(fr::Entity entity, CharacterControllerComponent &controller, const Command &command,
+    void Drive(fr::Entity entity, CharacterControllerComponent &controller,
+               const fg::RigidBodyComponent &body, const Command &command,
                const fra::Quat *cameraRotation, const std::optional<ocean::OceanParams> &sea,
                float deltaTime);
+
+    /// Height of the collider's top above the entity origin, before the entity scale.
+    [[nodiscard]] static float BodyTop(const fg::RigidBodyComponent &body);
 
     [[nodiscard]] fr::Entity FindAnimator(fr::Entity player) const;
     [[nodiscard]] float      ClipDuration(const std::string &modelSource,

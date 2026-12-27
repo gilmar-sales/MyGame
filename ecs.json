@@ -6,33 +6,7 @@
       "name": "Main",
       "hz": 0.0,
       "enabled": false,
-      "systems": [
-        "fg::AudioSystem",
-        "fg::NavigationSystem",
-        "TrainerMovementSystem",
-        "PokemonMovementSystem",
-        "ThirdPersonCameraSystem",
-        "PokemonStatsSystem",
-        "StaminaRegenSystem",
-        "StatusEffectSystem",
-        "LeechSeedFxSystem",
-        "WildSpawnSystem",
-        "WildAISystem",
-        "WildLocomotionSystem",
-        "PokemonPartySystem",
-        "ReleasePokemonSystem",
-        "MoveInputSystem",
-        "MoveCombatSystem",
-        "ProjectileSystem",
-        "MoveFxSystem",
-        "StatusFxSystem",
-        "ItemUseSystem",
-        "OceanRenderSystem",
-        "PokemonHudSystem",
-        "LeechSeedRenderSystem",
-        "MoveFxRenderSystem",
-        "MainMenuSystem"
-      ]
+      "systems": ["fg::AudioSystem", "fg::NavigationSystem", "TrainerMovementSystem", "PokemonMovementSystem", "ThirdPersonCameraSystem", "PokemonStatsSystem", "StaminaRegenSystem", "StatusEffectSystem", "LeechSeedFxSystem", "WildSpawnSystem", "WildAISystem", "WildLocomotionSystem", "PokemonPartySystem", "ReleasePokemonSystem", "MoveInputSystem", "MoveCombatSystem", "ProjectileSystem", "MoveFxSystem", "StatusFxSystem", "ItemUseSystem", "OceanRenderSystem", "PokemonHudSystem", "LeechSeedRenderSystem", "MoveFxRenderSystem", "MainMenuSystem"]
     },
     {
       "name": "AI",
@@ -50,26 +24,19 @@
       "name": "Simulation",
       "hz": 60.0,
       "enabled": true,
-      "systems": [
-        "fg::PhysicsSystem"
-      ]
+      "systems": ["fg::PhysicsSystem"]
     },
     {
       "name": "HierarchyPropagation",
       "hz": 0.0,
       "enabled": true,
-      "systems": [
-        "fr::HierarchyPropagationSystem<fg::TransformPolicy>",
-        "fg::TransformUtil::{anonymous}::TransformSyncSystem"
-      ]
+      "systems": ["fr::HierarchyPropagationSystem<fg::TransformPolicy>", "fg::TransformUtil::{anonymous}::TransformSyncSystem"]
     },
     {
       "name": "Render",
       "hz": 0.0,
       "enabled": true,
-      "systems": [
-        "fg::AnimationSystem"
-      ]
+      "systems": ["fg::AnimationSystem"]
     }
   ]
 }

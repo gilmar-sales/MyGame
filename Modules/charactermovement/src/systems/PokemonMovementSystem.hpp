@@ -22,7 +22,7 @@ class PokemonMovementSystem final: public CharacterMotorSystem
     CommandFor(fr::Entity entity, const fg::NameComponent &name, const Command &input) override;
 
     [[nodiscard]] const LocomotionSpeeds &Speeds() const override { return kPokemonSpeeds; }
-    [[nodiscard]] const Swimming::Profile &SwimProfile() const override
+    [[nodiscard]] const Swimming::Proportions &SwimProportions() const override
     {
         return Swimming::kPokemon;
     }

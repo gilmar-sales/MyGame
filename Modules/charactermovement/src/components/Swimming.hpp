@@ -15,14 +15,32 @@ namespace Swimming
         float moveImmersion; ///< Floating submersion while swimming (horizontal pose).
     };
 
-    /// CharacterRed.glb as scaled in the scenes: shoulders at ~1.8 upright, neck at ~1.26 swimming. The depths
-    /// are high so that treading water never happens where the feet reach the bottom too soon.
-    inline constexpr Profile kTrainer {
-        .enterDepth = 1.75f, .exitDepth = 1.6f, .idleImmersion = 1.75f, .moveImmersion = 1.15f};
+    /// The same depths as fractions of the body height, so they follow any change of size.
+    struct Proportions
+    {
+        float enter;
+        float exit;
+        float idle;
+        float move;
+    };
 
-    /// Controlled Pokémon (1 m sphere body).
-    inline constexpr Profile kPokemon {
-        .enterDepth = 0.65f, .exitDepth = 0.5f, .idleImmersion = 0.5f, .moveImmersion = 0.45f};
+    /// Humanoid: treads water at the shoulders and swims with the neck out. The depths are
+    /// high so that treading water never happens where the feet reach the bottom too soon.
+    inline constexpr Proportions kTrainer {
+        .enter = 0.72f, .exit = 0.66f, .idle = 0.72f, .move = 0.47f};
+
+    /// Controlled Pokémon (round body).
+    inline constexpr Proportions kPokemon {
+        .enter = 0.65f, .exit = 0.5f, .idle = 0.5f, .move = 0.45f};
+
+    /// Depths in metres for a body whose top is @p height above its origin (its feet).
+    [[nodiscard]] constexpr Profile ForHeight(const Proportions &p, float height)
+    {
+        return {.enterDepth    = p.enter * height,
+                .exitDepth     = p.exit * height,
+                .idleImmersion = p.idle * height,
+                .moveImmersion = p.move * height};
+    }
 
     /// Below this submersion the body is out of the water, whatever it stands on.
     constexpr float kClearDepth = 0.1f;
