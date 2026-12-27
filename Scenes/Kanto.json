@@ -762,6 +762,20 @@
         "collideWithLayers": 65535,
         "isSensor": false,
         "centerOffset": [0.0, 0.0, 0.0]
+      },
+      {
+        "motion": "Static",
+        "shape": "Mesh",
+        "halfExtents": [0.5, 0.5, 0.5],
+        "radius": 0.5,
+        "height": 1.0,
+        "mass": 1.0,
+        "friction": 0.5,
+        "restitution": 0.0,
+        "collisionLayer": 0,
+        "collideWithLayers": 65535,
+        "isSensor": false,
+        "centerOffset": [0.0, 0.0, 0.0]
       }
     ],
     "userComponents": [
@@ -2361,7 +2375,8 @@
         "scale": [1.0, 1.0, 1.0],
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Casa.prefab"
     },
     {
       "name": "Casa",
@@ -2386,7 +2401,8 @@
         "scale": [1.0, 1.0, 1.0],
         "rotation": [-4.371138828673793e-08, 0.0, 1.0, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Casa.prefab"
     },
     {
       "name": "Casa",
@@ -2411,7 +2427,8 @@
         "scale": [1.0, 1.0, 1.0],
         "rotation": [-4.371138828673793e-08, 0.0, 1.0, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Casa.prefab"
     },
     {
       "name": "Casa",
@@ -2436,7 +2453,8 @@
         "scale": [1.0000003576278687, 1.0, 1.0000003576278687],
         "rotation": [0.549751877784729, 0.0, 0.8353279829025269, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Casa.prefab"
     },
     {
       "name": "Casa",
@@ -2461,7 +2479,9 @@
         "scale": [1.0000067949295044, 1.0, 1.0000067949295044],
         "rotation": [0.296824187040329, 0.0, 0.9549321532249451, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Celeiro.prefab",
+      "rigidBodyRef": 6
     },
     {
       "name": "Celeiro",
@@ -2486,7 +2506,9 @@
         "scale": [1.0, 1.0, 1.0],
         "rotation": [0.9800271391868591, 0.0, -0.19886371493339539, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Estufa.prefab",
+      "rigidBodyRef": 6
     },
     {
       "name": "Estufa",
@@ -2511,7 +2533,9 @@
         "scale": [0.9999837279319763, 1.0, 0.9999837279319763],
         "rotation": [-0.7071067094802856, 0.0, 0.7071068286895752, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Mercado.prefab",
+      "rigidBodyRef": 6
     },
     {
       "name": "Mercado",
@@ -2536,7 +2560,9 @@
         "scale": [1.0, 1.0, 1.0],
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Silo.prefab",
+      "rigidBodyRef": 6
     },
     {
       "name": "Silo",
@@ -2561,7 +2587,9 @@
         "scale": [1.0, 1.0, 1.0],
         "rotation": [0.7071068286895752, 0.0, -0.7071068286895752, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Loja.prefab",
+      "rigidBodyRef": 6
     },
     {
       "name": "Loja",
@@ -2586,7 +2614,9 @@
         "scale": [0.9999817609786987, 1.0, 0.9999817609786987],
         "rotation": [0.7071067094802856, 0.0, 0.7071068286895752, 0.0]
       },
-      "editorLayer": "Pallet"
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Lanchonete.prefab",
+      "rigidBodyRef": 6
     },
     {
       "name": "Lanchonete",
@@ -3201,8 +3231,9 @@
         "scale": [0.9999961853027344, 1.0, 0.9999961853027344],
         "rotation": [0.7071067094802856, 0.0, 0.7071068286895752, 0.0]
       },
-      "rigidBodyRef": 3,
-      "editorLayer": "Pallet"
+      "rigidBodyRef": 6,
+      "editorLayer": "Pallet",
+      "prefabSource": "Prefabs/Arquitetura/Taverna.prefab"
     },
     {
       "name": "Taverna",
@@ -6935,6 +6966,1046 @@
       },
       "materialRef": 19,
       "childOf": 86
+    },
+    {
+      "name": "Piso",
+      "transform": {
+        "position": [0.0, 0.085, 0.0],
+        "scale": [6.08, 0.17, 6.08],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Parede Fundo",
+      "transform": {
+        "position": [0.0, 2.9, -2.96],
+        "scale": [6.1, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Parede Esquerda",
+      "transform": {
+        "position": [-2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Parede Direita",
+      "transform": {
+        "position": [2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Parede Frente Esquerda",
+      "transform": {
+        "position": [-1.25, 2.9, 2.96],
+        "scale": [3.6, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Parede Frente Direita",
+      "transform": {
+        "position": [2.6, 2.9, 2.96],
+        "scale": [0.9, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Parede Sobre Porta",
+      "transform": {
+        "position": [1.35, 4.4, 2.96],
+        "scale": [1.6, 2.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Pilar Varanda Esquerdo",
+      "transform": {
+        "position": [0.47, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Pilar Varanda Direito",
+      "transform": {
+        "position": [2.21, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Escada",
+      "transform": {
+        "position": [0.0642, 1.5484, -2.085],
+        "scale": [4.4365, 0.2, 1.57],
+        "rotation": [0.9397794, 0.0, 0.0, 0.3417817]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Andar Superior",
+      "transform": {
+        "position": [0.0, 2.975, 0.785],
+        "scale": [5.74, 0.15, 4.17],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Patamar",
+      "transform": {
+        "position": [2.285, 2.975, -2.085],
+        "scale": [1.17, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Canto Superior",
+      "transform": {
+        "position": [-2.585, 2.975, -2.085],
+        "scale": [0.57, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Divisoria Esquerda",
+      "transform": {
+        "position": [-1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Divisoria Direita",
+      "transform": {
+        "position": [1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Sofa",
+      "transform": {
+        "position": [-2.385, 0.71, 1.42],
+        "scale": [0.97, 1.08, 2.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Balcao",
+      "transform": {
+        "position": [2.535, 0.675, 0.425],
+        "scale": [0.67, 1.01, 2.75],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Geladeira",
+      "transform": {
+        "position": [2.495, 1.185, -1.38],
+        "scale": [0.75, 2.03, 0.78],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 46
+    },
+    {
+      "name": "Piso",
+      "transform": {
+        "position": [0.0, 0.085, 0.0],
+        "scale": [6.08, 0.17, 6.08],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Parede Fundo",
+      "transform": {
+        "position": [0.0, 2.9, -2.96],
+        "scale": [6.1, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Parede Esquerda",
+      "transform": {
+        "position": [-2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Parede Direita",
+      "transform": {
+        "position": [2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Parede Frente Esquerda",
+      "transform": {
+        "position": [-1.25, 2.9, 2.96],
+        "scale": [3.6, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Parede Frente Direita",
+      "transform": {
+        "position": [2.6, 2.9, 2.96],
+        "scale": [0.9, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Parede Sobre Porta",
+      "transform": {
+        "position": [1.35, 4.4, 2.96],
+        "scale": [1.6, 2.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Pilar Varanda Esquerdo",
+      "transform": {
+        "position": [0.47, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Pilar Varanda Direito",
+      "transform": {
+        "position": [2.21, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Escada",
+      "transform": {
+        "position": [0.0642, 1.5484, -2.085],
+        "scale": [4.4365, 0.2, 1.57],
+        "rotation": [0.9397794, 0.0, 0.0, 0.3417817]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Andar Superior",
+      "transform": {
+        "position": [0.0, 2.975, 0.785],
+        "scale": [5.74, 0.15, 4.17],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Patamar",
+      "transform": {
+        "position": [2.285, 2.975, -2.085],
+        "scale": [1.17, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Canto Superior",
+      "transform": {
+        "position": [-2.585, 2.975, -2.085],
+        "scale": [0.57, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Divisoria Esquerda",
+      "transform": {
+        "position": [-1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Divisoria Direita",
+      "transform": {
+        "position": [1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Sofa",
+      "transform": {
+        "position": [-2.385, 0.71, 1.42],
+        "scale": [0.97, 1.08, 2.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Balcao",
+      "transform": {
+        "position": [2.535, 0.675, 0.425],
+        "scale": [0.67, 1.01, 2.75],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Geladeira",
+      "transform": {
+        "position": [2.495, 1.185, -1.38],
+        "scale": [0.75, 2.03, 0.78],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 48
+    },
+    {
+      "name": "Piso",
+      "transform": {
+        "position": [0.0, 0.085, 0.0],
+        "scale": [6.08, 0.17, 6.08],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Parede Fundo",
+      "transform": {
+        "position": [0.0, 2.9, -2.96],
+        "scale": [6.1, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Parede Esquerda",
+      "transform": {
+        "position": [-2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Parede Direita",
+      "transform": {
+        "position": [2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Parede Frente Esquerda",
+      "transform": {
+        "position": [-1.25, 2.9, 2.96],
+        "scale": [3.6, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Parede Frente Direita",
+      "transform": {
+        "position": [2.6, 2.9, 2.96],
+        "scale": [0.9, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Parede Sobre Porta",
+      "transform": {
+        "position": [1.35, 4.4, 2.96],
+        "scale": [1.6, 2.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Pilar Varanda Esquerdo",
+      "transform": {
+        "position": [0.47, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Pilar Varanda Direito",
+      "transform": {
+        "position": [2.21, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Escada",
+      "transform": {
+        "position": [0.0642, 1.5484, -2.085],
+        "scale": [4.4365, 0.2, 1.57],
+        "rotation": [0.9397794, 0.0, 0.0, 0.3417817]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Andar Superior",
+      "transform": {
+        "position": [0.0, 2.975, 0.785],
+        "scale": [5.74, 0.15, 4.17],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Patamar",
+      "transform": {
+        "position": [2.285, 2.975, -2.085],
+        "scale": [1.17, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Canto Superior",
+      "transform": {
+        "position": [-2.585, 2.975, -2.085],
+        "scale": [0.57, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Divisoria Esquerda",
+      "transform": {
+        "position": [-1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Divisoria Direita",
+      "transform": {
+        "position": [1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Sofa",
+      "transform": {
+        "position": [-2.385, 0.71, 1.42],
+        "scale": [0.97, 1.08, 2.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Balcao",
+      "transform": {
+        "position": [2.535, 0.675, 0.425],
+        "scale": [0.67, 1.01, 2.75],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Geladeira",
+      "transform": {
+        "position": [2.495, 1.185, -1.38],
+        "scale": [0.75, 2.03, 0.78],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 50
+    },
+    {
+      "name": "Piso",
+      "transform": {
+        "position": [0.0, 0.085, 0.0],
+        "scale": [6.08, 0.17, 6.08],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Parede Fundo",
+      "transform": {
+        "position": [0.0, 2.9, -2.96],
+        "scale": [6.1, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Parede Esquerda",
+      "transform": {
+        "position": [-2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Parede Direita",
+      "transform": {
+        "position": [2.96, 2.9, 0.0],
+        "scale": [0.18, 5.8, 5.74],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Parede Frente Esquerda",
+      "transform": {
+        "position": [-1.25, 2.9, 2.96],
+        "scale": [3.6, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Parede Frente Direita",
+      "transform": {
+        "position": [2.6, 2.9, 2.96],
+        "scale": [0.9, 5.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Parede Sobre Porta",
+      "transform": {
+        "position": [1.35, 4.4, 2.96],
+        "scale": [1.6, 2.8, 0.18],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Pilar Varanda Esquerdo",
+      "transform": {
+        "position": [0.47, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Pilar Varanda Direito",
+      "transform": {
+        "position": [2.21, 1.275, 4.11],
+        "scale": [0.14, 2.55, 0.14],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Escada",
+      "transform": {
+        "position": [0.0642, 1.5484, -2.085],
+        "scale": [4.4365, 0.2, 1.57],
+        "rotation": [0.9397794, 0.0, 0.0, 0.3417817]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Andar Superior",
+      "transform": {
+        "position": [0.0, 2.975, 0.785],
+        "scale": [5.74, 0.15, 4.17],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Patamar",
+      "transform": {
+        "position": [2.285, 2.975, -2.085],
+        "scale": [1.17, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Canto Superior",
+      "transform": {
+        "position": [-2.585, 2.975, -2.085],
+        "scale": [0.57, 0.15, 1.57],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Divisoria Esquerda",
+      "transform": {
+        "position": [-1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Divisoria Direita",
+      "transform": {
+        "position": [1.835, 4.425, -0.73],
+        "scale": [2.07, 2.75, 0.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Sofa",
+      "transform": {
+        "position": [-2.385, 0.71, 1.42],
+        "scale": [0.97, 1.08, 2.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Balcao",
+      "transform": {
+        "position": [2.535, 0.675, 0.425],
+        "scale": [0.67, 1.01, 2.75],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Geladeira",
+      "transform": {
+        "position": [2.495, 1.185, -1.38],
+        "scale": [0.75, 2.03, 0.78],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 52
+    },
+    {
+      "name": "Piso Principal",
+      "transform": {
+        "position": [0.0, 0.06, -2.5],
+        "scale": [8.6, 0.12, 11.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Piso Ala",
+      "transform": {
+        "position": [7.45, 0.06, -3.6],
+        "scale": [6.3, 0.12, 8.8],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Parede Fundo",
+      "transform": {
+        "position": [0.0, 2.95, -8.025],
+        "scale": [8.6, 5.9, 0.25],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Parede Esquerda",
+      "transform": {
+        "position": [-4.2, 2.95, -2.55],
+        "scale": [0.2, 5.9, 10.7],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Parede Frente Esquerda",
+      "transform": {
+        "position": [-2.645, 2.95, 2.9],
+        "scale": [3.31, 5.9, 0.2],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Parede Frente Direita",
+      "transform": {
+        "position": [2.645, 2.95, 2.9],
+        "scale": [3.31, 5.9, 0.2],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Divisoria Ala Fundo",
+      "transform": {
+        "position": [4.2, 2.95, -5.525],
+        "scale": [0.2, 5.9, 4.75],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Divisoria Ala Frente",
+      "transform": {
+        "position": [4.2, 2.95, 0.625],
+        "scale": [0.2, 5.9, 4.35],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Fundo",
+      "transform": {
+        "position": [7.525, 2.95, -8.075],
+        "scale": [6.45, 5.9, 0.25],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Frente",
+      "transform": {
+        "position": [7.525, 2.95, 0.865],
+        "scale": [6.45, 5.9, 0.23],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Direita",
+      "transform": {
+        "position": [10.65, 2.95, -3.6],
+        "scale": [0.2, 5.9, 8.7],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Parede Interna Ala Esquerda",
+      "transform": {
+        "position": [4.65, 1.54, -3.835],
+        "scale": [0.7, 3.08, 0.13],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Parede Interna Ala Direita",
+      "transform": {
+        "position": [8.55, 1.54, -3.835],
+        "scale": [4.0, 3.08, 0.13],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Torre Moinho",
+      "transform": {
+        "position": [5.2, 4.25, 2.0],
+        "scale": [1.8, 8.5, 2.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Pilar Entrada Esquerdo",
+      "transform": {
+        "position": [-0.95, 1.33, 3.78],
+        "scale": [0.12, 2.66, 0.12],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Pilar Entrada Direito",
+      "transform": {
+        "position": [0.95, 1.33, 3.78],
+        "scale": [0.12, 2.66, 0.12],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Escada",
+      "transform": {
+        "position": [-3.35, 1.5029, -4.4521],
+        "scale": [1.5, 0.2, 5.1292],
+        "rotation": [0.9541452, 0.2993443, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Mezanino",
+      "transform": {
+        "position": [0.0, 2.98, -7.2],
+        "scale": [8.2, 0.14, 1.4],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Mesa Central",
+      "transform": {
+        "position": [0.0, 0.585, -1.175],
+        "scale": [1.3, 0.93, 1.35],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Tanque",
+      "transform": {
+        "position": [3.51, 1.31, -0.06],
+        "scale": [1.06, 2.38, 2.1],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Estante Esquerda",
+      "transform": {
+        "position": [-3.75, 1.21, 1.175],
+        "scale": [0.7, 2.18, 1.95],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Bancada Fundo",
+      "transform": {
+        "position": [-1.955, 0.56, -6.95],
+        "scale": [0.79, 0.88, 1.46],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Mesa Computadores",
+      "transform": {
+        "position": [0.48, 0.625, -6.92],
+        "scale": [1.62, 1.01, 0.76],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Mesa de Trabalho",
+      "transform": {
+        "position": [1.175, 0.575, -4.955],
+        "scale": [1.71, 0.91, 0.73],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Painel",
+      "transform": {
+        "position": [2.99, 0.93, -6.925],
+        "scale": [1.02, 1.62, 0.25],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Sofa",
+      "transform": {
+        "position": [4.87, 0.71, -0.5],
+        "scale": [0.88, 1.18, 2.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Escrivaninha",
+      "transform": {
+        "position": [6.92, 0.91, -0.51],
+        "scale": [1.36, 1.58, 1.46],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Cama",
+      "transform": {
+        "position": [7.96, 0.61, -6.73],
+        "scale": [1.66, 0.98, 2.12],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Armario",
+      "transform": {
+        "position": [10.035, 1.115, -2.845],
+        "scale": [0.85, 1.99, 0.91],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Balcao",
+      "transform": {
+        "position": [10.1, 0.615, -0.86],
+        "scale": [0.76, 0.99, 3.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Prateleira",
+      "transform": {
+        "position": [4.69, 1.195, -6.76],
+        "scale": [0.6, 2.15, 1.72],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
+    },
+    {
+      "name": "Ala Mesa",
+      "transform": {
+        "position": [7.895, 0.585, -2.995],
+        "scale": [1.41, 0.93, 1.13],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 73
     }
   ]
 }
