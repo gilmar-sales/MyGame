@@ -264,62 +264,73 @@ namespace
     void UpdateTarget(fr::Registry &registry, fg::Physics &physics, fr::Entity source, PartyThrow &shot)
     {
         const auto feet = fg::TransformUtil::GetWorldPose(registry, source).position;
-        fra::Vec3 forward {};
+        fra::Vec3 eye {}, forward {};
         registry.CreateMutation()->Each([&](fr::Entity entity, fg::CameraComponent &camera) {
-            if(camera.primary)
-                forward = fg::TransformUtil::GetWorldPose(registry, entity).rotation *
-                          fra::Vec3(0, 0, -1);
+            if(!camera.primary) return;
+            const auto pose = fg::TransformUtil::GetWorldPose(registry, entity);
+            eye = pose.position;
+            forward = pose.rotation * fra::Vec3(0, 0, -1);
         });
-        fra::Vec3 flat {forward.x, 0.f, forward.z};
-        if(fra::Length(flat) < .001f)
+        shot.wildTarget = false;
+        shot.opponent = {};
+        if(fra::Length(forward) < .001f)
         {
             shot.valid = false;
             shot.landing = shot.spawn = feet;
             return;
         }
-        flat = fra::Normalize(flat);
-        // The camera rests 18° below the horizon; from there, looking up or down tilts the throw.
-        constexpr float kRestPitch = fra::Radians(18.f);
-        const float cameraPitch = std::asin(std::clamp(fra::Normalize(forward).y, -1.f, 1.f));
-        const float elevation = std::clamp(cameraPitch + kRestPitch, fra::Radians(-45.f), fra::Radians(55.f));
-        const auto direction = flat * std::cos(elevation) + fra::Vec3(0, std::sin(elevation), 0);
+        forward = fra::Normalize(forward);
         fg::QueryFilter filter {};
         filter.ignoreEntity = static_cast<std::uint64_t>(source);
         const bool capture = shot.capturing();
-        shot.wildTarget = false;
-        shot.opponent = {};
-        const auto wall = physics.SphereCast(shot.origin, direction, .25f, shot.range(), filter);
-        const float distance = wall.hit ? std::max(0.f, wall.distance - .1f) : shot.range();
-        shot.landing = shot.origin + direction * distance;
+
+        // The ball goes where the crosshair points. The ray starts level with the hand so
+        // nothing between the camera and the trainer catches it.
+        const auto start = eye + forward * std::max(0.f, fra::Dot(shot.origin - eye, forward));
+        const auto aim = physics.Raycast(start, forward, PartyThrow::kRange, filter);
+        const bool onWild = aim.hit && ActiveWild(registry, static_cast<fr::Entity>(aim.entityId));
+        // On a wild the arc ends just inside the body, so what is under the crosshair is hit.
+        shot.landing = aim.hit ? aim.point + forward * (onWild ? .1f : -.1f) :
+                                 start + forward * PartyThrow::kRange;
+        bool blocked = aim.hit && !onWild && aim.normal.y <= .65f;
+        // Whatever stands between the hand and that point stops the ball short.
+        const auto path = shot.landing - shot.origin;
+        const float length = fra::Length(path);
+        if(length > .001f)
+        {
+            const auto wall = physics.SphereCast(shot.origin, path / length, .14f, length, filter);
+            if(wall.hit && wall.distance < length - .3f &&
+               !ActiveWild(registry, static_cast<fr::Entity>(wall.entityId)))
+            {
+                shot.landing = shot.origin + path / length * std::max(0.f, wall.distance - .1f);
+                blocked = true;
+            }
+        }
         // A Pokémon stands on the floor under the landing, backed off any wall it struck.
-        const auto above = shot.landing - flat * (wall.hit ? .4f : 0.f);
+        fra::Vec3 flat {forward.x, 0.f, forward.z};
+        flat = fra::Length(flat) > .001f ? fra::Normalize(flat) : fra::Vec3(0.f);
+        const auto above = shot.landing - flat * (blocked ? .4f : 0.f);
         const auto ground = physics.Raycast(above + fra::Vec3(0, 1.5f, 0), {0, -1, 0}, 40.f, filter);
         shot.spawn = ground.hit ? ground.point : above;
         const fra::Vec2 reach {shot.spawn.x - feet.x, shot.spawn.z - feet.z};
         // A ball needs no room to land; a Pokémon needs open floor.
-        shot.valid = capture ? distance >= 1.f :
+        shot.valid = capture ? fra::Distance(shot.origin, shot.landing) >= 1.f :
                      fra::Length(reach) >= 1.3f && ground.hit && ground.normal.y > .65f &&
                      !registry.HasComponent<CharacterControllerComponent>(
                          static_cast<fr::Entity>(ground.entityId)) &&
                      LandingClear(physics, shot.spawn);
 
-        // No lock-on: the aim stays where the player points, and the preview only reports
-        // whether a wild currently stands on the path.
+        // The preview only reports whether a wild currently stands on the path.
         const auto struck = FirstOnPath(physics, shot, filter);
         if(struck == fr::NullEntity || !ActiveWild(registry, struck)) return;
-        if(!capture)
+        if(capture)
         {
-            shot.wildTarget = true;
-            shot.valid = true;
-            return;
-        }
-        PartyThrow probe = shot;
-        if(AimAtWild(registry, struck, probe) && probe.valid)
-        {
-            shot.wildTarget = true;
+            PartyThrow probe = shot;
+            if(!AimAtWild(registry, struck, probe) || !probe.valid) return;
             shot.capture.chance = probe.capture.chance;
-            shot.valid = true;
         }
+        shot.wildTarget = true;
+        shot.valid = true;
     }
 }
 
@@ -467,18 +478,13 @@ void ReleasePokemonSystem::Update(float dt)
     bool confirmed = false;
     if(shot.aiming())
     {
-        if(shot.phase == Phase::Aim && mInput->WasPressed("ThrowPokemon"))
-            shot.phase = Phase::Charge;
-        const bool held = mInput->IsDown("ThrowPokemon");
-        if(shot.phase == Phase::Charge && held) shot.charge(dt);
-
         float clipTime = 0.f;
         if(!SamplePalm(*mRegistry, *mAssets, mAnimation.get(), trainer,
                                             shot.origin, clipTime))
             shot.origin = fg::TransformUtil::GetWorldPose(*mRegistry, trainer).position +
                           fra::Vec3(0, 1.2f, 0);
         UpdateTarget(*mRegistry, *mPhysics, trainer, shot);
-        if(shot.phase == Phase::Charge && !held)
+        if(mInput->WasPressed("ThrowPokemon"))
         {
             if(shot.valid && (shot.capturing() || party.switchTimer <= 0.f))
             {
@@ -501,8 +507,6 @@ void ReleasePokemonSystem::Update(float dt)
             }
             else
             {
-                shot.phase = Phase::Aim;
-                shot.power = 0.f;
                 party.notice = shot.valid ? "Aguarde para trocar." : "Sem espaço para lançar.";
                 party.noticeTimer = 2.f;
             }

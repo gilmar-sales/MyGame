@@ -472,7 +472,7 @@ namespace
         auto &draw = *ui.GetDraw();
         const auto c = ui.LogicalSize() * .5f;
         if(!shot.aiming()) return;
-        const auto color = !shot.valid ? kRed : shot.wildTarget ? kGreen : shot.power >= 1.f ? kGold : kBlue;
+        const auto color = !shot.valid ? kRed : shot.wildTarget ? kGreen : kBlue;
         registry.CreateMutation()->Each([&](fr::Entity entity, fg::CameraComponent &camera) {
             if(!camera.primary) return;
             const auto pose = fg::TransformUtil::GetWorldPose(registry, entity);
@@ -496,15 +496,16 @@ namespace
                 draw.Rect({p.x-8, p.y-5, 16, 10}, {fra::Vec3(color), .45f}, 5, 2, color);
             }
         });
-        const float y = 2*c.y - 232;
-        Card(draw, {c.x-210, y, 420, 104});
+        // Crosshair: the throw goes to the centre of the screen.
+        draw.Rect({c.x-9, c.y-9, 18, 18}, {fra::Vec3(color), 0.f}, 9, 2, color);
+        draw.Rect({c.x-2, c.y-2, 4, 4}, color, 2, 1, kRim);
+        const float y = 2*c.y - 206;
+        Card(draw, {c.x-210, y, 420, 78});
         Text(draw, ui.Style(), {c.x-192, y+7, 384, 30},
-             label + "    Força " + std::to_string(int(shot.power*100)) + "%", 21, kInk);
-        Meter(draw, {c.x-192, y+41, 384, 17}, shot.power, color);
-        Text(draw, ui.Style(), {c.x-192, y+66, 384, 28},
+             label, 21, kInk);
+        Text(draw, ui.Style(), {c.x-192, y+40, 384, 28},
              !shot.valid ? "Alvo bloqueado · Esc cancela" :
-             shot.phase == PartyThrow::Phase::Charge ? "Solte para lançar · Esc cancela" :
-             "Segure o botão esquerdo · Esc cancela", 17, kMuted);
+             "Clique para lançar · Esc cancela", 17, kMuted);
     }
 
     /// Portrait wrapped in a circular HP ring, with the level in a small badge.

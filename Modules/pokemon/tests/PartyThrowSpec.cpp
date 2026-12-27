@@ -16,16 +16,9 @@ TEST(PartyThrowSpec, ClockwiseFromTopWithNeutralCenter)
     }
 }
 
-TEST(PartyThrowSpec, FullChargeWaitsForReleaseAndArcEndsAtTarget)
+TEST(PartyThrowSpec, ArcEndsAtTargetWithAQuickFlight)
 {
     PartyThrow shot;
-    shot.phase = PartyThrow::Phase::Charge;
-    EXPECT_FLOAT_EQ(shot.range(), 3.f);
-    shot.charge(.6f);
-    EXPECT_FLOAT_EQ(shot.range(), 16.5f);
-    shot.charge(3.f);
-    EXPECT_FLOAT_EQ(shot.range(), 30.f);
-    EXPECT_TRUE(shot.aiming());
     shot.origin = {1, 0, 3};
     shot.landing = {1, 0, 19};
     EXPECT_EQ(shot.position(0), shot.origin);

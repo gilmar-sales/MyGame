@@ -30,7 +30,7 @@ inline constexpr LocomotionSpeeds kTrainerSpeeds {
 
 /// Controlled Pokémon (entities with LocomotionClips).
 inline constexpr LocomotionSpeeds kPokemonSpeeds {
-    .walk = 4.0f, .run = 7.0f, .crouch = 2.0f,
+    .walk = 3.0f, .run = 7.0f, .crouch = 2.0f,
     .walkClip = 4.0f, .runClip = 7.0f, .crouchClip = 2.0f,
     .runEnter = 5.0f, .runExit = 4.5f, .maxRate = 1.35f,
     .swim = 3.0f, .swimSprint = 4.5f};

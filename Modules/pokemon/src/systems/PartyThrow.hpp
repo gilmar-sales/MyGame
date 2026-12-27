@@ -29,7 +29,7 @@ struct PartyButton
 
 struct PartyThrow
 {
-    enum class Phase { Idle, Wheel, Aim, Charge, Windup, Flight, Resolving };
+    enum class Phase { Idle, Wheel, Aim, Windup, Flight, Resolving };
     Phase phase = Phase::Idle;
     int slot = -1;
     fra::Vec2 cursor {};
@@ -56,7 +56,6 @@ struct PartyThrow
         else if(!scrolled || fra::Length(delta) > .5f) point(delta);
     }
 
-    float power = 0.f;
     float windupTime = 0.f;
     float progress = 0.f;
     /// The ball flies from origin to landing; a released Pokémon then stands at spawn, the
@@ -65,7 +64,7 @@ struct PartyThrow
     bool valid = false;
 
     bool busy() const { return phase != Phase::Idle; }
-    bool aiming() const { return phase == Phase::Aim || phase == Phase::Charge; }
+    bool aiming() const { return phase == Phase::Aim; }
 
     // Clockwise from twelve o'clock, in screen coordinates.
     static constexpr float sector = 3.14159265f / 3.f;
@@ -84,8 +83,7 @@ struct PartyThrow
         if(clipTime >= .23f || windupTime >= .45f) phase = Phase::Flight;
     }
 
-    float range() const { return 3.f + 47.f * power; }
-    void charge(float dt) { power = std::clamp(power + dt / 1.2f, 0.f, 1.f); }
+    static constexpr float kRange = 50.f;
 
     fra::Vec3 position(float t) const
     {
@@ -95,6 +93,9 @@ struct PartyThrow
         return p;
     }
 
-    /// Fast flight: 0.2 s at no charge up to 0.3 s at full charge.
-    float flightTime() const { return .2f + .1f * power; }
+    /// Fast flight: 0.2 s up close to 0.3 s at full range.
+    float flightTime() const
+    {
+        return .2f + .1f * std::min(1.f, fra::Distance(origin, landing) / kRange);
+    }
 };
