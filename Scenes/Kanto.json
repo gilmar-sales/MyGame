@@ -4,7 +4,7 @@
     "transform": {
       "position": [-406.7106628417969, 25.94153594970703, 107.7578353881836],
       "scale": [1.0, 1.0, 1.0],
-      "rotation": [0.22140225768089294, -0.06904439628124237, 0.9286279082298279, 0.28959304094314575]
+      "rotation": [0.9498664736747742, -0.21301865577697754, 0.22331294417381287, 0.05008053779602051]
     },
     "fovDegrees": 51.66246032714844,
     "nearPlane": 0.5,
@@ -1485,7 +1485,7 @@
               "name": "maxCount",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 34,
+              "intValue": 13,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -1591,7 +1591,7 @@
               "name": "maxCount",
               "kind": "Int64",
               "boolValue": null,
-              "intValue": 34,
+              "intValue": 13,
               "floatValue": null,
               "stringValue": null,
               "vec": null

@@ -5,6 +5,7 @@
 #include "ui/HudTheme.hpp"
 
 #include <Freya/Advanced.hpp>
+#include <Freya/Core/LightService.hpp>
 #include <Freya/Core/Renderer.hpp>
 #include <Freya/Events/Mouse.hpp>
 #include <Frigga/Graphics/GraphicsConfigIO.hpp>
@@ -194,6 +195,19 @@ void MainMenuSystem::applySettings()
         renderer->SetFxaaEnabled(mSettings.fxaa);
     }
     renderer->SetDrawDistance(mSettings.drawDistance);
+    // The window's LightService: a system's own provider would hand out another one.
+    if(const auto &services = mScene->GetWindowServices())
+    {
+        const auto lights = services->GetService<fra::LightService>();
+        const auto haze   = mSettings.DistanceHaze();
+        auto       fog    = lights->GetFogSettings(); // Colour and height stay the project's.
+        fog.distanceStart = haze.fogStart;
+        fog.density       = haze.fogDensity;
+        fog.skyFadeStart  = haze.skyFadeStart;
+        fog.skyFadeEnd    = haze.skyFadeEnd;
+        lights->SetFogSettings(fog);
+        renderer->SetFog(true); // The sky fade only runs with fog on.
+    }
 
     mAudio->SetBusVolume("bus:/Master", mSettings.masterVolume);
     mAudio->SetBusVolume("bus:/SFX", mSettings.sfxVolume);
@@ -583,25 +597,22 @@ void MainMenuSystem::playing(float deltaTime)
     // Last frame's state: the throw may have been cancelled by this same key press.
     const bool wasBusy = mPartyBusy;
     mPartyBusy         = partyBusy();
+    if(!mInitialised)
+    {
+        mInitialised = true;
+        loadSettings(); // Started straight into the game.
+    }
 
     mMap.Bind(mTextures.get(), mAssets->ResourcesRoot().parent_path() / "map.cfg");
     const bool hasMap = mMap.Gather(*mRegistry, deltaTime);
-    const auto pausing = [this] {
-        if(!mInitialised)
-        {
-            mInitialised = true;
-            loadSettings(); // Started straight into the game.
-        }
-        pause(); // Drawn from the next frame: the HUD owns this one.
-    };
     if(!wasBusy && mInput->WasPressed("Pause"))
     {
-        pausing();
+        pause(); // Drawn from the next frame: the HUD owns this one.
         return;
     }
     if(hasMap && !mPartyBusy && mInput->WasPressed("Map"))
     {
-        pausing();
+        pause();
         if(mPaused)
         {
             openMap(false);

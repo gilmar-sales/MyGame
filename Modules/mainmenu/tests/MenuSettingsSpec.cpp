@@ -52,3 +52,17 @@ TEST(MenuSettingsSpec, PicksTheClosestListedResolution)
     settings.height = 1060;
     EXPECT_EQ(MenuSettings::kResolutions[settings.ResolutionIndex()].width, 1920);
 }
+
+TEST(MenuSettingsSpec, HazeHidesTheFarPlaneAtEveryDrawDistance)
+{
+    for(const float distance : {MenuSettings::kMinDrawDistance, MenuSettings::kMaxDrawDistance})
+    {
+        MenuSettings settings;
+        settings.drawDistance = distance;
+        const auto haze       = settings.DistanceHaze();
+        EXPECT_LT(haze.fogStart, haze.skyFadeStart);
+        EXPECT_LT(haze.skyFadeStart, haze.skyFadeEnd);
+        EXPECT_LT(haze.skyFadeEnd, distance);
+        EXPECT_GT(haze.fogDensity, 0.f);
+    }
+}

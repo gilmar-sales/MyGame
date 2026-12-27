@@ -29,7 +29,7 @@ struct MenuSettings
     static constexpr std::array<Resolution, 5> kResolutions {
         {{1280, 720}, {1366, 768}, {1600, 900}, {1920, 1080}, {2560, 1440}}};
 
-    static constexpr float kMinDrawDistance = 200.f;
+    static constexpr float kMinDrawDistance = 50.f;
     static constexpr float kMaxDrawDistance = 2000.f;
     static constexpr float kMinSensitivity  = 0.25f;
     static constexpr float kMaxSensitivity  = 3.f;
@@ -49,6 +49,24 @@ struct MenuSettings
     bool  invertY      = false;
 
     bool operator==(const MenuSettings &) const = default;
+
+    /// Fog and sky fade that follow the draw distance, so geometry dissolves into the sky
+    /// before the far plane cuts it.
+    struct Haze
+    {
+        float fogStart;
+        float fogDensity;
+        float skyFadeStart;
+        float skyFadeEnd;
+    };
+
+    [[nodiscard]] Haze DistanceHaze() const
+    {
+        const float start = drawDistance * 0.35f;
+        const float end   = drawDistance * 0.95f;
+        // One optical depth over the fogged range, whatever its length.
+        return {start, 1.f / (end - start), drawDistance * 0.6f, end};
+    }
 
     /// Index of the listed resolution closest in area to the current one.
     [[nodiscard]] int ResolutionIndex() const

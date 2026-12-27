@@ -23,6 +23,8 @@ The game starts in `Scenes/menu.json` (module `Modules/mainmenu`), which offers 
 
 Esc (gamepad Start) pauses `Scenes/Kanto.json`, with Resume, Graphics, Back to the menu and Quit. It lives in `Modules/mainmenu`, which also freezes the gameplay systems while paused (systems whose name contains `RenderSystem` keep running). Recalling the Pokémon is on R; the bag is on B (gamepad Back).
 
+"Distância de visão" goes from 50 to 2000. Fog and sky fade follow it (`MenuSettings::DistanceHaze`), overriding the fog start, density and sky fade of `graphics.json`, so distant geometry dissolves into the sky instead of popping.
+
 ## Minimap and map
 
 `Modules/mainmenu/src/map` draws the minimap (top right) and the expanded map (M, or "Mapa" in the pause menu, which is the way in on a gamepad). The ground is painted from the scene itself: terrain layers, heights and water, trees, fences, bridges and roads. Entities named in `kBuildings` (`MapUi.cpp`) get a house icon, and entities of the editor layer `Town Positions` are the towns.
