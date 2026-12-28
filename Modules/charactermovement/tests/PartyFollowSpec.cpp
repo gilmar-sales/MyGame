@@ -60,3 +60,21 @@ TEST(PartyFollowSpec, ScrapingAlongAHedgeCountsAsStuck)
         teleported = Follow(state, {i * .04f, 0}, {0, 8}, .1f).teleport;
     EXPECT_TRUE(teleported);
 }
+
+TEST(PartyFollowSpec, KeepsPaceWithAWalkingTrainerWithoutStopping)
+{
+    State state;
+    // A trainer walking at 2.1 and a follower that moves at the pace it is given.
+    float leader = 3.f, follower = 0.f;
+    int stops = 0;
+    for(int i = 0; i < 300; ++i)
+    {
+        leader += 2.1f * .05f;
+        const auto step = Follow(state, {0, follower}, {0, leader}, leader - follower, .05f, 2.1f);
+        const float speed = step.sprint ? 7.f : 3.f * step.pace;
+        if(fra::Length(step.heading) > 0.f) follower += speed * .05f;
+        else if(i > 40) ++stops;
+    }
+    EXPECT_EQ(stops, 0);
+    EXPECT_NEAR(leader - follower, 2.f, .5f);
+}

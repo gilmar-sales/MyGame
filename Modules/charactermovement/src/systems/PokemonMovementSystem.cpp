@@ -96,9 +96,11 @@ CharacterMotorSystem::Command PokemonMovementSystem::FollowTrainer(fr::Entity en
     const float gap      = WildNav::FlatDistance(path.end, to);
     const bool  atEnd    = path.remaining < WildNav::kCornerRadius;
     const auto  waypoint = atEnd ? to : path.waypoint;
+    const auto  velocity = mPhysics->GetCharacterVelocity(leader);
     const auto  step     = PartyFollow::Follow(
         mFollow, {from.x, from.z}, {waypoint.x, waypoint.z},
-        atEnd ? WildNav::FlatDistance(from, to) : path.remaining + gap, mDeltaTime);
+        atEnd ? WildNav::FlatDistance(from, to) : path.remaining + gap, mDeltaTime,
+        fra::Length(fra::Vec2 {velocity.x, velocity.z}));
     if(step.teleport)
     {
         mRoute = {};
@@ -115,9 +117,11 @@ CharacterMotorSystem::Command PokemonMovementSystem::FollowTrainer(fr::Entity en
     }
     command.heading = step.heading;
     command.sprint  = step.sprint;
+    const float pace = step.sprint ? 1.f : step.pace;
     if(fra::Length(step.heading) > 0.f)
     {
         Avoid(entity, leader, from, command);
+        command.speedScale *= pace;
     }
     else if(const float near = WildNav::FlatDistance(from, to); near < 1.2f && near > 1e-3f)
     {
