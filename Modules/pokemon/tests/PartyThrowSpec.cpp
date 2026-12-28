@@ -59,7 +59,7 @@ TEST(PartyThrowSpec, TapSkipsWheelAndScrollReturnsToCapture)
     EXPECT_FALSE(shot.showWheel());
     EXPECT_TRUE(shot.capturing());
     // A slow tap is still a tap, and moving the mouse meanwhile picks nothing.
-    shot.wheelInput(.4f, {0, -20}, 0);
+    shot.wheelInput(.1f, {0, -20}, 0);
     EXPECT_FALSE(shot.showWheel());
     EXPECT_EQ(shot.slot, -1);
     shot.wheelInput(.1f, {0, -20}, 0);

@@ -46,7 +46,7 @@ struct PartyThrow
     fra::Vec3 targetScale {1.f};
     bool capturing() const { return slot < 0 && ball.count > 0; }
     /// The wheel button must stay down this long to open the wheel; anything shorter is a tap.
-    static constexpr float kWheelHold = .5f;
+    static constexpr float kWheelHold = .2f;
     bool showWheel() const { return scrolled || wheelTime >= kWheelHold; }
     void wheelInput(float dt, fra::Vec2 delta, int scroll)
     {

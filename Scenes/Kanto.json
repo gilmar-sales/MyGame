@@ -2,9 +2,9 @@
   "version": 18,
   "editorCamera": {
     "transform": {
-      "position": [-407.9879455566406, 18.095645904541016, 242.9365692138672],
+      "position": [-502.8747253417969, 72.51537322998047, -37.17734146118164],
       "scale": [1.0, 1.0, 1.0],
-      "rotation": [0.8898288011550903, -0.174740731716156, 0.41360998153686523, 0.08122293651103973]
+      "rotation": [-0.17954282462596893, 0.05878767743706703, 0.9332391023635864, 0.3055703341960907]
     },
     "fovDegrees": 51.66246032714844,
     "nearPlane": 0.5,
@@ -825,7 +825,7 @@
               "name": "target",
               "kind": "Entity",
               "boolValue": null,
-              "intValue": 180,
+              "intValue": 226,
               "floatValue": null,
               "stringValue": null,
               "vec": null
@@ -2355,14 +2355,13 @@
       "editorLayer": "Town Positions"
     },
     {
-      "name": "Casa.glb",
+      "name": "Casa",
       "transform": {
-        "position": [-422.30316162109375, 5.075260162353516, 232.47323608398438],
+        "position": [-423.7338562011719, 4.229142189025879, 213.12437438964844],
         "scale": [1.0, 1.0, 1.0],
-        "rotation": [1.0, 0.0, 0.0, 0.0]
+        "rotation": [-4.371138828673793e-08, 0.0, 1.0, 0.0]
       },
-      "prefabSource": "Prefabs/Arquitetura/Casa.prefab",
-      "editorLayer": "Pallet"
+      "prefabSource": "Prefabs/Arquitetura/Casa.prefab"
     },
     {
       "name": "Casa",
@@ -2559,6 +2558,472 @@
       },
       "rigidBodyRef": 1,
       "childOf": 46
+    },
+    {
+      "name": "Casa",
+      "transform": {
+        "position": [-431.5908203125, 4.7695817947387695, 198.34910583496094],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "prefabSource": "Prefabs/Arquitetura/Casa.prefab"
+    },
+    {
+      "name": "Casa",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Arquitetura/Casa.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "materialRef": 4,
+      "childOf": 66
+    },
+    {
+      "name": "Piso",
+      "transform": {
+        "position": [0.0, 0.08500000089406967, 0.0],
+        "scale": [6.079999923706055, 0.17000000178813934, 6.079999923706055],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Parede Fundo",
+      "transform": {
+        "position": [0.0, 2.9000000953674316, -2.9600000381469727],
+        "scale": [6.099999904632568, 5.800000190734863, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Parede Esquerda",
+      "transform": {
+        "position": [-2.9600000381469727, 2.9000000953674316, 0.0],
+        "scale": [0.18000000715255737, 5.800000190734863, 5.739999771118164],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Parede Direita",
+      "transform": {
+        "position": [2.9600000381469727, 2.9000000953674316, 0.0],
+        "scale": [0.18000000715255737, 5.800000190734863, 5.739999771118164],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Parede Frente Esquerda",
+      "transform": {
+        "position": [-1.25, 2.9000000953674316, 2.9600000381469727],
+        "scale": [3.5999999046325684, 5.800000190734863, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Parede Frente Direita",
+      "transform": {
+        "position": [2.5999999046325684, 2.9000000953674316, 2.9600000381469727],
+        "scale": [0.8999999761581421, 5.800000190734863, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Parede Sobre Porta",
+      "transform": {
+        "position": [1.350000023841858, 4.400000095367432, 2.9600000381469727],
+        "scale": [1.600000023841858, 2.799999952316284, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Pilar Varanda Esquerdo",
+      "transform": {
+        "position": [0.4699999988079071, 1.274999976158142, 4.110000133514404],
+        "scale": [0.14000000059604645, 2.549999952316284, 0.14000000059604645],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Pilar Varanda Direito",
+      "transform": {
+        "position": [2.2100000381469727, 1.274999976158142, 4.110000133514404],
+        "scale": [0.14000000059604645, 2.549999952316284, 0.14000000059604645],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Escada",
+      "transform": {
+        "position": [0.06419999897480011, 1.5484000444412231, -2.0850000381469727],
+        "scale": [4.436500072479248, 0.20000000298023224, 1.5700000524520874],
+        "rotation": [0.9397794008255005, 0.0, 0.0, 0.34178170561790466]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Andar Superior",
+      "transform": {
+        "position": [0.0, 2.9749999046325684, 0.7850000262260437],
+        "scale": [5.739999771118164, 0.15000000596046448, 4.170000076293945],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Patamar",
+      "transform": {
+        "position": [2.2850000858306885, 2.9749999046325684, -2.0850000381469727],
+        "scale": [1.1699999570846558, 0.15000000596046448, 1.5700000524520874],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Canto Superior",
+      "transform": {
+        "position": [-2.5850000381469727, 2.9749999046325684, -2.0850000381469727],
+        "scale": [0.5699999928474426, 0.15000000596046448, 1.5700000524520874],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Divisoria Esquerda",
+      "transform": {
+        "position": [-1.8350000381469727, 4.425000190734863, -0.7300000190734863],
+        "scale": [2.069999933242798, 2.75, 0.10000000149011612],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Divisoria Direita",
+      "transform": {
+        "position": [1.8350000381469727, 4.425000190734863, -0.7300000190734863],
+        "scale": [2.069999933242798, 2.75, 0.10000000149011612],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Sofa",
+      "transform": {
+        "position": [-2.384999990463257, 0.7099999785423279, 1.4199999570846558],
+        "scale": [0.9700000286102295, 1.0800000429153442, 2.0999999046325684],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Balcao",
+      "transform": {
+        "position": [2.5350000858306885, 0.675000011920929, 0.42500001192092896],
+        "scale": [0.6700000166893005, 1.0099999904632568, 2.75],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "Geladeira",
+      "transform": {
+        "position": [2.494999885559082, 1.184999942779541, -1.3799999952316284],
+        "scale": [0.75, 2.0299999713897705, 0.7799999713897705],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 66
+    },
+    {
+      "name": "EntradaCidade",
+      "transform": {
+        "position": [-464.8533020019531, 13.110031127929688, -5.472770690917969],
+        "scale": [0.9999961256980896, 0.9999986886978149, 0.9999962449073792],
+        "rotation": [0.978147566318512, 0.0, 0.20791181921958923, 0.0]
+      },
+      "prefabSource": "Prefabs/Arquitetura/EntradaCidade.prefab"
+    },
+    {
+      "name": "EntradaCidade",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Arquitetura/EntradaCidade.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "materialRef": 5,
+      "childOf": 86
+    },
+    {
+      "name": "Lado",
+      "transform": {
+        "position": [3.5, 3.0999999046325684, 0.0],
+        "scale": [1.399999976158142, 6.599999904632568, 8.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 86
+    },
+    {
+      "name": "Comodo",
+      "transform": {
+        "position": [-5.800000190734863, 3.200000047683716, 0.0],
+        "scale": [6.300000190734863, 6.599999904632568, 8.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 86
+    },
+    {
+      "name": "Teto",
+      "transform": {
+        "position": [0.526153564453125, 5.327603340148926, 0.000152587890625],
+        "scale": [1.0000054836273193, 1.0, 1.0000054836273193],
+        "rotation": [1.0, 0.0, 8.940647688859826e-08, 0.0]
+      },
+      "rigidBodyRef": 2,
+      "childOf": 86
+    },
+    {
+      "name": "Casa.glb",
+      "transform": {
+        "position": [-422.30316162109375, 5.075260162353516, 232.47323608398438],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "prefabSource": "Prefabs/Arquitetura/Casa.prefab",
+      "editorLayer": "Pallet"
+    },
+    {
+      "name": "Casa",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Arquitetura/Casa.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "materialRef": 4,
+      "childOf": 91
+    },
+    {
+      "name": "Piso",
+      "transform": {
+        "position": [0.0, 0.08500000089406967, 0.0],
+        "scale": [6.079999923706055, 0.17000000178813934, 6.079999923706055],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Parede Fundo",
+      "transform": {
+        "position": [0.0, 2.9000000953674316, -2.9600000381469727],
+        "scale": [6.099999904632568, 5.800000190734863, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Parede Esquerda",
+      "transform": {
+        "position": [-2.9600000381469727, 2.9000000953674316, 0.0],
+        "scale": [0.18000000715255737, 5.800000190734863, 5.739999771118164],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Parede Direita",
+      "transform": {
+        "position": [2.9600000381469727, 2.9000000953674316, 0.0],
+        "scale": [0.18000000715255737, 5.800000190734863, 5.739999771118164],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Parede Frente Esquerda",
+      "transform": {
+        "position": [-1.25, 2.9000000953674316, 2.9600000381469727],
+        "scale": [3.5999999046325684, 5.800000190734863, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Parede Frente Direita",
+      "transform": {
+        "position": [2.5999999046325684, 2.9000000953674316, 2.9600000381469727],
+        "scale": [0.8999999761581421, 5.800000190734863, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Parede Sobre Porta",
+      "transform": {
+        "position": [1.350000023841858, 4.400000095367432, 2.9600000381469727],
+        "scale": [1.600000023841858, 2.799999952316284, 0.18000000715255737],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Pilar Varanda Esquerdo",
+      "transform": {
+        "position": [0.4699999988079071, 1.274999976158142, 4.110000133514404],
+        "scale": [0.14000000059604645, 2.549999952316284, 0.14000000059604645],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Pilar Varanda Direito",
+      "transform": {
+        "position": [2.2100000381469727, 1.274999976158142, 4.110000133514404],
+        "scale": [0.14000000059604645, 2.549999952316284, 0.14000000059604645],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Escada",
+      "transform": {
+        "position": [0.06419999897480011, 1.5484000444412231, -2.0850000381469727],
+        "scale": [4.436500072479248, 0.20000000298023224, 1.5700000524520874],
+        "rotation": [0.9397794008255005, 0.0, 0.0, 0.34178170561790466]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Andar Superior",
+      "transform": {
+        "position": [0.0, 2.9749999046325684, 0.7850000262260437],
+        "scale": [5.739999771118164, 0.15000000596046448, 4.170000076293945],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Patamar",
+      "transform": {
+        "position": [2.2850000858306885, 2.9749999046325684, -2.0850000381469727],
+        "scale": [1.1699999570846558, 0.15000000596046448, 1.5700000524520874],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Canto Superior",
+      "transform": {
+        "position": [-2.5850000381469727, 2.9749999046325684, -2.0850000381469727],
+        "scale": [0.5699999928474426, 0.15000000596046448, 1.5700000524520874],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Divisoria Esquerda",
+      "transform": {
+        "position": [-1.8350000381469727, 4.425000190734863, -0.7300000190734863],
+        "scale": [2.069999933242798, 2.75, 0.10000000149011612],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Divisoria Direita",
+      "transform": {
+        "position": [1.8350000381469727, 4.425000190734863, -0.7300000190734863],
+        "scale": [2.069999933242798, 2.75, 0.10000000149011612],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Sofa",
+      "transform": {
+        "position": [-2.384999990463257, 0.7099999785423279, 1.4199999570846558],
+        "scale": [0.9700000286102295, 1.0800000429153442, 2.0999999046325684],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Balcao",
+      "transform": {
+        "position": [2.5350000858306885, 0.675000011920929, 0.42500001192092896],
+        "scale": [0.6700000166893005, 1.0099999904632568, 2.75],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
+    },
+    {
+      "name": "Geladeira",
+      "transform": {
+        "position": [2.494999885559082, 1.184999942779541, -1.3799999952316284],
+        "scale": [0.75, 2.0299999713897705, 0.7799999713897705],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "rigidBodyRef": 1,
+      "childOf": 91
     },
     {
       "name": "Casa.glb",
@@ -2584,7 +3049,7 @@
         "castShadows": true
       },
       "materialRef": 4,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Piso",
@@ -2594,7 +3059,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Parede Fundo",
@@ -2604,7 +3069,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Parede Esquerda",
@@ -2614,7 +3079,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Parede Direita",
@@ -2624,7 +3089,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Parede Frente Esquerda",
@@ -2634,7 +3099,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Parede Frente Direita",
@@ -2644,7 +3109,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Parede Sobre Porta",
@@ -2654,7 +3119,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Pilar Varanda Esquerdo",
@@ -2664,7 +3129,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Pilar Varanda Direito",
@@ -2674,7 +3139,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Escada",
@@ -2684,7 +3149,7 @@
         "rotation": [0.9397794008255005, 0.0, 0.0, 0.34178170561790466]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Andar Superior",
@@ -2694,7 +3159,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Patamar",
@@ -2704,7 +3169,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Canto Superior",
@@ -2714,7 +3179,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Divisoria Esquerda",
@@ -2724,7 +3189,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Divisoria Direita",
@@ -2734,7 +3199,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Sofa",
@@ -2744,7 +3209,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Balcao",
@@ -2754,7 +3219,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Geladeira",
@@ -2764,7 +3229,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 66
+      "childOf": 111
     },
     {
       "name": "Casa.glb",
@@ -2790,7 +3255,7 @@
         "castShadows": true
       },
       "materialRef": 4,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Piso",
@@ -2800,7 +3265,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Parede Fundo",
@@ -2810,7 +3275,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Parede Esquerda",
@@ -2820,7 +3285,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Parede Direita",
@@ -2830,7 +3295,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Parede Frente Esquerda",
@@ -2840,7 +3305,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Parede Frente Direita",
@@ -2850,7 +3315,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Parede Sobre Porta",
@@ -2860,7 +3325,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Pilar Varanda Esquerdo",
@@ -2870,7 +3335,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Pilar Varanda Direito",
@@ -2880,7 +3345,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Escada",
@@ -2890,7 +3355,7 @@
         "rotation": [0.9397794008255005, 0.0, 0.0, 0.34178170561790466]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Andar Superior",
@@ -2900,7 +3365,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Patamar",
@@ -2910,7 +3375,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Canto Superior",
@@ -2920,7 +3385,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Divisoria Esquerda",
@@ -2930,7 +3395,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Divisoria Direita",
@@ -2940,7 +3405,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Sofa",
@@ -2950,7 +3415,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Balcao",
@@ -2960,7 +3425,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Geladeira",
@@ -2970,7 +3435,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 86
+      "childOf": 131
     },
     {
       "name": "Casa.glb",
@@ -2996,7 +3461,7 @@
         "castShadows": true
       },
       "materialRef": 4,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Piso",
@@ -3006,7 +3471,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Parede Fundo",
@@ -3016,7 +3481,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Parede Esquerda",
@@ -3026,7 +3491,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Parede Direita",
@@ -3036,7 +3501,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Parede Frente Esquerda",
@@ -3046,7 +3511,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Parede Frente Direita",
@@ -3056,7 +3521,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Parede Sobre Porta",
@@ -3066,7 +3531,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Pilar Varanda Esquerdo",
@@ -3076,7 +3541,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Pilar Varanda Direito",
@@ -3086,7 +3551,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Escada",
@@ -3096,7 +3561,7 @@
         "rotation": [0.9397794008255005, 0.0, 0.0, 0.34178170561790466]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Andar Superior",
@@ -3106,7 +3571,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Patamar",
@@ -3116,7 +3581,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Canto Superior",
@@ -3126,7 +3591,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Divisoria Esquerda",
@@ -3136,7 +3601,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Divisoria Direita",
@@ -3146,7 +3611,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Sofa",
@@ -3156,7 +3621,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Balcao",
@@ -3166,7 +3631,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "Geladeira",
@@ -3176,7 +3641,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 106
+      "childOf": 151
     },
     {
       "name": "EntradaCidade",
@@ -3202,7 +3667,7 @@
         "castShadows": true
       },
       "materialRef": 5,
-      "childOf": 126
+      "childOf": 171
     },
     {
       "name": "Lado",
@@ -3212,7 +3677,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 126
+      "childOf": 171
     },
     {
       "name": "Comodo",
@@ -3222,7 +3687,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 126
+      "childOf": 171
     },
     {
       "name": "Teto",
@@ -3232,7 +3697,7 @@
         "rotation": [1.0, 0.0, 8.940647688859826e-08, 0.0]
       },
       "rigidBodyRef": 2,
-      "childOf": 126
+      "childOf": 171
     },
     {
       "name": "LaboratorioOak",
@@ -3258,7 +3723,7 @@
         "castShadows": true
       },
       "materialRef": 6,
-      "childOf": 131
+      "childOf": 176
     },
     {
       "name": "Piso Principal",
@@ -3268,7 +3733,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Piso Ala",
@@ -3278,7 +3743,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Parede Fundo",
@@ -3288,7 +3753,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Parede Esquerda",
@@ -3298,7 +3763,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Parede Frente Esquerda",
@@ -3308,7 +3773,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Parede Frente Direita",
@@ -3318,7 +3783,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Divisoria Ala Fundo",
@@ -3328,7 +3793,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Divisoria Ala Frente",
@@ -3338,7 +3803,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Fundo",
@@ -3348,7 +3813,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Frente",
@@ -3358,7 +3823,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Direita",
@@ -3368,7 +3833,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Parede Interna Ala Esquerda",
@@ -3378,7 +3843,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Parede Interna Ala Direita",
@@ -3388,7 +3853,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Torre Moinho",
@@ -3398,7 +3863,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Pilar Entrada Esquerdo",
@@ -3408,7 +3873,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Pilar Entrada Direito",
@@ -3418,7 +3883,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Escada",
@@ -3428,7 +3893,7 @@
         "rotation": [0.9541451930999756, 0.2993443012237549, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Mezanino",
@@ -3438,7 +3903,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Mesa Central",
@@ -3448,7 +3913,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Tanque",
@@ -3458,7 +3923,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Estante Esquerda",
@@ -3468,7 +3933,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Bancada Fundo",
@@ -3478,7 +3943,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Mesa Computadores",
@@ -3488,7 +3953,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Mesa de Trabalho",
@@ -3498,7 +3963,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Painel",
@@ -3508,7 +3973,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Sofa",
@@ -3518,7 +3983,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Escrivaninha",
@@ -3528,7 +3993,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Cama",
@@ -3538,7 +4003,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Armario",
@@ -3548,7 +4013,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Balcao",
@@ -3558,7 +4023,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Prateleira",
@@ -3568,7 +4033,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Ala Mesa",
@@ -3578,7 +4043,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "rigidBodyRef": 1,
-      "childOf": 132
+      "childOf": 177
     },
     {
       "name": "Celeiro.glb",
@@ -3605,7 +4070,7 @@
         "castShadows": true
       },
       "materialRef": 7,
-      "childOf": 165
+      "childOf": 210
     },
     {
       "name": "Estufa.glb",
@@ -3632,7 +4097,7 @@
         "castShadows": true
       },
       "materialRef": 8,
-      "childOf": 167
+      "childOf": 212
     },
     {
       "name": "Mercado.glb",
@@ -3659,7 +4124,7 @@
         "castShadows": true
       },
       "materialRef": 9,
-      "childOf": 169
+      "childOf": 214
     },
     {
       "name": "Silo.glb",
@@ -3686,7 +4151,7 @@
         "castShadows": true
       },
       "materialRef": 10,
-      "childOf": 171
+      "childOf": 216
     },
     {
       "name": "Loja.glb",
@@ -3713,7 +4178,7 @@
         "castShadows": true
       },
       "materialRef": 11,
-      "childOf": 173
+      "childOf": 218
     },
     {
       "name": "Lanchonete.glb",
@@ -3740,7 +4205,7 @@
         "castShadows": true
       },
       "materialRef": 12,
-      "childOf": 175
+      "childOf": 220
     },
     {
       "name": "Taverna.glb",
@@ -3767,7 +4232,7 @@
         "castShadows": true
       },
       "materialRef": 13,
-      "childOf": 177
+      "childOf": 222
     },
     {
       "name": "Terrain",
@@ -3777,7 +4242,7 @@
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "terrain": {
-        "file": "Kanto.2c8e831769b7f518.fgterrain",
+        "file": "Kanto.da7a62991e36e7d3.fgterrain",
         "layers": [
           {
             "name": "meadow",
@@ -3918,7 +4383,7 @@
             },
             "minScale": 0.800000011920929,
             "maxScale": 1.2000000476837158,
-            "spacing": 0.6499999761581421,
+            "spacing": 0.4000000059604645,
             "sink": 0.0,
             "minSlope": 0.0,
             "maxSlope": 35.0,
@@ -3946,7 +4411,7 @@
             "grass": null,
             "minScale": 0.800000011920929,
             "maxScale": 1.2000000476837158,
-            "spacing": 0.8500000238418579,
+            "spacing": 1.9500000476837158,
             "sink": 0.0,
             "minSlope": 0.0,
             "maxSlope": 35.0,
@@ -3960,7 +4425,7 @@
             "grass": null,
             "minScale": 0.800000011920929,
             "maxScale": 1.2000000476837158,
-            "spacing": 0.3499999940395355,
+            "spacing": 4.150000095367432,
             "sink": 0.0,
             "minSlope": 0.0,
             "maxSlope": 35.0,
@@ -4234,11 +4699,46 @@
             "sag": 1.0
           },
           {
-            "name": "Curve 7",
+            "name": "CercaCasa",
             "points": [-422.65179443359375, 239.03912353515625, -425.7637023925781, 239.27886962890625, -427.5598449707031, 239.39891052246094, -428.5157470703125, 223.9640350341797, -413.7886047363281, 222.78668212890625, -413.47296142578125, 238.78085327148438, -418.6027526855469, 239.05062866210938],
             "pieces": [
               {
                 "prefab": "Prefabs/Limites/CercaBranca.prefab",
+                "repeat": 1
+              }
+            ],
+            "post": "",
+            "startCap": "",
+            "endCap": "",
+            "mode": "chain",
+            "closed": false,
+            "smooth": false,
+            "stretch": true,
+            "followSlope": true,
+            "shuffle": false,
+            "gap": 0.0,
+            "spacing": 2.0,
+            "startMargin": 0.0,
+            "endMargin": 0.0,
+            "offset": 0.0,
+            "rowSpacing": 1.0,
+            "rows": 1,
+            "sink": 0.0,
+            "yaw": 0.0,
+            "jitter": 0.0,
+            "yawJitter": 0.0,
+            "minScale": 1.0,
+            "maxScale": 1.0,
+            "seed": 1,
+            "suspended": false,
+            "sag": 1.0
+          },
+          {
+            "name": "Cerca",
+            "points": [-476.913330078125, 174.5828399658203, -477.1911315917969, 171.0544891357422, -472.7051696777344, 170.66896057128906, -462.010986328125, 167.3850555419922, -457.9630126953125, 166.3379364013672, -450.5727233886719, 169.2252655029297, -444.9493103027344, 170.48513793945312, -437.8508605957031, 170.9451446533203, -435.0329895019531, 170.64735412597656, -433.1253662109375, 171.4289093017578, -421.88970947265625, 171.68698120117188, -415.90740966796875, 174.12744140625, -408.59002685546875, 178.70497131347656, -404.3646240234375, 183.5206298828125, -402.2749938964844, 188.90223693847656, -401.20794677734375, 193.89988708496094, -403.97064208984375, 194.99032592773438],
+            "pieces": [
+              {
+                "prefab": "Prefabs/Limites/CercaRural.prefab",
                 "repeat": 1
               }
             ],
@@ -4276,6 +4776,32 @@
       },
       "materialRef": 3,
       "editorLayer": "Terrain"
+    },
+    {
+      "name": "NavMesh",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "navMeshSurface": {
+        "agentRadius": 0.5,
+        "agentHeight": 1.2000000476837158,
+        "agentMaxClimb": 0.30000001192092896,
+        "agentMaxSlopeDegrees": 45.0,
+        "cellSize": 0.30000001192092896,
+        "cellHeight": 0.10000000149011612,
+        "tileSize": 64,
+        "maxEdgeLength": 12.0,
+        "maxSimplificationError": 1.2999999523162842,
+        "minRegionArea": 8,
+        "mergeRegionArea": 20,
+        "maxVerticesPerPoly": 6,
+        "detailSampleDistance": 6.0,
+        "detailSampleMaxError": 1.0,
+        "includeLayers": 1,
+        "drawDebug": false
+      }
     },
     {
       "name": "Player",
@@ -4331,7 +4857,7 @@
         "castShadows": true
       },
       "materialRef": 14,
-      "childOf": 180
+      "childOf": 226
     },
     {
       "name": "Main Camera",
@@ -4414,7 +4940,7 @@
         "castShadows": true
       },
       "materialRef": 15,
-      "childOf": 187
+      "childOf": 233
     },
     {
       "name": "Cabinet",
@@ -4430,7 +4956,7 @@
         "castShadows": true
       },
       "materialRef": 16,
-      "childOf": 187
+      "childOf": 233
     },
     {
       "name": "HealingMachine.glb",
@@ -4439,7 +4965,7 @@
         "scale": [2.1301000118255615, 2.1301000118255615, 2.1301000118255615],
         "rotation": [1.0, 0.0, 0.0, 0.0]
       },
-      "childOf": 187
+      "childOf": 233
     },
     {
       "name": "HealingMachine.glb (0)",
@@ -4455,7 +4981,7 @@
         "castShadows": true
       },
       "materialRef": 17,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (1)",
@@ -4471,7 +4997,7 @@
         "castShadows": true
       },
       "materialRef": 18,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (2)",
@@ -4487,7 +5013,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (3)",
@@ -4503,7 +5029,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (4)",
@@ -4519,7 +5045,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (5)",
@@ -4535,7 +5061,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (6)",
@@ -4551,7 +5077,7 @@
         "castShadows": true
       },
       "materialRef": 18,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (7)",
@@ -4567,7 +5093,7 @@
         "castShadows": true
       },
       "materialRef": 17,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (8)",
@@ -4583,7 +5109,7 @@
         "castShadows": true
       },
       "materialRef": 17,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (9)",
@@ -4599,7 +5125,7 @@
         "castShadows": true
       },
       "materialRef": 17,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (10)",
@@ -4615,7 +5141,7 @@
         "castShadows": true
       },
       "materialRef": 17,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (11)",
@@ -4631,7 +5157,7 @@
         "castShadows": true
       },
       "materialRef": 17,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (12)",
@@ -4647,7 +5173,7 @@
         "castShadows": true
       },
       "materialRef": 17,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (13)",
@@ -4663,7 +5189,7 @@
         "castShadows": true
       },
       "materialRef": 18,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (14)",
@@ -4679,7 +5205,7 @@
         "castShadows": true
       },
       "materialRef": 18,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (15)",
@@ -4695,7 +5221,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (16)",
@@ -4711,7 +5237,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (17)",
@@ -4727,7 +5253,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (18)",
@@ -4743,7 +5269,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (19)",
@@ -4759,7 +5285,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (20)",
@@ -4775,7 +5301,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (21)",
@@ -4791,7 +5317,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (22)",
@@ -4807,7 +5333,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (23)",
@@ -4823,7 +5349,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (24)",
@@ -4839,7 +5365,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (25)",
@@ -4855,7 +5381,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (26)",
@@ -4871,7 +5397,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (27)",
@@ -4887,7 +5413,7 @@
         "castShadows": true
       },
       "materialRef": 18,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (28)",
@@ -4903,7 +5429,7 @@
         "castShadows": true
       },
       "materialRef": 22,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (29)",
@@ -4919,7 +5445,7 @@
         "castShadows": true
       },
       "materialRef": 22,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (30)",
@@ -4935,7 +5461,7 @@
         "castShadows": true
       },
       "materialRef": 22,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (31)",
@@ -4951,7 +5477,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (32)",
@@ -4967,7 +5493,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (33)",
@@ -4983,7 +5509,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (34)",
@@ -4999,7 +5525,7 @@
         "castShadows": true
       },
       "materialRef": 22,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (35)",
@@ -5015,7 +5541,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (36)",
@@ -5031,7 +5557,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (37)",
@@ -5047,7 +5573,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (38)",
@@ -5063,7 +5589,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (39)",
@@ -5079,7 +5605,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (40)",
@@ -5095,7 +5621,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (41)",
@@ -5111,7 +5637,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (42)",
@@ -5127,7 +5653,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (43)",
@@ -5143,7 +5669,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (44)",
@@ -5159,7 +5685,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (45)",
@@ -5175,7 +5701,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (46)",
@@ -5191,7 +5717,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (47)",
@@ -5207,7 +5733,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (48)",
@@ -5223,7 +5749,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (49)",
@@ -5239,7 +5765,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (50)",
@@ -5255,7 +5781,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (51)",
@@ -5271,7 +5797,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (52)",
@@ -5287,7 +5813,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (53)",
@@ -5303,7 +5829,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (54)",
@@ -5319,7 +5845,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (55)",
@@ -5335,7 +5861,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (56)",
@@ -5351,7 +5877,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (57)",
@@ -5367,7 +5893,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (58)",
@@ -5383,7 +5909,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (59)",
@@ -5399,7 +5925,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (60)",
@@ -5415,7 +5941,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (61)",
@@ -5431,7 +5957,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (62)",
@@ -5447,7 +5973,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (63)",
@@ -5463,7 +5989,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (64)",
@@ -5479,7 +6005,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (65)",
@@ -5495,7 +6021,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (66)",
@@ -5511,7 +6037,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (67)",
@@ -5527,7 +6053,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (68)",
@@ -5543,7 +6069,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (69)",
@@ -5559,7 +6085,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (70)",
@@ -5575,7 +6101,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (71)",
@@ -5591,7 +6117,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (72)",
@@ -5607,7 +6133,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (73)",
@@ -5623,7 +6149,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (74)",
@@ -5639,7 +6165,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (75)",
@@ -5655,7 +6181,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (76)",
@@ -5671,7 +6197,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (77)",
@@ -5687,7 +6213,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (78)",
@@ -5703,7 +6229,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (79)",
@@ -5719,7 +6245,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (80)",
@@ -5735,7 +6261,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (81)",
@@ -5751,7 +6277,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (82)",
@@ -5767,7 +6293,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (83)",
@@ -5783,7 +6309,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (84)",
@@ -5799,7 +6325,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (85)",
@@ -5815,7 +6341,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (86)",
@@ -5831,7 +6357,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (87)",
@@ -5847,7 +6373,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (88)",
@@ -5863,7 +6389,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (89)",
@@ -5879,7 +6405,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (90)",
@@ -5895,7 +6421,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (91)",
@@ -5911,7 +6437,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (92)",
@@ -5927,7 +6453,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (93)",
@@ -5943,7 +6469,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (94)",
@@ -5959,7 +6485,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (95)",
@@ -5975,7 +6501,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (96)",
@@ -5991,7 +6517,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (97)",
@@ -6007,7 +6533,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (98)",
@@ -6023,7 +6549,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (99)",
@@ -6039,7 +6565,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (100)",
@@ -6055,7 +6581,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (101)",
@@ -6071,7 +6597,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (102)",
@@ -6087,7 +6613,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (103)",
@@ -6103,7 +6629,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (104)",
@@ -6119,7 +6645,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (105)",
@@ -6135,7 +6661,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (106)",
@@ -6151,7 +6677,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (107)",
@@ -6167,7 +6693,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (108)",
@@ -6183,7 +6709,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (109)",
@@ -6199,7 +6725,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (110)",
@@ -6215,7 +6741,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (111)",
@@ -6231,7 +6757,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (112)",
@@ -6247,7 +6773,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (113)",
@@ -6263,7 +6789,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (114)",
@@ -6279,7 +6805,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (115)",
@@ -6295,7 +6821,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (116)",
@@ -6311,7 +6837,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (117)",
@@ -6327,7 +6853,7 @@
         "castShadows": true
       },
       "materialRef": 20,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (118)",
@@ -6343,7 +6869,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (119)",
@@ -6359,7 +6885,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (120)",
@@ -6375,7 +6901,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (121)",
@@ -6391,7 +6917,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (122)",
@@ -6407,7 +6933,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (123)",
@@ -6423,7 +6949,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (124)",
@@ -6439,7 +6965,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (125)",
@@ -6455,7 +6981,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (126)",
@@ -6471,7 +6997,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (127)",
@@ -6487,7 +7013,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (128)",
@@ -6503,7 +7029,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (129)",
@@ -6519,7 +7045,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (130)",
@@ -6535,7 +7061,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (131)",
@@ -6551,7 +7077,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (132)",
@@ -6567,7 +7093,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (133)",
@@ -6583,7 +7109,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (134)",
@@ -6599,7 +7125,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (135)",
@@ -6615,7 +7141,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (136)",
@@ -6631,7 +7157,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (137)",
@@ -6647,7 +7173,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (138)",
@@ -6663,7 +7189,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (139)",
@@ -6679,7 +7205,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (140)",
@@ -6695,7 +7221,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (141)",
@@ -6711,7 +7237,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (142)",
@@ -6727,7 +7253,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (143)",
@@ -6743,7 +7269,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (144)",
@@ -6759,7 +7285,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (145)",
@@ -6775,7 +7301,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (146)",
@@ -6791,7 +7317,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (147)",
@@ -6807,7 +7333,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (148)",
@@ -6823,7 +7349,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (149)",
@@ -6839,7 +7365,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (150)",
@@ -6855,7 +7381,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (151)",
@@ -6871,7 +7397,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (152)",
@@ -6887,7 +7413,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (153)",
@@ -6903,7 +7429,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (154)",
@@ -6919,7 +7445,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (155)",
@@ -6935,7 +7461,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (156)",
@@ -6951,7 +7477,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (157)",
@@ -6967,7 +7493,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (158)",
@@ -6983,7 +7509,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (159)",
@@ -6999,7 +7525,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (160)",
@@ -7015,7 +7541,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (161)",
@@ -7031,7 +7557,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (162)",
@@ -7047,7 +7573,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (163)",
@@ -7063,7 +7589,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (164)",
@@ -7079,7 +7605,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (165)",
@@ -7095,7 +7621,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (166)",
@@ -7111,7 +7637,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (167)",
@@ -7127,7 +7653,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (168)",
@@ -7143,7 +7669,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (169)",
@@ -7159,7 +7685,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (170)",
@@ -7175,7 +7701,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (171)",
@@ -7191,7 +7717,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (172)",
@@ -7207,7 +7733,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (173)",
@@ -7223,7 +7749,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (174)",
@@ -7239,7 +7765,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (175)",
@@ -7255,7 +7781,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (176)",
@@ -7271,7 +7797,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (177)",
@@ -7287,7 +7813,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (178)",
@@ -7303,7 +7829,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (179)",
@@ -7319,7 +7845,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (180)",
@@ -7335,7 +7861,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (181)",
@@ -7351,7 +7877,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (182)",
@@ -7367,7 +7893,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (183)",
@@ -7383,7 +7909,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (184)",
@@ -7399,7 +7925,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (185)",
@@ -7415,7 +7941,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (186)",
@@ -7431,7 +7957,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (187)",
@@ -7447,7 +7973,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (188)",
@@ -7463,7 +7989,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (189)",
@@ -7479,7 +8005,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (190)",
@@ -7495,7 +8021,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (191)",
@@ -7511,7 +8037,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (192)",
@@ -7527,7 +8053,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (193)",
@@ -7543,7 +8069,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (194)",
@@ -7559,7 +8085,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (195)",
@@ -7575,7 +8101,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (196)",
@@ -7591,7 +8117,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (197)",
@@ -7607,7 +8133,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (198)",
@@ -7623,7 +8149,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (199)",
@@ -7639,7 +8165,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (200)",
@@ -7655,7 +8181,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (201)",
@@ -7671,7 +8197,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (202)",
@@ -7687,7 +8213,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (203)",
@@ -7703,7 +8229,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (204)",
@@ -7719,7 +8245,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (205)",
@@ -7735,7 +8261,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (206)",
@@ -7751,7 +8277,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (207)",
@@ -7767,7 +8293,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (208)",
@@ -7783,7 +8309,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (209)",
@@ -7799,7 +8325,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (210)",
@@ -7815,7 +8341,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (211)",
@@ -7831,7 +8357,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (212)",
@@ -7847,7 +8373,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (213)",
@@ -7863,7 +8389,7 @@
         "castShadows": true
       },
       "materialRef": 21,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (214)",
@@ -7879,7 +8405,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (215)",
@@ -7895,7 +8421,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (216)",
@@ -7911,7 +8437,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (217)",
@@ -7927,7 +8453,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (218)",
@@ -7943,7 +8469,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (219)",
@@ -7959,7 +8485,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (220)",
@@ -7975,7 +8501,7 @@
         "castShadows": true
       },
       "materialRef": 23,
-      "childOf": 190
+      "childOf": 236
     },
     {
       "name": "HealingMachine.glb (221)",
@@ -7991,46 +8517,7 @@
         "castShadows": true
       },
       "materialRef": 19,
-      "childOf": 190
-    },
-    {
-      "name": "NavMesh",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "navMeshSurface": {
-        "agentRadius": 0.5,
-        "agentHeight": 1.2000000476837158,
-        "agentMaxClimb": 0.30000001192092896,
-        "agentMaxSlopeDegrees": 45.0,
-        "cellSize": 0.30000001192092896,
-        "cellHeight": 0.10000000149011612,
-        "tileSize": 64,
-        "maxEdgeLength": 12.0,
-        "maxSimplificationError": 1.2999999523162842,
-        "minRegionArea": 8,
-        "mergeRegionArea": 20,
-        "maxVerticesPerPoly": 6,
-        "detailSampleDistance": 6.0,
-        "detailSampleMaxError": 1.0,
-        "includeLayers": 1,
-        "drawDebug": false
-      }
+      "childOf": 236
     }
   ]
 }
