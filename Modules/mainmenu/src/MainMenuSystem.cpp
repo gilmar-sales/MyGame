@@ -399,7 +399,7 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
         for(const char *line :
             {"WASD: andar    Shift: correr    Espaço: pular    Ctrl: agachar",
              "1 a 4: golpes (clique confirma, botão direito cancela)    Tab: equipe    B: mochila    E: curar",
-             "Clique: lançar Pokémon    R: recolher    Esc: pausar    V: soltar o cursor",
+             "Clique: lançar    Tab: trocar controle    R: recolher    Esc: pausar    V: cursor",
              "M: mapa    Z: alcance do minimapa"})
         {
             Label(ui, {x, y, 600.f, 28.f}, line, 20.f, kMuted);

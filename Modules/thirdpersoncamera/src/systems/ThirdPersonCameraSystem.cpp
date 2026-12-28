@@ -81,6 +81,8 @@ void ThirdPersonCameraSystem::Update(float deltaTime)
             if(orbit.collideWithWorld && mPhysics && cameraDistance > 1e-4f)
             {
                 fg::QueryFilter filter {};
+                // Look past party Pokémon (PartyFollow::kLayer), which trail the trainer.
+                filter.collideWithLayers = static_cast<std::uint16_t>(~(1u << 2));
                 if(targetEntity != fr::NullEntity)
                 {
                     filter.ignoreEntity = static_cast<std::uint64_t>(targetEntity);

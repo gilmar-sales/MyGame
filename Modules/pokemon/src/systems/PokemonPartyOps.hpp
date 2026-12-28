@@ -65,6 +65,10 @@ namespace PartyOps
     /// removed at the end of the frame. Returns the recalled slot, or -1 if none was on field.
     int RecallActive(const PartyServices &svc, PokemonParty &party, fr::Entity trainer);
 
+    /// Moves the player between the trainer and the field Pokémon, which follows when left.
+    void SetControl(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
+                    bool pokemon);
+
     /// Puts control back on the trainer when the field entity has disappeared unexpectedly.
     void RepairControl(const PartyServices &svc, PokemonParty &party, fr::Entity trainer);
 } // namespace PartyOps

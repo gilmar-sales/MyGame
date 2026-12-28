@@ -1,4 +1,5 @@
 #include "CharacterControllerComponent.hpp"
+#include "PartyFollow.hpp"
 #include "systems/Inventory.hpp"
 #include "ThirdPersonCameraComponent.hpp"
 #include <Frigga/ECS/Components/CameraComponent.hpp>
@@ -74,7 +75,9 @@ namespace
     bool LandingClear(fg::Physics &physics, fra::Vec3 point)
     {
         // Probe the character volume above the floor, including on the frame of arrival.
-        return physics.OverlapSphere(point + fra::Vec3(0, .75f, 0), .45f).empty();
+        fg::QueryFilter filter {};
+        filter.collideWithLayers = PartyFollow::kQueryMask;
+        return physics.OverlapSphere(point + fra::Vec3(0, .75f, 0), .45f, filter).empty();
     }
 
     bool AimAtWild(fr::Registry &registry, fr::Entity entity, PartyThrow &shot)
@@ -282,6 +285,7 @@ namespace
         forward = fra::Normalize(forward);
         fg::QueryFilter filter {};
         filter.ignoreEntity = static_cast<std::uint64_t>(source);
+        filter.collideWithLayers = PartyFollow::kQueryMask;
         const bool capture = shot.capturing();
 
         // The ball goes where the crosshair points. The ray starts level with the hand so
@@ -378,9 +382,11 @@ void ReleasePokemonSystem::Update(float dt)
     mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
         bagOpen = bag.open;
     });
-    const bool down = mInput->IsDown("PartyWheel");
+    // On a gamepad the wheel button is also the fourth move, so it stays a move in battle.
+    const bool down = mInput->IsDown("PartyWheel") &&
+                      (party.trainerControlled() || !mInput->IsDown("Move4"));
     const auto action = mPartyButton.update(down, mInput->IsDown("RecallPokemon"),
-                                            party.trainerControlled(), bagOpen);
+                                            party.trainerControlled(), bagOpen, party.pokemonOut());
     // Cancel may share the party button: only a fresh press during a throw cancels, so the
     // press that opens the wheel does not also close it.
     const bool cancelDown = mInput->IsDown("CancelThrow");
@@ -390,21 +396,26 @@ void ReleasePokemonSystem::Update(float dt)
 
     const PartyServices services {*mRegistry, mPhysics, mAssets, mScene};
     const bool wasWheel = shot.phase == Phase::Wheel;
+    const bool wasOpen = wasWheel && shot.showWheel();
+    const auto recall = [&] {
+        const int slot = PartyOps::RecallActive(services, party, trainer);
+        if(slot < 0) return;
+        party.notice = "Recolhido: " + PartyOps::DisplayName(party.slots[slot]);
+        party.noticeTimer = 2.f;
+    };
     if(!party.trainerControlled())
     {
         if(shot.phase == Phase::Resolving) ResolveCapture(services, party, dt, mRandom);
         shot = {};
-        if(action == PartyButton::Action::Recall)
-        {
-            const int slot = PartyOps::RecallActive(services, party, trainer);
-            party.notice = "Recolhido: " + PartyOps::DisplayName(party.slots[slot]);
-            party.noticeTimer = 2.f;
-        }
+        if(action == PartyButton::Action::Recall) recall();
+        else if(action == PartyButton::Action::BackToTrainer)
+            PartyOps::SetControl(services, party, trainer, false);
     }
+    // While aiming, the recall button on a gamepad is the cancel button.
+    else if(action == PartyButton::Action::Recall && !shot.busy())
+        recall();
     else if(shot.phase == Phase::Resolving)
         ResolveCapture(services, party, dt, mRandom);
-    else if(party.koTimer > 0.f)
-        shot = {};
     else if(shot.phase == Phase::Windup)
     {
         float clipTime = 0.f;
@@ -420,6 +431,7 @@ void ReleasePokemonSystem::Update(float dt)
         const float length = fra::Length(segment);
         fg::QueryFilter filter {};
         filter.ignoreEntity = static_cast<std::uint64_t>(trainer);
+        filter.collideWithLayers = PartyFollow::kQueryMask;
         fg::RaycastHit hit {};
         if(length > .0001f)
             hit = mPhysics->SphereCast(previous, segment / length, .14f, length, filter);
@@ -466,7 +478,13 @@ void ReleasePokemonSystem::Update(float dt)
         if(!down)
         {
             if(!shot.showWheel()) shot.slot = -1;
-            if(shot.slot < 0) party.confirmWheelCenter();
+            // A tap with a Pokémon out switches to it; capturing then takes a held wheel.
+            if(!shot.showWheel() && party.pokemonOut())
+            {
+                PartyOps::SetControl(services, party, trainer, true);
+                shot = {};
+            }
+            else if(shot.slot < 0) party.confirmWheelCenter();
             else if(party.slots[shot.slot].state != PartySlotState::Available)
             {
                 PartyOps::HandleSlotRequest(services, party, trainer, shot.slot, {});
@@ -513,14 +531,16 @@ void ReleasePokemonSystem::Update(float dt)
         }
     }
 
-    if(wasWheel != (shot.phase == Phase::Wheel))
+    // The camera keeps turning until the wheel is actually on screen.
+    const bool open = shot.phase == Phase::Wheel && shot.showWheel();
+    if(wasOpen != open)
         mRegistry->CreateMutation()->Each([&](fr::Entity, ThirdPersonCameraComponent &camera) {
-            camera.inputBlocked = bagOpen || shot.phase == Phase::Wheel;
+            camera.inputBlocked = bagOpen || open;
         });
     mRegistry->TryGetComponents<CharacterControllerComponent>(
         trainer, [&](CharacterControllerComponent &controller) {
-            controller.throwAiming = party.activeSlot < 0 && shot.aiming();
-            controller.throwReleasing = party.activeSlot < 0 &&
+            controller.throwAiming = party.trainerControlled() && shot.aiming();
+            controller.throwReleasing = party.trainerControlled() &&
                 (shot.phase == Phase::Windup || shot.phase == Phase::Flight);
             if(!controller.throwReleasing || shot.phase != Phase::Windup)
                 controller.throwFacing = {};

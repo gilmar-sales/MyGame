@@ -782,6 +782,10 @@ void PokemonHudSystem::drawHud(float deltaTime)
     if(field.present)
     {
         DrawFieldInfo(ui, mPortraits, field);
+    }
+    // Abilities only while the player is the Pokémon.
+    if(field.present && party.controllingPokemon)
+    {
 
         // Ability bar: four slots, bottom centre. Party selection blocks ability use.
         constexpr fra::Vec2 cell {212, 86};

@@ -664,6 +664,11 @@ void CharacterMotorSystem::Drive(fr::Entity entity, CharacterControllerComponent
         desired = {command.horizontal, 0.0f, -command.vertical};
     }
 
+    if(command.heading)
+    {
+        desired = {command.heading->x, 0.0f, command.heading->y};
+    }
+
     const fra::Vec3 planarInput {desired.x, 0.0f, desired.z};
     const float     planarLenSq = fra::Dot(planarInput, planarInput);
     fra::Vec2       intent {0.0f};
@@ -752,11 +757,14 @@ void CharacterMotorSystem::Drive(fr::Entity entity, CharacterControllerComponent
     const float dashFraction =
         CanDash() ? mDash.Step(command.sprintPressed, in.mode, intent, deltaTime, budget) : 0.0f;
     const bool running = command.sprint && !crouch && !budget.dashing &&
-                         Locomotion::HasLength(intent) && budget.Sprint(deltaTime);
+                         Locomotion::HasLength(intent) &&
+                         // A follower keeping up does not spend stamina.
+                         (command.heading.has_value() || budget.Sprint(deltaTime));
     intent *= mSwimming  ? (running ? speeds.swimSprint : speeds.swim)
               : crouch   ? speeds.crouch
               : running  ? speeds.run
                          : speeds.walk;
+    intent *= command.speedScale;
     in.intent      = intent;
     in.hasMeasured = true;
     in.measured    = {measured.x, measured.z};

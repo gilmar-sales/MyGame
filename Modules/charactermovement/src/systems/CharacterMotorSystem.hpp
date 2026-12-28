@@ -77,6 +77,9 @@ class CharacterMotorSystem: public fr::System
         bool  crouch        = false;
         bool  sprint        = false;
         bool  sprintPressed = false; ///< Press edge, for the dash double-tap.
+        /// World XZ direction for bodies that steer themselves; replaces the camera-relative axes.
+        std::optional<fra::Vec2> heading {};
+        float speedScale = 1.0f; ///< Slows a self-steered body that is giving way.
     };
 
     /// Per-frame facts the animation state machine decides from.

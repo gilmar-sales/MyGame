@@ -22,7 +22,8 @@ namespace WildPhysics
     inline constexpr fra::Vec3 kCenterOffset {0.0f, 0.5f, 0.0f};
     inline constexpr fra::Vec3 kHalfExtents {0.5f, 0.5f, 0.5f};
 
-    inline void EnsureRigidBody(fr::Registry &registry, fr::Entity entity)
+    inline void EnsureRigidBody(fr::Registry &registry, fr::Entity entity,
+                                std::uint8_t layer = 1)
     {
         if(!registry.HasComponent<fg::RigidBodyComponent>(entity))
         {
@@ -37,7 +38,7 @@ namespace WildPhysics
                                        .mass              = kMass,
                                        .friction          = kFriction,
                                        .restitution       = kRestitution,
-                                       .collisionLayer    = 1,
+                                       .collisionLayer    = layer,
                                        .collideWithLayers = 0xffff,
                                        .isSensor          = false,
                                    });
@@ -55,7 +56,7 @@ namespace WildPhysics
             rb.mass              = kMass;
             rb.friction          = kFriction;
             rb.restitution       = kRestitution;
-            rb.collisionLayer    = 1;
+            rb.collisionLayer    = layer;
             rb.collideWithLayers = 0xffff;
             rb.isSensor          = false;
         });
@@ -63,14 +64,14 @@ namespace WildPhysics
 
     /// Ensure Dynamic Sphere RB + CharacterController + live Jolt body (mid-play safe).
     inline bool AttachCharacter(fr::Registry &registry, const skr::Arc<fg::Physics> &physics,
-                                fr::Entity entity)
+                                fr::Entity entity, std::uint8_t layer = 1)
     {
         if(!registry.HasComponent<fg::TransformComponent>(entity))
         {
             return false;
         }
 
-        EnsureRigidBody(registry, entity);
+        EnsureRigidBody(registry, entity, layer);
 
         if(!registry.HasComponent<CharacterControllerComponent>(entity))
         {

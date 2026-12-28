@@ -50,7 +50,11 @@ struct PokemonParty
 
     PartyThrow launch;
 
-    bool trainerControlled() const { return activeSlot == -1; }
+    /// The player drives the field Pokémon; otherwise it follows the trainer.
+    bool controllingPokemon = false;
+
+    bool trainerControlled() const { return !controllingPokemon; }
+    bool pokemonOut() const { return activeSlot >= 0; }
 
     bool hasRoom() const
     {

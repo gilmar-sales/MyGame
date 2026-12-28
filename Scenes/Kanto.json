@@ -7992,6 +7992,45 @@
       },
       "materialRef": 19,
       "childOf": 190
+    },
+    {
+      "name": "NavMesh",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "navMeshSurface": {
+        "agentRadius": 0.5,
+        "agentHeight": 1.2000000476837158,
+        "agentMaxClimb": 0.30000001192092896,
+        "agentMaxSlopeDegrees": 45.0,
+        "cellSize": 0.30000001192092896,
+        "cellHeight": 0.10000000149011612,
+        "tileSize": 64,
+        "maxEdgeLength": 12.0,
+        "maxSimplificationError": 1.2999999523162842,
+        "minRegionArea": 8,
+        "mergeRegionArea": 20,
+        "maxVerticesPerPoly": 6,
+        "detailSampleDistance": 6.0,
+        "detailSampleMaxError": 1.0,
+        "includeLayers": 1,
+        "drawDebug": false
+      }
     }
   ]
 }

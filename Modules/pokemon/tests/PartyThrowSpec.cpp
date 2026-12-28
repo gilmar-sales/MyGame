@@ -58,7 +58,11 @@ TEST(PartyThrowSpec, TapSkipsWheelAndScrollReturnsToCapture)
     shot.wheelInput(.05f, {}, 0);
     EXPECT_FALSE(shot.showWheel());
     EXPECT_TRUE(shot.capturing());
-    shot.wheelInput(.2f, {0, -20}, 0);
+    // A slow tap is still a tap, and moving the mouse meanwhile picks nothing.
+    shot.wheelInput(.4f, {0, -20}, 0);
+    EXPECT_FALSE(shot.showWheel());
+    EXPECT_EQ(shot.slot, -1);
+    shot.wheelInput(.1f, {0, -20}, 0);
     EXPECT_TRUE(shot.showWheel());
     EXPECT_FALSE(shot.capturing());
     EXPECT_EQ(shot.slot, 0);
@@ -140,6 +144,7 @@ TEST(PartyThrowSpec, CenterOnlyStartsCaptureForTrainer)
     for(int slot = 0; slot < int(PokemonParty::kSlotCount); ++slot)
     {
         party.activeSlot = slot;
+        party.controllingPokemon = true;
         party.launch.phase = PartyThrow::Phase::Wheel;
         party.launch.ball = {Bag::Id::GreatBall, 10};
         party.confirmWheelCenter();
@@ -147,7 +152,8 @@ TEST(PartyThrowSpec, CenterOnlyStartsCaptureForTrainer)
         EXPECT_FALSE(party.launch.capturing());
         EXPECT_EQ(party.activeSlot, slot);
     }
-    party.activeSlot = -1;
+    // A Pokémon following the trainer does not stop a capture.
+    party.controllingPokemon = false;
     party.launch.phase = PartyThrow::Phase::Wheel;
     party.launch.ball = {Bag::Id::Ball, 20};
     party.confirmWheelCenter();
@@ -159,14 +165,24 @@ TEST(PartyThrowSpec, WheelAndRecallHaveSeparateButtons)
 {
     PartyButton button;
     using Action = PartyButton::Action;
-    // The wheel button never recalls, and holding it through a recall does not open the wheel.
-    EXPECT_EQ(button.update(true, false, false, false), Action::None);
+    // The wheel button never recalls: from a Pokémon it only hands control back.
+    EXPECT_EQ(button.update(true, false, false, false), Action::BackToTrainer);
     EXPECT_EQ(button.update(true, true, false, false), Action::Recall);
     EXPECT_EQ(button.update(true, true, true, false), Action::None);
     EXPECT_EQ(button.update(false, false, true, false), Action::None);
     // The recall button does nothing for the trainer.
     EXPECT_EQ(button.update(false, true, true, false), Action::None);
     EXPECT_EQ(button.update(true, true, true, false), Action::Wheel);
+}
+
+TEST(PartyThrowSpec, WheelButtonSwitchesBackAndTrainerCanRecallAFollower)
+{
+    PartyButton button;
+    using Action = PartyButton::Action;
+    EXPECT_EQ(button.update(true, false, false, false, true), Action::BackToTrainer);
+    // Held after the switch, it does not reopen the wheel.
+    EXPECT_EQ(button.update(true, false, true, false, true), Action::None);
+    EXPECT_EQ(button.update(false, true, true, false, true), Action::Recall);
 }
 
 TEST(PartyThrowSpec, BagKeepsRecallUntilRelease)

@@ -10,20 +10,22 @@
 // One press has one owner, even when recall transfers control before key-up.
 struct PartyButton
 {
-    enum class Action { None, Wheel, Recall };
+    enum class Action { None, Wheel, Recall, BackToTrainer };
     bool wheelHeld = false;
     bool recallHeld = false;
 
-    // The trainer opens the wheel; a Pokémon in control can only be recalled.
-    Action update(bool wheelDown, bool recallDown, bool trainerControlled, bool bagOpen)
+    // The trainer opens the wheel; from a Pokémon the same button hands control back.
+    Action update(bool wheelDown, bool recallDown, bool trainerControlled, bool bagOpen,
+                  bool pokemonOut = false)
     {
         const bool wheel = wheelDown && !wheelHeld;
         const bool recall = recallDown && !recallHeld;
         wheelHeld = wheelDown;
         recallHeld = recallDown;
         if(bagOpen) return Action::None;
-        if(trainerControlled) return wheel ? Action::Wheel : Action::None;
-        return recall ? Action::Recall : Action::None;
+        if(recall && (!trainerControlled || pokemonOut)) return Action::Recall;
+        if(!wheel) return Action::None;
+        return trainerControlled ? Action::Wheel : Action::BackToTrainer;
     }
 };
 
@@ -43,7 +45,9 @@ struct PartyThrow
     fr::EntityHandle opponent {};
     fra::Vec3 targetScale {1.f};
     bool capturing() const { return slot < 0 && ball.count > 0; }
-    bool showWheel() const { return scrolled || wheelTime >= .15f; }
+    /// The wheel button must stay down this long to open the wheel; anything shorter is a tap.
+    static constexpr float kWheelHold = .5f;
+    bool showWheel() const { return scrolled || wheelTime >= kWheelHold; }
     void wheelInput(float dt, fra::Vec2 delta, int scroll)
     {
         wheelTime += dt;
@@ -53,7 +57,8 @@ struct PartyThrow
             slot = -1;
             cursor = {};
         }
-        else if(!scrolled || fra::Length(delta) > .5f) point(delta);
+        // Looking around during a tap must not preselect a slot.
+        else if(showWheel() && (!scrolled || fra::Length(delta) > .5f)) point(delta);
     }
 
     float windupTime = 0.f;

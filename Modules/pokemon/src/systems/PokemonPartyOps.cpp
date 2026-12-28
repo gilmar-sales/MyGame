@@ -14,6 +14,7 @@
 #include "CharacterControllerComponent.hpp"
 #include "LocomotionClips.hpp"
 #include "LocomotionTuning.hpp"
+#include "PartyFollow.hpp"
 #include "ThirdPersonCameraComponent.hpp"
 
 #include <Frigga/ECS/Components/AnimatorComponent.hpp>
@@ -156,7 +157,8 @@ namespace
             a.clipName = std::string(ClipFor(member.identity.speciesId, ClipRole::Idle));
         });
 
-        if(!WildPhysics::AttachCharacter(svc.registry, svc.physics, pokemon))
+        if(!WildPhysics::AttachCharacter(svc.registry, svc.physics, pokemon,
+                                         PartyFollow::kLayer))
         {
             WildPhysics::DestroyCharacter(svc.registry, svc.physics, pokemon);
             svc.registry.DestroyEntity(pokemon);
@@ -244,6 +246,8 @@ namespace
         party.koTimer    = 0.0f;
     }
 
+    /// Releases @p slot, replacing any Pokémon already out. Released at a wild it is handed to
+    /// the player for the battle; otherwise it follows the trainer.
     bool Summon(const PartyServices &svc, PokemonParty &party, fr::Entity trainer, int slot,
                 const fra::Vec3 &pos, const fra::Vec3 *faceToward, fr::Entity &pokemon,
                 std::string &error)
@@ -263,6 +267,8 @@ namespace
             if(fra::Length(to) > 0.001f)
                 facing = fra::AngleAxis(std::atan2(to.x, to.z), fra::Vec3(0.0f, 1.0f, 0.0f));
         }
+        const fr::Entity previous =
+            party.pokemonOut() ? PartyOps::FindActive(svc.registry) : fr::NullEntity;
         pokemon                = fr::NullEntity;
         member.state           = PartySlotState::Switching;
         if(!SpawnPokemon(svc, member, pos, facing, PartyOps::kPendingName, pokemon, error))
@@ -271,10 +277,24 @@ namespace
             return false;
         }
 
+        if(previous != fr::NullEntity)
+        {
+            StoreActive(svc, party, previous);
+            Retire(svc, previous);
+        }
         member.state     = PartySlotState::Active;
         party.activeSlot = slot;
-        svc.physics->MoveCharacter(trainer, fra::Vec3(0.0f));
-        GiveControlToPokemon(svc, trainer, pokemon);
+        party.koTimer    = 0.0f;
+        party.controllingPokemon = faceToward != nullptr;
+        if(party.controllingPokemon)
+        {
+            svc.physics->MoveCharacter(trainer, fra::Vec3(0.0f));
+            GiveControlToPokemon(svc, trainer, pokemon);
+        }
+        else
+        {
+            Rename(svc.registry, pokemon, PartyFollow::kName);
+        }
         return true;
     }
 
@@ -412,6 +432,11 @@ namespace PartyOps
             return fr::NullEntity;
         case PartySlotState::Switching:
             return fr::NullEntity;
+        case PartySlotState::Active:
+            RecallActive(svc, party, trainer);
+            party.switchTimer = party.switchCooldown;
+            SetNotice(party, "Recolhido: " + name);
+            return fr::NullEntity;
         default:
             break;
         }
@@ -449,8 +474,32 @@ namespace PartyOps
             party.activeSlot = -1;
             party.koTimer    = 0.0f;
         }
+        party.controllingPokemon = false;
         GiveControlToTrainer(svc, trainer);
         return slot;
+    }
+
+    void SetControl(const PartyServices &svc, PokemonParty &party, fr::Entity trainer,
+                    bool pokemon)
+    {
+        const fr::Entity active = party.pokemonOut() ? FindActive(svc.registry) : fr::NullEntity;
+        if(active == fr::NullEntity || pokemon == party.controllingPokemon) return;
+        if(pokemon)
+        {
+            bool fainted = false;
+            svc.registry.TryGetComponents<PokemonVitals>(
+                active, [&](PokemonVitals &v) { fainted = v.knockedOut || v.hp <= 0.f; });
+            if(fainted) return SetNotice(party, "Pokémon desmaiado.");
+            svc.physics->MoveCharacter(trainer, fra::Vec3(0.0f));
+            GiveControlToPokemon(svc, trainer, active);
+        }
+        else
+        {
+            Rename(svc.registry, active, PartyFollow::kName);
+            PokemonCombat::ZeroPlanarVelocity(svc.physics, active);
+            GiveControlToTrainer(svc, trainer);
+        }
+        party.controllingPokemon = pokemon;
     }
 
     void RepairControl(const PartyServices &svc, PokemonParty &party, fr::Entity trainer)

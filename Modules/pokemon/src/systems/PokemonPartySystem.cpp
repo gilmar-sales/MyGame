@@ -172,10 +172,12 @@ void PokemonPartySystem::Update(float deltaTime)
         }
     }
 
-    if(party.activeSlot < 0) CollectItems(*mRegistry, trainer, party);
-    party.nearHealingMachine = party.activeSlot < 0 && InRange(*mRegistry, trainer);
+    if(party.trainerControlled()) CollectItems(*mRegistry, trainer, party);
+    party.nearHealingMachine = party.trainerControlled() && InRange(*mRegistry, trainer);
     if(party.nearHealingMachine && mInput && mInput->WasPressed("HealParty"))
     {
+        // The one following goes back to its ball to be healed with the rest.
+        if(party.pokemonOut()) PartyOps::RecallActive(services, party, trainer);
         HealParty(party);
         Notify(party, "Equipe curada!");
     }
