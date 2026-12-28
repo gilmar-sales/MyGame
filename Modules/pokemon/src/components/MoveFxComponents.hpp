@@ -61,6 +61,7 @@ enum class MoveFxKind : std::uint8_t
     WingSweep,
     WindRing,
     SandBurst,
+    MoveArt,
 };
 
 /// Lifetime-bound combat effect. Its entity may also carry a ParticleEmitterComponent that
@@ -93,6 +94,8 @@ struct MoveFxInstance
     std::size_t damageMove = 0;
     float damage = 0.f;
     bool critical = false;
+    // Only catalog ids (static storage), never a view into the event queue.
+    std::string_view moveId {};
 };
 
 /// Persistent status visual on a Pokémon (Burn, Poison, Stun, reserved previews).

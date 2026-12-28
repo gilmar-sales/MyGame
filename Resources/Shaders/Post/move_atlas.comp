@@ -1,0 +1,73 @@
+#version 450
+#extension GL_GOOGLE_include_directive : require
+#include "fire_color.inc"
+
+layout(local_size_x = 8, local_size_y = 8) in;
+layout(set = 0, binding = 0, rgba16f) uniform writeonly image2D atlas;
+layout(push_constant) uniform Clock { float seconds; } clockData;
+
+float stroke(float distance, float width) {
+    return 1.0 - smoothstep(width - 0.016, width + 0.016, abs(distance));
+}
+
+// Four columns, two rows. Keep the order in sync with MoveTile.
+void main() {
+    ivec2 pixel = ivec2(gl_GlobalInvocationID.xy);
+    int tile = pixel.x / 128 + 4 * (pixel.y / 128);
+    vec2 p = (vec2(pixel % 128) + 0.5) / 64.0 - 1.0;
+    float t = clockData.seconds;
+    float r = length(p);
+    float a = atan(p.y, p.x);
+    vec3 color;
+    float alpha;
+    if (tile == 0) {
+        float phase = floor(t * 22.0);
+        float y = p.y + 0.19 * sin(12.0*p.x + phase) + 0.11 * sin(27.0*p.x - phase);
+        color = mix(vec3(2.1, 0.8, 0.03), vec3(4.0, 3.8, 1.9), stroke(y, 0.045));
+        alpha = stroke(y, 0.07) + 0.6 * exp(-7.0 * abs(y));
+    } else if (tile <= 2) {
+        bool acid = tile == 2;
+        float edge = r + 0.05*sin(5.0*a + t*8.0) + 0.03*sin(9.0*a - t*12.0);
+        if (acid) {
+            // Pull the viscous drop down and let gas pockets rise inside it.
+            edge = length(p*vec2(1.14 + 0.36*p.y, 0.92)) + 0.04*sin(3.0*a + t*6.0);
+        }
+        vec3 base = acid ? vec3(0.55, 0.055, 0.83) : vec3(0.025, 0.42, 1.35);
+        float foam = stroke(edge, 0.67) - stroke(edge, 0.58);
+        float glint = stroke(length((p + vec2(0.26, 0.34))*vec2(0.7, 1.5)), 0.12);
+        color = base * (0.7 + r) + vec3(1.4) * (foam + glint);
+        if (acid) {
+            for (int i = 0; i < 3; ++i) {
+                float u = fract(t*0.72 + float(i)/3.0);
+                vec2 bubble = vec2(0.28*sin(float(i)*2.4 + u), 0.46 - u);
+                color += vec3(0.8, 0.5, 0.95) * stroke(length(p - bubble) - 0.09*u, 0.018);
+            }
+        }
+        alpha = (acid ? 1.0 : 0.84) * stroke(edge, 0.72);
+    } else if (tile == 3) {
+        float edge = r + 0.12*sin(6.0*a - t*10.0) + 0.07*sin(11.0*a + t*15.0);
+        color = fireColor(clamp(1.25 - 1.55*edge, 0.0, 1.0));
+        alpha = 1.0 - smoothstep(0.56, 0.8, edge);
+    } else if (tile == 4) {
+        float eye = stroke(p.y, 0.42 - p.x*p.x*0.6);
+        color = mix(vec3(2.5, 0.09, 0.03), vec3(0.1, 0.01, 0.04), stroke(p.x, 0.085));
+        color += vec3(1.9) * stroke(length(p + vec2(0.1, 0.15)), 0.07);
+        alpha = eye * stroke(p.x, 0.85);
+    } else if (tile == 5) {
+        float head = length((p - vec2(-0.2, 0.38))*vec2(0.78, 1.0));
+        float stem = stroke(p.x - 0.08, 0.064) * stroke(p.y + 0.15, 0.53);
+        float flag = stroke(p.y + 0.65 - p.x*0.48, 0.1) * stroke(p.x - 0.32, 0.26);
+        color = vec3(1.9, 0.45, 1.1);
+        alpha = max(stroke(head, 0.25), max(stem, flag));
+    } else if (tile == 6) {
+        color = mix(vec3(1.5, 0.56, 0.03), vec3(2.0, 1.8, 0.6), stroke(r, 0.28));
+        alpha = stroke(r + 0.08*sin(a*7.0 + t*4.0), 0.58);
+    } else {
+        float crack = sin(4.0*a + 0.36*sin(27.0*r) + 0.15*sin(59.0*r));
+        float core = stroke(crack*r, 0.075);
+        color = mix(vec3(0.86, 0.46, 0.19), vec3(0.055, 0.021, 0.008), core);
+        alpha = stroke(crack*r, 0.145) * (1.0 - smoothstep(0.55, 0.96, r));
+    }
+    float border = 1.0 - smoothstep(0.87, 0.98, max(abs(p.x), abs(p.y)));
+    imageStore(atlas, pixel, vec4(color, clamp(alpha, 0.0, 1.0)*border));
+}

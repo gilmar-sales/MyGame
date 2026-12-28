@@ -46,6 +46,7 @@ namespace
         bool          hit       = false;
         bool          hasEmitter = false;
         fra::ParticleEmitter emitter {};
+        std::string_view moveId {};
     };
 
     fg::ParticleEmitterComponent ToComponent(const fra::ParticleEmitter &emitter, bool playing)
@@ -77,6 +78,7 @@ namespace
     {
         MoveFxInstance instance;
         instance.kind       = v.kind;
+        instance.moveId     = v.moveId;
         instance.owner      = v.owner == fr::NullEntity ? -1 : static_cast<std::int64_t>(v.owner);
         instance.follow     = v.follow && v.owner != fr::NullEntity;
         instance.followOffset = v.followOffset;
@@ -166,8 +168,8 @@ namespace
                       bool hit)
     {
         Visual v;
-        v.kind      = def.id == "flamethrower" ? MoveFxKind::FlameBeam
-                      : def.id == "solar_beam" ? MoveFxKind::SolarBeam
+        v.kind      = FxId(def.id) =="flamethrower" ? MoveFxKind::FlameBeam
+                      : FxId(def.id) =="solar_beam" ? MoveFxKind::SolarBeam
                                                : MoveFxKind::WaterBeam;
         v.owner     = caster;
         v.follow    = true;
@@ -192,7 +194,7 @@ namespace
         v.emitUntil  = 0.25f;
         v.hasEmitter = true;
         // Water foam; a solar beam's impact reads as green dust.
-        const bool grass = def.id == "solar_beam";
+        const bool grass = FxId(def.id) =="solar_beam";
         v.emitter = BurstEmitter(e.normal * 1.5f, fra::Vec3 {1.2f}, 40.0f, 0.3f,
                                  grass ? fra::Vec4 {0.7f, 1.0f, 0.5f, 0.9f}
                                        : fra::Vec4 {0.85f, 0.95f, 1.0f, 0.9f},
@@ -202,28 +204,38 @@ namespace
         return v;
     }
 
-    void HandleStart(fr::Registry &registry, const MoveFxEvent &e)
+    void HandleStart(fr::Registry &registry, const MoveFxEvent &e, const MoveDef &def)
     {
-        if(e.moveId == "sand_attack")
+        if(def.id == "earthquake" || def.id == "quick_attack" || def.id == "take_down" ||
+           def.id == "glare" || def.id == "body_slam")
+        {
+            const float duration = def.id == "earthquake" ? def.chargeSec :
+                                   std::max(0.18f, def.lungeDuration);
+            Spawn(registry, Visual {.kind = MoveFxKind::MoveArt, .origin = e.origin, .dir = e.dir,
+                                    .duration = duration, .owner = e.author, .follow = true,
+                                    .followOffset = {0, 0.6f, 0}, .moveId = def.id});
+            return;
+        }
+        if(FxId(e.moveId) =="sand_attack")
         {
             Spawn(registry, Visual {.kind = MoveFxKind::SandBurst,
                                     .origin = e.origin - fra::Vec3 {0, 0.38f, 0} + e.dir * 0.32f,
                                     .duration = 0.42f});
         }
-        else if(e.moveId == "gust")
+        else if(FxId(e.moveId) =="gust")
         {
             Spawn(registry, Visual {.kind = MoveFxKind::WindRing,
                                     .origin = e.origin + e.dir * 0.4f - fra::Vec3 {0, 0.48f, 0},
                                     .normal = {0, 1, 0}, .duration = 0.2f});
         }
-        else if(e.moveId == "peck" || e.moveId == "wing_attack")
+        else if(FxId(e.moveId) =="peck" || FxId(e.moveId) =="wing_attack")
         {
-            const bool jab = e.moveId == "peck";
+            const bool jab = FxId(e.moveId) =="peck";
             Spawn(registry, Visual {.kind = jab ? MoveFxKind::BeakJab : MoveFxKind::WingSweep,
                                     .origin = e.origin, .dir = e.dir, .duration = jab ? 0.15f : 0.28f,
                                     .owner = e.author, .follow = true, .followOffset = {0, 0.55f, 0}});
         }
-        else if(e.moveId == "tackle")
+        else if(FxId(e.moveId) =="tackle")
         {
             Visual v;
             v.kind        = MoveFxKind::TackleDust;
@@ -241,7 +253,7 @@ namespace
                                          fra::BillboardBlend::Alpha);
             Spawn(registry, v);
         }
-        else if(e.moveId == "vine_whip")
+        else if(FxId(e.moveId) =="vine_whip")
         {
             Visual v;
             v.kind        = MoveFxKind::VineWhip;
@@ -254,7 +266,7 @@ namespace
             v.duration    = 1.0f; // safety end if no resolution arrives; ReleaseWhip extends it
             Spawn(registry, v);
         }
-        else if(e.moveId == "solar_beam")
+        else if(FxId(e.moveId) =="solar_beam")
         {
             // Converging motes: slow particles hovering around the caster during the charge.
             Visual v;
@@ -298,7 +310,7 @@ namespace
         {
             const float length = fra::Length(e.end - e.origin);
             Spawn(registry, BeamVisual(def, e, e.author, std::max(0.5f, length), true));
-            if(def.id != "flamethrower")
+            if(FxId(def.id) !="flamethrower")
                 Spawn(registry, BeamImpact(def, e));
             return;
         }
@@ -308,36 +320,45 @@ namespace
         v.normal = e.normal;
         v.dir    = e.dir;
 
-        if(def.id == "sand_attack")
+        if(!def.fxId.empty() && def.delivery == MoveDelivery::Melee)
+        {
+            v.kind     = MoveFxKind::MoveArt;
+            v.moveId   = def.id;
+            v.hit      = true;
+            v.duration = def.id == "earthquake" ? 0.68f : 0.32f;
+            Spawn(registry, v);
+            return;
+        }
+        if(FxId(def.id) =="sand_attack")
         {
             Spawn(registry, Visual {.kind = MoveFxKind::SandBurst, .origin = e.end,
                                     .duration = 0.62f, .hit = true});
             return;
         }
-        if(def.id == "gust" || def.id == "wing_attack")
+        if(FxId(def.id) =="gust" || FxId(def.id) =="wing_attack")
         {
             v.kind = MoveFxKind::WindRing;
-            if(def.id == "gust")
+            if(FxId(def.id) =="gust")
                 v.normal = {0, 1, 0};
             v.duration = 0.32f;
             v.hit = true;
         }
-        else if(def.id == "peck")
+        else if(FxId(def.id) =="peck")
         {
             v.kind = MoveFxKind::TackleStar;
             v.duration = 0.21f;
         }
-        else if(def.id == "scratch")
+        else if(FxId(def.id) =="scratch")
         {
             v.kind     = MoveFxKind::ScratchSlash;
             v.duration = 0.29f;
         }
-        else if(def.id == "tackle")
+        else if(FxId(def.id) =="tackle")
         {
             v.kind     = MoveFxKind::TackleStar;
             v.duration = 0.32f;
         }
-        else if(def.id == "headbutt")
+        else if(FxId(def.id) =="headbutt")
         {
             v.kind        = MoveFxKind::HeadbuttRing;
             v.duration    = 0.3f;
@@ -349,7 +370,20 @@ namespace
             v.emitter.shape       = fra::EmitterShape::Sphere;
             v.emitter.shapeRadius = 0.15f;
         }
-        else if(def.id == "bubble")
+        else if(FxId(def.id) =="orb")
+        {
+            v.moveId = def.id;
+            v.hit = true;
+            const fra::Vec4 tint = ElementColor(def.element);
+            v.kind        = MoveFxKind::MoveArt;
+            v.duration    = 0.35f;
+            v.emitUntil   = 0.08f;
+            v.hasEmitter  = true;
+            v.emitter     = BurstEmitter(e.normal * 1.2f, fra::Vec3 {1.4f}, 60.0f, 0.3f, tint,
+                                         {tint.x, tint.y, tint.z, 0.0f}, 0.1f, 0.02f,
+                                         fra::BillboardBlend::Additive);
+        }
+        else if(FxId(def.id) =="bubble")
         {
             v.kind        = MoveFxKind::BubblePop;
             v.duration    = 0.6f;
@@ -360,7 +394,7 @@ namespace
                                          0.05f, 0.03f, fra::BillboardBlend::Alpha);
             v.emitter.gravity = {0.0f, -6.0f, 0.0f};
         }
-        else if(def.id == "razor_leaf")
+        else if(FxId(def.id) =="razor_leaf")
         {
             v.kind        = MoveFxKind::LeafBurst;
             v.duration    = 0.3f;
@@ -370,7 +404,7 @@ namespace
                                          {0.35f, 1.0f, 0.15f, 1.0f}, {0.15f, 0.5f, 0.1f, 0.0f},
                                          0.06f, 0.01f, fra::BillboardBlend::Alpha);
         }
-        else if(def.id == "leech_seed")
+        else if(FxId(def.id) =="leech_seed")
         {
             // The seed's arrival pulses at the victim's feet.
             v.kind     = MoveFxKind::LeechPulse;
@@ -379,7 +413,7 @@ namespace
             v.followOffset = fra::Vec3 {0.0f, 0.05f, 0.0f};
             v.duration = 0.35f;
         }
-        else if(def.id == "ember")
+        else if(FxId(def.id) =="ember")
         {
             v.kind        = MoveFxKind::EmberBurst;
             v.duration    = 0.5f;
@@ -389,7 +423,7 @@ namespace
                                          {1.0f, 0.9f, 0.35f, 1.0f}, {1.0f, 0.4f, 0.08f, 0.0f},
                                          0.1f, 0.02f, fra::BillboardBlend::Additive);
         }
-        else if(def.id == "poison_sting")
+        else if(FxId(def.id) =="poison_sting")
         {
             v.kind        = MoveFxKind::PoisonBurst;
             v.duration    = 0.7f;
@@ -417,7 +451,12 @@ namespace
             Spawn(registry, BeamVisual(def, e, e.author, fra::Length(e.end - e.origin), false));
             return;
         }
-        if(def.id == "scratch")
+        if(def.fxId == "scratch")
+        {
+            Spawn(registry, Visual {.kind = MoveFxKind::MoveArt, .origin = e.origin + e.dir * 0.54f,
+                                    .dir = e.dir, .duration = 0.18f, .moveId = def.id});
+        }
+        else if(FxId(def.id) =="scratch")
         {
             // Only the short arc in front of the hand.
             Visual v;
@@ -428,7 +467,7 @@ namespace
             v.duration = 0.2f;
             Spawn(registry, v);
         }
-        else if(def.id == "vine_whip")
+        else if(FxId(def.id) =="vine_whip")
         {
             ReleaseWhip(registry, e.author, e.end, false);
         }
@@ -449,21 +488,21 @@ namespace
         v.duration     = 0.5f;
         v.emitUntil    = 0.15f;
 
-        if(e.moveId == "burn")
+        if(FxId(e.moveId) =="burn")
         {
             v.kind    = MoveFxKind::BurnPulse;
             v.emitter = BurstEmitter({0.0f, 1.2f, 0.0f}, fra::Vec3 {0.3f}, 40.0f, 0.5f,
                                      {1.0f, 0.7f, 0.2f, 1.0f}, {1.0f, 0.25f, 0.05f, 0.0f},
                                      0.12f, 0.03f, fra::BillboardBlend::Additive);
         }
-        else if(e.moveId == "poison")
+        else if(FxId(e.moveId) =="poison")
         {
             v.kind    = MoveFxKind::PoisonPulse;
             v.emitter = BurstEmitter({0.0f, 0.6f, 0.0f}, fra::Vec3 {0.3f}, 20.0f, 0.9f,
                                      {0.7f, 0.35f, 0.9f, 0.9f}, {0.4f, 0.1f, 0.6f, 0.0f},
                                      0.1f, 0.12f, fra::BillboardBlend::Alpha);
         }
-        else if(e.moveId == "leech_seed")
+        else if(FxId(e.moveId) =="leech_seed")
         {
             v.kind        = MoveFxKind::LeechPulse;
             v.followOffset = fra::Vec3 {0.0f, 0.05f, 0.0f};
@@ -526,7 +565,7 @@ namespace
             return;
 
         const MoveDef *move = FindMove(e.moveId);
-        const auto type = move ? move->element : e.moveId == "burn" ? ElementType::Fire
+        const auto type = move ? move->element : FxId(e.moveId) =="burn" ? ElementType::Fire
                                                                    : ElementType::Poison;
         const auto pos = direct ? e.end : WorldPos(registry, e.target) + fra::Vec3 {0.f, 0.6f, 0.f};
         MoveFxInstance fx;
@@ -540,7 +579,7 @@ namespace
         fx.damageTarget = target;
         fx.damageSource = source;
         fg::BillboardTextComponent label;
-        label.color = e.moveId == "razor_leaf" ? fra::Vec4 {0.43f, 1.f, 0.22f, 1.f}
+        label.color = FxId(e.moveId) =="razor_leaf" ? fra::Vec4 {0.43f, 1.f, 0.22f, 1.f}
                                               : fra::Mix(ElementColor(type), fra::Vec4(1.f), 0.38f);
         label.borderWidth = 0.85f;
         label.align = fra::BillboardAlign::Screen;
@@ -556,13 +595,13 @@ namespace
         case MoveFxPhase::Start:
             if(const MoveDef *def = FindMove(e.moveId); def != nullptr)
             {
-                HandleStart(registry, e);
+                HandleStart(registry, e, *def);
             }
             break;
         case MoveFxPhase::Contact:
             if(const MoveDef *def = FindMove(e.moveId); def != nullptr)
             {
-                if(e.moveId == "vine_whip")
+                if(FxId(e.moveId) =="vine_whip")
                 {
                     ReleaseWhip(registry, e.author, e.end, true);
                 }
@@ -579,7 +618,7 @@ namespace
             }
             break;
         case MoveFxPhase::Expire:
-            if(e.moveId == "bubble")
+            if(FxId(e.moveId) =="bubble")
             {
                 Visual v;
                 v.kind     = MoveFxKind::BubbleFade;

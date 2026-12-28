@@ -1,6 +1,7 @@
 #include "systems/MoveFxRenderSystem.hpp"
 
 #include "components/MoveFxComponents.hpp"
+#include "systems/MoveGeometry.hpp"
 #include "systems/MoveTrajectory.hpp"
 #include "systems/MoveTerrainProbe.hpp"
 #include "systems/PokemonCombatUtil.hpp"
@@ -252,7 +253,7 @@ namespace
             if(fra::Distance(start, path.back().pos) > 0.001f)
             {
                 bb.Strip(path, style, right, up);
-                if(move.id == "water_gun")
+                if(FxId(move.id) == "water_gun")
                 {
                     for(auto &point : path)
                     {
@@ -331,7 +332,7 @@ namespace
         if(duration <= 0.f)
             return;
 
-        const bool fire = shot.moveId == "ember";
+        const bool fire = FxId(shot.moveId) =="ember";
         const fra::Vec4 tail = fire ? fra::Vec4 {1.f, 0.12f, 0.01f, 0.f}
                                     : fra::Vec4 {1.f, 1.f, 1.f, 0.f};
         const fra::Vec4 front = fire ? fra::Vec4 {1.f, 0.78f, 0.18f, 0.9f}
@@ -588,6 +589,337 @@ namespace
             rope.Submit(bb, right, up);
         }
     }
+    using MoveTile = MoveGeometry::Tile;
+
+    struct MovePainter
+    {
+        fra::BillboardDraw &bb;
+        fra::Vec3 right, up;
+        std::uint32_t atlas, dust;
+        const fra::Vec3 vertical {0, 1, 0};
+
+        void Tile(MoveTile tile, fra::Vec3 center, fra::Vec3 x, fra::Vec3 y, float alpha) const
+        {
+            if(alpha <= 0.f)
+                return;
+            fra::ConnectedBillboard quad {};
+            quad.c0 = center - x + y;
+            quad.c1 = center - x - y;
+            quad.c2 = center + x + y;
+            quad.c3 = center + x - y;
+            quad.textureIndex = atlas;
+            quad.color0 = quad.color1 = {1, 1, 1, alpha};
+            if(atlas)
+                quad.uvRect = MoveGeometry::TileRect(tile);
+            else
+            {
+                // Use a tapered streak or a tinted puff on renderers without compute.
+                if(tile == MoveTile::Bolt)
+                {
+                    Stroke(center - x, center + x, 0.08f, {2, 1.6f, 0.2f, alpha});
+                    return;
+                }
+                const std::array<fra::Vec3, 8> colors {{
+                    {2, 1.6f, 0.2f}, {0.2f, 0.7f, 1.8f}, {1, 0.2f, 1.6f}, {2, 0.45f, 0.03f},
+                    {2, 0.1f, 0.03f}, {2, 0.45f, 1.1f}, {1.5f, 0.65f, 0.1f}, {0.3f, 0.15f, 0.1f}
+                }};
+                quad.textureIndex = dust;
+                quad.color0 = quad.color1 = fra::Vec4(colors[static_cast<int>(tile)], alpha);
+            }
+            bb.ConnectedQuads({&quad, 1});
+        }
+
+        void Stamp(MoveTile tile, fra::Vec3 center, float size, float alpha) const
+        {
+            Tile(tile, center, right * size, up * size, alpha);
+        }
+
+        void Ring(fra::Vec3 center, fra::Vec3 axis, float radius, fra::Vec4 color) const
+        {
+            DrawRing(bb, center, axis, radius, 0.036f, color, fra::BillboardBlend::Additive, right, up);
+        }
+
+        void Stroke(fra::Vec3 a, fra::Vec3 b, float width, fra::Vec4 color) const
+        {
+            if(fra::Distance(a, b) < 0.001f)
+                return;
+            std::array<fra::StripPoint, 2> line {};
+            line[0].pos = a;
+            line[1].pos = b;
+            line[1].u = 1.f;
+            line[0].width = width;
+            line[1].width = width * 0.15f;
+            line[0].color = line[1].color = color;
+            bb.Strip(line, fra::StripStyle {}, right, up);
+        }
+
+        // A spinning six-sided stone with two uneven caps. Submit only the
+        // camera-facing triangles since translucent quads do not write depth.
+        void Rock(fra::Vec3 center, float size, float angle, float alpha) const
+        {
+            const auto view = fra::Cross(right, up);
+            const auto light = fra::Normalize(fra::Vec3 {-0.45f, 1, 0.3f});
+            std::array<fra::ConnectedBillboard, 12> faces {};
+            std::size_t count = 0;
+            for(const auto &triangle : MoveGeometry::Rock(angle))
+            {
+                if(fra::Dot(triangle.normal, view) <= 0.f)
+                    continue;
+                const float shade = 0.26f + 0.74f * std::max(0.f, fra::Dot(triangle.normal, light));
+                auto &face = faces[count++];
+                face.c0 = center + triangle.a * size;
+                face.c1 = center + triangle.b * size;
+                face.c2 = face.c3 = center + triangle.tip * size;
+                face.color0 = face.color1 = {0.54f * shade, 0.36f * shade, 0.23f * shade, alpha};
+            }
+            bb.ConnectedQuads({faces.data(), count});
+        }
+
+        void Flight(const PokemonProjectile &shot, fra::Vec3 head, float size) const
+        {
+            const auto &id = shot.moveId;
+            const float t = shot.flightTime;
+            const float phase = 14.f * t + shot.wavePhase;
+            const float fade = Smooth(shot.life / 0.065f);
+            const fra::Vec3 velocity {shot.velX, 0, shot.velZ};
+            const auto dir = fra::Length(velocity) > 0.001f ? fra::Normalize(velocity) : right;
+            const auto side = Side(dir);
+            const auto tail = head - velocity * std::min(t, 0.105f);
+            const fra::Vec4 violet {1.2f, 0.24f, 1.8f, fade};
+            if(id == "rock_throw")
+            {
+                Rock(head, size, phase, fade);
+                Sprite(bb, dust, tail, size * 1.4f, fade * 0.45f, phase);
+            }
+            else if(id == "thunder" || id == "thundershock" || id == "thunder_wave")
+            {
+                const int count = id == "thunder" ? 3 : 1;
+                for(int i = 0; i < count; ++i)
+                {
+                    const auto offset = side * ((i == 1 ? -1.f : 1.f) * i * 0.22f);
+                    const auto start = tail + offset - dir * 0.12f;
+                    Tile(MoveTile::Bolt, (head + start) * 0.5f, (head - start) * 0.56f,
+                         (i == 1 ? side : vertical) * (size * 1.9f), fade);
+                }
+                Ring(head, id == "thunder_wave" ? dir : fra::Cross(right, up),
+                     size * (id == "thunder_wave" ? 1.8f : 0.46f), {2, 1.5f, 0.1f, fade});
+            }
+            else if(id == "psywave" || id == "psychic")
+            {
+                const bool focus = id == "psychic";
+                for(int i = 0; i < 3; ++i)
+                {
+                    const float a = phase + i * 2.1f;
+                    const auto axis = focus ? dir + side * std::cos(a) + vertical * std::sin(a) : dir;
+                    Ring(fra::Mix(head, tail, focus ? 0.f : i * 0.42f), fra::Normalize(axis),
+                         size * (1.f + 0.28f * std::sin(a)), WithAlpha(violet, 1.f - i * 0.2f));
+                }
+            }
+            else if(id == "string_shot")
+            {
+                std::array<fra::StripPoint, 25> thread {};
+                for(int i = 0; i < 25; ++i)
+                {
+                    auto &p = thread[i];
+                    p.u = i / 24.f;
+                    const float a = p.u * 24.f - phase;
+                    p.pos = head - velocity * (std::min(t, 0.28f) * p.u)
+                          + (side * std::cos(a) + vertical * std::sin(a)) * (0.12f * (1.f - p.u));
+                    p.color = {1, 1, 0.86f, fade * (1.f - p.u)};
+                    p.width = 0.052f;
+                }
+                bb.Strip(thread, fra::StripStyle {}, right, up);
+            }
+            else if(id == "glare")
+                Stamp(MoveTile::Eye, head, 0.36f, fade);
+            else if(id == "sing" || id == "stun_spore")
+            {
+                const bool song = id == "sing";
+                if(song)
+                    Ring(head, dir, 0.29f, {1.f, 0.35f, 0.76f, fade});
+                for(int i = 0; i < (song ? 3 : 9); ++i)
+                {
+                    const float a = phase + i * 2.4f;
+                    const auto offset = (side * std::cos(a) + vertical * std::sin(a)) * 0.17f;
+                    Stamp(song ? MoveTile::Note : MoveTile::Spore,
+                          fra::Mix(head, tail, i * (song ? 0.35f : 0.09f)) + offset,
+                          song ? 0.2f : 0.09f, fade);
+                }
+            }
+            else
+            {
+                const bool fire = id == "fire_blast";
+                const bool acid = id == "acid";
+                const auto tile = fire ? MoveTile::Fire : acid ? MoveTile::Acid : MoveTile::Water;
+                const auto color = fire ? fra::Vec4 {2, 0.45f, 0.03f, fade} :
+                                   acid ? violet : fra::Vec4 {0.22f, 0.76f, 1.6f, fade};
+                Stroke(head, tail, size * 1.4f, color);
+                for(int i = 3; i >= 0; --i)
+                {
+                    const float u = i * 0.25f;
+                    const auto p = fra::Mix(head, tail, u) + vertical * (size * u * std::sin(phase + i));
+                    Stamp(tile, p, size * (1.45f - u), fade * (1.f - u));
+                }
+            }
+        }
+
+        void Jaws(std::string_view id, fra::Vec3 center, float t, float fade) const
+        {
+            const bool bug = id == "bug_bite";
+            const bool fang = id == "hyper_fang";
+            const auto x = bug ? up : right;
+            const auto y = bug ? right : up;
+            const float gap = 0.085f + 0.34f * (1.f - Smooth(t * 2.7f));
+            for(float sign : {-1.f, 1.f})
+            {
+                const auto base = center + y * (sign * gap);
+                for(int i = -2; i <= 2; ++i)
+                {
+                    if(bug && std::abs(i) != 1)
+                        continue;
+                    const auto root = base + x * (i * 0.135f) + y * (sign * (0.08f - 0.022f * i * i));
+                    const float length = bug || (fang && std::abs(i) == 2) ? 0.34f : 0.15f;
+                    fra::ConnectedBillboard tooth {};
+                    tooth.c0 = root - x * 0.065f;
+                    tooth.c1 = root + x * 0.065f;
+                    tooth.c2 = tooth.c3 = root - y * (length * sign) - x * (i * 0.026f);
+                    tooth.color0 = bug ? fra::Vec4 {0.4f, 0.85f, 0.09f, fade} :
+                                         fra::Vec4 {0.75f, 0.28f, 0.25f, fade};
+                    tooth.color1 = {1.9f, 1.7f, 1.3f, fade};
+                    bb.ConnectedQuads({&tooth, 1});
+                }
+            }
+        }
+
+        void Impact(const MoveFxInstance &fx, fra::Vec3 center, float t) const
+        {
+            const auto id = fx.moveId;
+            const float fade = 1.f - Smooth(t);
+            const float spread = 1.f - (1.f - t) * (1.f - t);
+            const auto view = fra::Cross(right, up);
+            const auto ground = fx.origin - vertical * 0.56f;
+            const auto side = Side(fx.dir);
+            const fra::Vec4 gold {2.f, 1.2f, 0.26f, fade};
+            if(fx.follow)
+            {
+                if(id == "glare")
+                    Stamp(MoveTile::Eye, center, 0.48f * spread, fade);
+                else if(id == "earthquake" || id == "body_slam")
+                {
+                    for(float sign : {-1.f, 1.f})
+                        Sprite(bb, dust, ground + side * (sign * spread * 0.5f), 0.6f * spread, fade, sign * t);
+                }
+                else
+                {
+                    for(int i = -2; i <= 2; ++i)
+                    {
+                        const auto p = fx.origin + side * (i * 0.14f) - vertical * (0.07f * i * i);
+                        Stroke(p, p - fx.dir * (1.45f - 0.21f * std::abs(i)), 0.06f, {1, 1, 1, fade});
+                    }
+                    if(id == "take_down")
+                        Sprite(bb, dust, ground - fx.dir * 0.4f, 0.95f, fade);
+                }
+                return;
+            }
+            if(id == "bite" || id == "bug_bite" || id == "hyper_fang")
+            {
+                Jaws(id, center, t, fade);
+                if(fx.hit && t > 0.28f)
+                    Ring(center, view, (t - 0.28f) * 0.86f, gold);
+            }
+            else if(id == "earthquake" || id == "body_slam" || id == "rock_throw")
+            {
+                const bool quake = id == "earthquake";
+                const auto base = id == "rock_throw" ? fx.origin : ground;
+                const float radius = (quake ? 1.55f : 0.8f) * spread;
+                if(quake && atlas)
+                    Tile(MoveTile::Crack, base, {radius, 0, 0}, {0, 0, radius}, 1.f - Smooth(2.f*t - 1.f));
+                Ring(base, vertical, radius + 0.03f, gold);
+                for(int i = 0; i < 8; ++i)
+                {
+                    const float a = i * kTwoPi / 8.f;
+                    const auto p = base + fra::Vec3 {std::cos(a), 0, std::sin(a)} * radius;
+                    if(i % 2 == 0)
+                        Sprite(bb, dust, p + vertical * 0.12f, 0.35f + 0.6f * spread, fade, a);
+                    if(id != "body_slam")
+                        Rock(p + vertical * ((1.4f + i * 0.21f) * t * (1.f - t)),
+                             (0.08f + 0.02f * (i % 3)) * fade, a + t * 8.f, fade);
+                }
+            }
+            else if(id == "thunder" || id == "thundershock" || id == "thunder_wave")
+            {
+                const int count = id == "thunder" ? 7 : 4;
+                for(int i = 0; i < count; ++i)
+                {
+                    const float a = kTwoPi * i / count + t;
+                    const auto radial = right * std::cos(a) + up * std::sin(a);
+                    const auto tangent = up * std::cos(a) - right * std::sin(a);
+                    const bool wave = id == "thunder_wave";
+                    Tile(MoveTile::Bolt, center + radial * (wave ? 0.33f : spread * 0.45f),
+                         (wave ? tangent : radial) * (count == 7 ? 0.52f : 0.33f),
+                         (wave ? radial : tangent) * 0.3f, fade);
+                }
+            }
+            else if(id == "psychic" || id == "psywave" || id == "sing" || id == "glare")
+            {
+                const float radius = id == "psychic" ? 1.f - spread : spread;
+                Ring(center, view, 0.05f + radius * 0.67f, {1.45f, 0.22f, 1.5f, fade});
+                if(id == "sing")
+                    Stamp(MoveTile::Note, center + up * spread, 0.32f, fade);
+                if(id == "glare")
+                    Stamp(MoveTile::Eye, center, 0.55f, fade);
+            }
+            else if(id == "string_shot")
+            {
+                for(int i = -2; i <= 2; ++i)
+                {
+                    const auto offset = up * (i * 0.11f);
+                    Stroke(center - right * 0.36f + offset, center + right * 0.36f - offset * 0.6f,
+                           0.055f, {1, 1, 0.9f, fade});
+                }
+            }
+            else if(id == "fire_blast" || id == "hydro_pump" || id == "acid" || id == "stun_spore")
+            {
+                const auto tile = id == "fire_blast" ? MoveTile::Fire : id == "acid" ? MoveTile::Acid :
+                                  id == "stun_spore" ? MoveTile::Spore : MoveTile::Water;
+                for(int i = 0; i < 7; ++i)
+                {
+                    const float a = kTwoPi * i / 7.f;
+                    const float lift = tile == MoveTile::Spore ? t : -t * t;
+                    const auto p = center + (right * std::cos(a) + up * std::sin(a)) * (spread * 0.63f);
+                    Stamp(tile, p + vertical * lift, (tile == MoveTile::Fire ? 0.45f : 0.14f) * fade, fade);
+                }
+            }
+            else if(id == "mega_kick" || id == "karate_chop")
+            {
+                std::array<fra::StripPoint, 13> slash {};
+                for(int i = 0; i <= 12; ++i)
+                {
+                    auto &p = slash[i];
+                    p.u = i / 12.f;
+                    const float x = p.u * 2.f - 1.f;
+                    const float y = id == "mega_kick" ? 0.65f*x*x + x - 0.4f : -x;
+                    p.pos = center + (right * x + up * y) * (0.28f + 0.35f * spread);
+                    p.width = 0.17f * (1.f - x*x);
+                    p.color = gold;
+                }
+                bb.Strip(slash, fra::StripStyle {}, right, up);
+            }
+            else
+            {
+                const int count = id == "fury_attack" ? 3 : 1;
+                for(int i = 0; i < count; ++i)
+                {
+                    const float age = t - i * 0.19f;
+                    if(age <= 0.f)
+                        continue;
+                    const auto p = center + right * (i * 0.16f) + up * (i == 1 ? 0.18f : 0.f);
+                    Ring(p, fx.dir, 0.06f + age * (id == "take_down" ? 1.1f : 0.56f), gold);
+                    Stroke(p, p - fx.dir * 0.86f, 0.16f, gold);
+                }
+            }
+        }
+    };
 } // namespace
 
 MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
@@ -661,6 +993,24 @@ MoveFxRenderSystem::MoveFxRenderSystem(const skr::Arc<fr::Registry> &registry,
         catch(const std::exception &error)
         {
             std::fprintf(stderr, "Tail flame using sprites: %s\n", error.what());
+        }
+
+        try
+        {
+            const auto path = std::filesystem::absolute(assets->ResourcesRoot() / "Shaders/Post/move_atlas.comp.spv");
+            auto compute = scene->GetRenderer()->GetCompute();
+            if(compute && std::filesystem::exists(path))
+            {
+                mMoveShader = compute->CreateShader(path.generic_string());
+                mMoveImage = compute->CreateImage2D({MoveGeometry::kWidth, MoveGeometry::kHeight,
+                                                      fra::ComputeFormat::RGBA16Float});
+                mMoveShader->Bind(0, mMoveImage);
+                mMoveTexture = fra::TexturePool::BindlessIndex(mMoveImage->AsTexture());
+            }
+        }
+        catch(const std::exception &error)
+        {
+            std::fprintf(stderr, "Move atlas unavailable: %s\n", error.what());
         }
 
         const auto path = assets->ResourcesRoot() / "Shaders/Post/tail_heat.frag.spv";
@@ -822,6 +1172,26 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
         FaceCamera(bb, mSandDust, center, x, -y, size, opacity);
     };
 
+    // Update the shared atlas at most once, only while moves are visible.
+    bool updated = false;
+    auto painter = [&]() {
+        if(mMoveTexture && !updated)
+        {
+            try
+            {
+                mMoveShader->SetConstants(mFlameTime);
+                mMoveShader->DispatchThreads(MoveGeometry::kWidth, MoveGeometry::kHeight);
+                updated = true;
+            }
+            catch(const std::exception &error)
+            {
+                std::fprintf(stderr, "Move atlas using fallback: %s\n", error.what());
+                mMoveTexture = 0;
+            }
+        }
+        return MovePainter {bb, right, up, mMoveTexture, mSandDust};
+    };
+
     if(mFirePass)
     {
         mFirePass->params.count = 0;
@@ -829,7 +1199,12 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
     }
     mRegistry->CreateMutation()->Each(
         [&](fr::Entity, PokemonProjectile &shot, fg::TransformComponent &pose) {
-            if(mFirePass && shot.moveId == "ember" && !shot.consumed && shot.life > 0.f)
+            if(!shot.consumed && shot.life > 0.f && FxId(shot.moveId) == "orb")
+            {
+                painter().Flight(shot, pose.position, pose.scale.x);
+                return;
+            }
+            if(mFirePass && FxId(shot.moveId) =="ember" && !shot.consumed && shot.life > 0.f)
             {
                 auto &fx = mFirePass->params;
                 if(fx.emberCount < fx.embers.size())
@@ -840,7 +1215,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                     fx.embers[fx.emberCount++] = fra::Vec4(center, radius);
                 }
             }
-            if(shot.moveId == "sand_attack" && !shot.consumed)
+            if(FxId(shot.moveId) =="sand_attack" && !shot.consumed)
             {
                 // Successive puffs stay at their emission points as the leading cloud advances.
                 const fra::Vec3 velocity {shot.velX, 0, shot.velZ};
@@ -867,7 +1242,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 dust(center, size, fade, 0.09f * std::sin(shot.flightTime * 16.f));
                 return;
             }
-            if(shot.moveId == "gust" && !shot.consumed)
+            if(FxId(shot.moveId) =="gust" && !shot.consumed)
             {
                 // The vortex spins around world Y while its center follows the projectile.
                 const float growth = Smooth(shot.flightTime / 0.09f);
@@ -893,7 +1268,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 }
                 return;
             }
-            if(shot.moveId == "razor_leaf" && !shot.consumed)
+            if(FxId(shot.moveId) =="razor_leaf" && !shot.consumed)
             {
                 const fra::Vec3 velocity {shot.velX, shot.velY, shot.velZ};
                 const auto heading = shot.flightTime < 0.f ? pose.rotation * fra::Vec3 {0, 0, 1}
@@ -919,7 +1294,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 bb.Strip(trail, fra::StripStyle {}, right, up);
                 return;
             }
-            if(shot.moveId == "bubble" && !shot.consumed && shot.life > 0.f)
+            if(FxId(shot.moveId) =="bubble" && !shot.consumed && shot.life > 0.f)
             {
                 const float pulse = std::sin(shot.flightTime * 12.f + shot.wavePhase);
                 const float diameter = shot.radius * (2.65f + pulse * 0.22f);
@@ -932,7 +1307,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                 return;
             }
             if(!shot.grounded && !shot.deflected && !shot.consumed &&
-               (shot.moveId == "ember" || shot.moveId == "leech_seed"))
+               (FxId(shot.moveId) =="ember" || FxId(shot.moveId) =="leech_seed"))
                 DrawProjectileTrail(bb, shot, pose.position, right, up);
 
             if(shot.grounded && mScorch)
@@ -975,7 +1350,7 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
                     }
                 });
             }
-            if(state.phase != PokemonCombat::kPhaseLunging || state.activeMove != "headbutt")
+            if(state.phase != PokemonCombat::kPhaseLunging || FxId(state.activeMove) != "headbutt")
                 return;
             const auto center = fg::TransformUtil::GetWorldPose(*mRegistry, entity).position +
                                 fra::Vec3 {0, 0.45f, 0};
@@ -993,6 +1368,9 @@ void MoveFxRenderSystem::PostUpdate(float deltaTime)
             const auto contact = inst.origin + fra::Cross(right, up) * 0.36f;
             switch(inst.kind)
             {
+            case MoveFxKind::MoveArt:
+                painter().Impact(inst, contact, Clamp01(life));
+                break;
             case MoveFxKind::SandBurst: {
                 const float scale = inst.hit ? 1.f : 0.38f;
                 for(int i = -1; i <= 1; ++i)

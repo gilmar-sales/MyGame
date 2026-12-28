@@ -49,6 +49,9 @@ class MoveFxRenderSystem: public fr::System
     skr::Arc<fra::ComputeShader> mFireShader;
     skr::Arc<fra::ComputeImage> mFireImage;
     std::uint32_t mFireTexture = 0;
+    skr::Arc<fra::ComputeShader> mMoveShader;
+    skr::Arc<fra::ComputeImage> mMoveImage;
+    std::uint32_t mMoveTexture = 0;
     float mFlameTime = 0.f;
     std::uint32_t mTailFlame = 0;
     std::uint32_t mCenterFlame = 0;

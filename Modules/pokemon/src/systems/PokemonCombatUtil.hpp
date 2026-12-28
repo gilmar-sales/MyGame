@@ -730,7 +730,13 @@ namespace PokemonCombat
                                 StatusEffects::Apply(registry, defender,
                                     StatusEffectInstance {.kind = move.inflict,
                                                           .duration = move.inflictDuration,
+                                                          .interval = move.inflictInterval,
+                                                          .intensity = move.inflictIntensity,
                                                           .source = static_cast<std::int64_t>(attacker)});
+                                if(move.stunDuration > 0.0f)
+                                {
+                                    ApplyStun(registry, physics, defender, move.stunDuration);
+                                }
                                 PushFxContact(registry, attacker, defender, move, contact);
                             }
                             else if(move.id == "leech_seed")

@@ -1,0 +1,229 @@
+{
+  "version": 16,
+  "entities": [
+    {
+      "name": "046_Paras",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.5760450992786659,
+          1.5760450992786659,
+          1.5760450992786659
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": null,
+      "material": null,
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": {
+        "modelSource": "Models/Gen1/046_Paras.glb",
+        "clipName": "",
+        "timeSec": 0.0,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": true,
+        "previewInEdit": true,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      },
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": null
+    },
+    {
+      "name": "BodyASpc00",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/046_Paras.glb",
+        "index": 0,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/046_Paras_pm0046_00_BodyA1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "0f0ccaa6a5c6069828023b77fb0da7c5"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 0
+    },
+    {
+      "name": "BodyB",
+      "transform": {
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "scale": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "rotation": [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/046_Paras.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "material": {
+        "default": false,
+        "albedo": "Textures/Gen1/046_Paras_pm0046_00_BodyB1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [
+          1.0,
+          1.0,
+          1.0
+        ],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "blend",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "runtimeMaterialId": null,
+        "guid": "64463afd8ab0ff0e09194cbe945e1da7"
+      },
+      "camera": null,
+      "light": null,
+      "rigidBody": null,
+      "animator": null,
+      "audioSource": null,
+      "audioListener": null,
+      "navMeshSurface": null,
+      "navAgent": null,
+      "navFollow": null,
+      "navPatrol": null,
+      "physicsJoint": null,
+      "billboard": null,
+      "particles": null,
+      "healthBar": null,
+      "billboardText": null,
+      "postProcess": null,
+      "userComponents": null,
+      "prefabSource": null,
+      "childOf": 0
+    }
+  ]
+}

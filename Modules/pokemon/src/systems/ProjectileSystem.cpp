@@ -133,7 +133,7 @@ void ProjectileSystem::Update(float deltaTime)
 
             const auto charged = MoveCharge::Apply(*base, proj.castCharge);
             const MoveDef *def = &charged;
-            if(proj.moveId == "ember")
+            if(FxId(proj.moveId) == "ember")
             {
                 for(const auto child : mRegistry->Children(entity))
                 {
@@ -236,6 +236,7 @@ void ProjectileSystem::Update(float deltaTime)
 
             fr::Entity hit = fr::NullEntity;
             const bool bubble = def->projectileStyle == ProjectileStyle::Bubble;
+            const bool orb = def->projectileStyle == ProjectileStyle::Orb;
             fra::Vec3 contact = newPos;
 
             if(mPhysics)
@@ -253,7 +254,7 @@ void ProjectileSystem::Update(float deltaTime)
                     toDestroy.push_back(entity);
                     return;
                 }
-                if((bubble || air) && cast.hit)
+                if((bubble || air || orb) && cast.hit)
                 {
                     contact = cast.point;
                     if(!mRegistry->HasComponent<PokemonVitals>(static_cast<fr::Entity>(cast.entityId)))
@@ -358,7 +359,7 @@ void ProjectileSystem::Update(float deltaTime)
             {
                 PokemonCombat::ApplyDamage(*mRegistry, mPhysics, mAnimation, owner, hit, *def,
                                            proj.damageScale, false,
-                                           (air || bubble || def->projectileStyle == ProjectileStyle::Leaf) ? &contact : nullptr);
+                                           (air || bubble || orb || def->projectileStyle == ProjectileStyle::Leaf) ? &contact : nullptr);
             }
 
             if(coal)

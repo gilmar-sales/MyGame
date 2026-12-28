@@ -26,6 +26,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstddef>
 #include <cstdint>
 #include <random>
 #include <vector>
@@ -181,6 +182,27 @@ namespace PokemonProjectileUtil
                                        .velX = forwardFlat.x * speed, .velZ = forwardFlat.z * speed,
                                        .life = life, .radius = radius, .damageScale = 1.f,
                                        .castCharge = charge});
+                continue;
+            }
+            if(style == ProjectileStyle::Orb)
+            {
+                // MoveFxRenderSystem draws the shot at its simulated position.
+                const fra::Vec3 direction =
+                    count > 1 ? SpreadDir(forwardFlat, move.projectileSpread) : forwardFlat;
+                registry.CreateEntity(
+                    fg::NameComponent {.name = "Orb"},
+                    fg::TransformComponent {.position = spawnBase, .scale = fra::Vec3 {scale}},
+                    PokemonProjectile {.owner = static_cast<std::int64_t>(owner),
+                                       .moveId = std::string(move.id),
+                                       .velX = direction.x * speed,
+                                       .velY = 0.0f,
+                                       .velZ = direction.z * speed,
+                                       .life = life,
+                                       .radius = radius,
+                                       .damageScale = count > 1 ? Balance::kVolleyScale / static_cast<float>(count) : 1.0f,
+                                       .castCharge = charge,
+                                       .kind = 0,
+                                       .wavePhase = i * 2.4f});
                 continue;
             }
             if(style == ProjectileStyle::Bubble || style == ProjectileStyle::Ember)

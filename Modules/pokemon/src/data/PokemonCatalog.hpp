@@ -21,6 +21,8 @@ enum class ProjectileStyle : std::uint8_t
     Ember,
     Sand,
     Gust,
+    /// Straight, floor-hugging sphere tinted with the move's element color.
+    Orb,
 };
 
 struct MoveDef
@@ -69,6 +71,8 @@ struct MoveDef
     /// Fraction of max HP per periodic application (per second for interval = 1).
     float            inflictIntensity = 0.0f;
     float            inflictInterval  = 1.0f;
+    /// Id of an existing move whose visuals this one reuses. Empty = its own id.
+    std::string_view fxId {};
 };
 
 /// What a species is doing; resolved to that species' own clip name (see ClipFor).
@@ -177,6 +181,9 @@ struct SpeciesDef
 };
 
 [[nodiscard]] const MoveDef *FindMove(std::string_view id);
+/// Id that selects the visuals of @p moveId: the move's fxId, else moveId itself
+/// (also for non-move event ids such as "burn").
+[[nodiscard]] std::string_view FxId(std::string_view moveId);
 [[nodiscard]] const SpeciesDef *FindSpecies(std::string_view id);
 
 [[nodiscard]] inline std::size_t MoveCatalogSize();
