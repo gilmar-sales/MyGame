@@ -1,10 +1,10 @@
 {
-  "version": 18,
+  "version": 22,
   "editorCamera": {
     "transform": {
-      "position": [-502.8747253417969, 72.51537322998047, -37.17734146118164],
+      "position": [-445.2990417480469, 9.075875282287598, 197.9890594482422],
       "scale": [1.0, 1.0, 1.0],
-      "rotation": [-0.17954282462596893, 0.05878767743706703, 0.9332391023635864, 0.3055703341960907]
+      "rotation": [0.9554375410079956, -0.13819120824337006, -0.2581627368927002, -0.037339773029088974]
     },
     "fovDegrees": 51.66246032714844,
     "nearPlane": 0.5,
@@ -53,6 +53,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": null
       },
@@ -80,6 +81,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": null
       },
@@ -107,6 +109,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": null
       },
@@ -134,6 +137,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": null
       },
@@ -161,6 +165,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Casa.glb#0"
       },
@@ -188,6 +193,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/EntradaCidade.glb#0"
       },
@@ -215,6 +221,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/LaboratorioOak.glb#0"
       },
@@ -242,6 +249,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Celeiro.glb#0"
       },
@@ -269,6 +277,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Estufa.glb#0"
       },
@@ -296,6 +305,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Mercado.glb#0"
       },
@@ -323,6 +333,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Silo.glb#0"
       },
@@ -350,6 +361,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Loja.glb#0"
       },
@@ -377,6 +389,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Lanchonete.glb#0"
       },
@@ -404,6 +417,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/Taverna.glb#0"
       },
@@ -431,6 +445,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/CharacterRed.glb#1"
       },
@@ -458,6 +473,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": null
       },
@@ -485,6 +501,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "3b30cd2fc8933bb3170c8dc37af82807"
       },
@@ -512,6 +529,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/HealingMachine.glb#12"
       },
@@ -539,6 +557,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/HealingMachine.glb#27"
       },
@@ -566,6 +585,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/HealingMachine.glb#221"
       },
@@ -593,6 +613,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/HealingMachine.glb#117"
       },
@@ -620,6 +641,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/HealingMachine.glb#213"
       },
@@ -647,6 +669,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/HealingMachine.glb#34"
       },
@@ -674,6 +697,7 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/HealingMachine.glb#220"
       }
@@ -1469,7 +1493,7 @@
               "boolValue": null,
               "intValue": null,
               "floatValue": null,
-              "stringValue": "bulbasaur,pidgey,charmander,squirtle",
+              "stringValue": "pidgey,caterpie,weedle,spearow",
               "vec": null
             },
             {
@@ -1575,7 +1599,7 @@
               "boolValue": null,
               "intValue": null,
               "floatValue": null,
-              "stringValue": "bulbasaur,pidgey,charmander,squirtle",
+              "stringValue": "pidgey,caterpie,weedle,rattata,spearow,ekans",
               "vec": null
             },
             {
@@ -2246,7 +2270,7 @@
         "type": "Directional",
         "color": [1.0, 1.0, 1.0],
         "radius": 40.0,
-        "intensity": 1.0,
+        "intensity": 1.5,
         "innerAngleDegrees": 25.0,
         "outerAngleDegrees": 35.0,
         "halfWidth": 1.0,

@@ -4,7 +4,7 @@
   "template": "3d",
   "scene": "Scenes/menu.json",
   "ecs": {
-    "archetypeChunkCapacity": 512,
+    "archetypeChunkCapacity": 4096,
     "threadCount": 6
   },
   "publish": {
@@ -22,28 +22,28 @@
     {
       "id": "charactermovement",
       "target": "charactermovement",
-      "library": "build/charactermovement.dll",
+      "library": "build/libcharactermovement.so",
       "enabled": true,
       "source": "user"
     },
     {
       "id": "thirdpersoncamera",
       "target": "thirdpersoncamera",
-      "library": "build/thirdpersoncamera.dll",
+      "library": "build/libthirdpersoncamera.so",
       "enabled": true,
       "source": "user"
     },
     {
       "id": "pokemon",
       "target": "pokemon",
-      "library": "build/pokemon.dll",
+      "library": "build/libpokemon.so",
       "enabled": true,
       "source": "project"
     },
     {
       "id": "mainmenu",
       "target": "mainmenu",
-      "library": "build/mainmenu.dll",
+      "library": "build/libmainmenu.so",
       "enabled": true,
       "source": "project"
     }

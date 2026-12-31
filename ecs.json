@@ -6,7 +6,7 @@
       "name": "Main",
       "hz": 0.0,
       "enabled": false,
-      "systems": ["fg::AudioSystem", "fg::NavigationSystem", "TrainerMovementSystem", "PokemonMovementSystem", "ThirdPersonCameraSystem", "PokemonStatsSystem", "StaminaRegenSystem", "StatusEffectSystem", "LeechSeedFxSystem", "WildSpawnSystem", "WildAISystem", "WildLocomotionSystem", "PokemonPartySystem", "ReleasePokemonSystem", "MoveInputSystem", "MoveCombatSystem", "ProjectileSystem", "MoveFxSystem", "StatusFxSystem", "ItemUseSystem", "OceanRenderSystem", "PokemonHudSystem", "LeechSeedRenderSystem", "MoveFxRenderSystem", "MainMenuSystem"]
+      "systems": ["fg::AudioSystem", "fg::NavigationSystem", "MainMenuSystem", "TrainerMovementSystem", "PokemonMovementSystem", "ThirdPersonCameraSystem", "PokemonStatsSystem", "StaminaRegenSystem", "StatusEffectSystem", "LeechSeedFxSystem", "WildSpawnSystem", "WildAISystem", "WildLocomotionSystem", "PokemonPartySystem", "ReleasePokemonSystem", "MoveInputSystem", "MoveCombatSystem", "ProjectileSystem", "MoveFxSystem", "StatusFxSystem", "ItemUseSystem", "OceanRenderSystem", "PokemonHudSystem", "LeechSeedRenderSystem", "MoveFxRenderSystem"]
     },
     {
       "name": "AI",

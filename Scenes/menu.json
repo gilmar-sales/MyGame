@@ -1,155 +1,19 @@
 {
-  "version": 16,
+  "version": 22,
   "editorCamera": {
     "transform": {
-      "position": [
-        2.375614881515503,
-        2.811319589614868,
-        1.636479139328003
-      ],
-      "scale": [
-        1.0,
-        1.0,
-        1.0
-      ],
-      "rotation": [
-        0.2690531015396118,
-        -0.07928939908742905,
-        0.9207080006599426,
-        0.2713307738304138
-      ]
+      "position": [0.17071065306663513, 0.17218635976314545, 4.309878826141357],
+      "scale": [1.0, 1.0, 1.0],
+      "rotation": [0.9888266921043396, -0.14866335690021515, -0.010873239487409592, -0.0016347173368558288]
     },
-    "fovDegrees": 97.88197326660156,
+    "fovDegrees": 97.2813491821289,
     "nearPlane": 0.10000000149011612,
     "farPlane": 1000.0
   },
   "layers": [],
-  "entities": [
-    {
-      "name": "Directional Light",
-      "transform": {
-        "position": [
-          0.0,
-          4.000000953674316,
-          -1.1920928955078125e-07
-        ],
-        "scale": [
-          1.0000001192092896,
-          1.0,
-          0.9999999403953552
-        ],
-        "rotation": [
-          0.7608471512794495,
-          -0.4702245593070984,
-          0.38042131066322327,
-          0.23511753976345062
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": {
-        "type": "Directional",
-        "color": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "radius": 40.0,
-        "intensity": 1.5,
-        "innerAngleDegrees": 25.0,
-        "outerAngleDegrees": 35.0,
-        "halfWidth": 1.0,
-        "halfHeight": 1.0,
-        "castShadows": true
-      },
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "LaboratorioOak.glb",
-      "transform": {
-        "position": [
-          0.19747471809387207,
-          -0.5915719270706177,
-          3.3454906940460205
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Moinho",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": {
-        "primitive": null,
-        "source": "Models/Arquitetura/LaboratorioOak.glb",
-        "index": 1,
-        "castShadows": true
-      },
-      "material": {
+  "shared": {
+    "materials": [
+      {
         "default": false,
         "albedo": null,
         "normal": null,
@@ -157,19 +21,10 @@
         "emissive": null,
         "metalness": null,
         "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
         "roughnessFactor": 1.0,
         "metalnessFactor": 1.0,
-        "emissiveFactor": [
-          1.0,
-          1.0,
-          1.0
-        ],
+        "emissiveFactor": [1.0, 1.0, 1.0],
         "aoFactor": 1.0,
         "alphaCutoff": 0.0,
         "alphaMode": "opaque",
@@ -182,166 +37,11 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "model:Models/Arquitetura/LaboratorioOak.glb#0"
       },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 1
-    },
-    {
-      "name": "Main Camera",
-      "transform": {
-        "position": [
-          0.0,
-          1.1545168161392212,
-          6.617602348327637
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          0.9938167333602905,
-          -0.1110328659415245,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": {
-        "fovDegrees": 50.0,
-        "nearPlane": 0.10000000149011612,
-        "farPlane": 1000.0,
-        "primary": true,
-        "locked": true
-      },
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": {
-        "active": true
-      },
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "007_Squirtle",
-      "transform": {
-        "position": [
-          0.1736074984073639,
-          -0.469999760389328,
-          3.219254732131958
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": {
-        "modelSource": "Models/Gen1/007_Squirtle.glb",
-        "clipName": "Battle Idle",
-        "timeSec": 0.43296414613723755,
-        "speed": 1.0,
-        "playing": true,
-        "loop": true,
-        "useGpu": true,
-        "previewInEdit": true,
-        "useAnimGraph": false,
-        "footstepEventPath": "",
-        "routeClipEvents": true,
-        "animGraph": {
-          "entry": "",
-          "params": [],
-          "states": [],
-          "transitions": []
-        }
-      },
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
-    },
-    {
-      "name": "Body",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": {
-        "primitive": null,
-        "source": "Models/Gen1/007_Squirtle.glb",
-        "index": 1,
-        "castShadows": true
-      },
-      "material": {
+      {
         "default": false,
         "albedo": "Textures/Gen1/007_Squirtle_pm0007_00_Body1.png",
         "normal": null,
@@ -349,19 +49,10 @@
         "emissive": null,
         "metalness": null,
         "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
         "roughnessFactor": 1.0,
-        "metalnessFactor": 1.0,
-        "emissiveFactor": [
-          1.0,
-          1.0,
-          1.0
-        ],
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [0.0, 0.0, 0.0],
         "aoFactor": 1.0,
         "alphaCutoff": 0.0,
         "alphaMode": "opaque",
@@ -374,56 +65,11 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "1e77f8d4fffe14118c48a2a85099da57"
       },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 4
-    },
-    {
-      "name": "Eye",
-      "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
-      },
-      "mesh": {
-        "primitive": null,
-        "source": "Models/Gen1/007_Squirtle.glb",
-        "index": 2,
-        "castShadows": true
-      },
-      "material": {
+      {
         "default": false,
         "albedo": "Textures/Gen1/007_Squirtle_pm0007_00_Eye1.png",
         "normal": null,
@@ -431,19 +77,10 @@
         "emissive": null,
         "metalness": null,
         "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
         "roughnessFactor": 1.0,
-        "metalnessFactor": 1.0,
-        "emissiveFactor": [
-          1.0,
-          1.0,
-          1.0
-        ],
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [0.0, 0.0, 0.0],
         "aoFactor": 1.0,
         "alphaCutoff": 0.0,
         "alphaMode": "opaque",
@@ -456,58 +93,244 @@
         "receiveShadows": true,
         "packedMetallicRoughness": false,
         "techniqueId": 0,
+        "customParams": null,
         "runtimeMaterialId": null,
         "guid": "3ecf92fd5b3da8e7ce796dd0fb206035"
       },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 4
+      {
+        "default": false,
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Eye1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [0.0, 0.0, 0.0],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "customParams": null,
+        "runtimeMaterialId": null,
+        "guid": "220899618a68394ec62d057903f78a3d"
+      },
+      {
+        "default": false,
+        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Body1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [0.0, 0.0, 0.0],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.0,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "customParams": null,
+        "runtimeMaterialId": null,
+        "guid": "063826700c4e98535f8cc911b4ac0d0f"
+      },
+      {
+        "default": false,
+        "albedo": "Textures/Gen1/001_Bulbasaur_Image_2.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [0.0, 0.0, 0.0],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.5,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "customParams": null,
+        "runtimeMaterialId": null,
+        "guid": "ee536ff221d2290b2ed2de8f9bb17646"
+      },
+      {
+        "default": false,
+        "albedo": "Textures/Gen1/001_Bulbasaur_Image_0.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [0.0, 0.0, 0.0],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.5,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "customParams": null,
+        "runtimeMaterialId": null,
+        "guid": "7b3137784a9a818a2452ac4eb909a2a4"
+      },
+      {
+        "default": false,
+        "albedo": "Textures/Gen1/001_Bulbasaur_Image_1.png",
+        "normal": null,
+        "roughness": null,
+        "emissive": null,
+        "metalness": null,
+        "occlusion": null,
+        "albedoFactor": [1.0, 1.0, 1.0, 1.0],
+        "roughnessFactor": 1.0,
+        "metalnessFactor": 0.0,
+        "emissiveFactor": [0.0, 0.0, 0.0],
+        "aoFactor": 1.0,
+        "alphaCutoff": 0.5,
+        "alphaMode": "opaque",
+        "clearcoat": 0.0,
+        "clearcoatRoughness": 0.029999999329447746,
+        "transmission": 0.0,
+        "ior": 1.5,
+        "unlit": false,
+        "doubleSided": false,
+        "receiveShadows": true,
+        "packedMetallicRoughness": false,
+        "techniqueId": 0,
+        "customParams": null,
+        "runtimeMaterialId": null,
+        "guid": "a93495bd8b976c2e0d3f75ed7aae3f69"
+      }
+    ]
+  },
+  "entities": [
+    {
+      "name": "Directional Light",
+      "transform": {
+        "position": [0.0, 4.000000953674316, -1.1920928955078125e-07],
+        "scale": [1.0000001192092896, 1.0, 0.9999999403953552],
+        "rotation": [0.7608471512794495, -0.4702245593070984, 0.38042131066322327, 0.23511753976345062]
+      },
+      "light": {
+        "type": "Directional",
+        "color": [1.0, 1.0, 1.0],
+        "radius": 40.0,
+        "intensity": 1.0,
+        "innerAngleDegrees": 25.0,
+        "outerAngleDegrees": 35.0,
+        "halfWidth": 1.0,
+        "halfHeight": 1.0,
+        "castShadows": true
+      }
     },
     {
-      "name": "004_Charmander",
+      "name": "Point Light",
       "transform": {
-        "position": [
-          1.3159370422363281,
-          -0.47000011801719666,
-          3.151211738586426
-        ],
-        "scale": [
-          1.763529658317566,
-          1.763529658317566,
-          1.763529658317566
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [0.15658843517303467, 2.339498996734619, 2.199740171432495],
+        "scale": [1.000710129737854, 1.0003550052642822, 1.0003550052642822],
+        "rotation": [0.0, 0.0, 0.7071068286895752, 0.7071068286895752]
       },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
+      "light": {
+        "type": "Point",
+        "color": [1.0, 1.0, 1.0],
+        "radius": 30.0,
+        "intensity": 1.0,
+        "innerAngleDegrees": 25.0,
+        "outerAngleDegrees": 35.0,
+        "halfWidth": 1.0,
+        "halfHeight": 1.0,
+        "castShadows": true
+      }
+    },
+    {
+      "name": "LaboratorioOak.glb",
+      "transform": {
+        "position": [0.19747471809387207, -0.5915719270706177, 3.3454906940460205],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      }
+    },
+    {
+      "name": "Moinho",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Arquitetura/LaboratorioOak.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "materialRef": 0,
+      "childOf": 2
+    },
+    {
+      "name": "Main Camera",
+      "transform": {
+        "position": [0.0, 1.1545168161392212, 6.617602348327637],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [0.9938167333602905, -0.1110328659415245, 0.0, 0.0]
+      },
+      "camera": {
+        "fovDegrees": 50.0,
+        "nearPlane": 0.10000000149011612,
+        "farPlane": 1000.0,
+        "primary": true,
+        "locked": true
+      },
+      "audioListener": {
+        "active": true
+      }
+    },
+    {
+      "name": "007_Squirtle",
+      "transform": {
+        "position": [0.1736074984073639, -0.469999760389328, 3.219254732131958],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
       "animator": {
-        "modelSource": "Models/Gen1/004_Charmander.glb",
+        "modelSource": "Models/Gen1/007_Squirtle.glb",
         "clipName": "Battle Idle",
-        "timeSec": 0.25792765617370605,
+        "timeSec": 0.5237043499946594,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -522,42 +345,73 @@
           "states": [],
           "transitions": []
         }
+      }
+    },
+    {
+      "name": "Body",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/007_Squirtle.glb",
+        "index": 1,
+        "castShadows": true
+      },
+      "materialRef": 1,
+      "childOf": 5
     },
     {
       "name": "Eye",
       "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "mesh": {
+        "primitive": null,
+        "source": "Models/Gen1/007_Squirtle.glb",
+        "index": 2,
+        "castShadows": true
+      },
+      "materialRef": 2,
+      "childOf": 5
+    },
+    {
+      "name": "004_Charmander",
+      "transform": {
+        "position": [1.3159370422363281, -0.47000011801719666, 3.151211738586426],
+        "scale": [1.763529658317566, 1.763529658317566, 1.763529658317566],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
+      },
+      "animator": {
+        "modelSource": "Models/Gen1/004_Charmander.glb",
+        "clipName": "Battle Idle",
+        "timeSec": 0.34866490960121155,
+        "speed": 1.0,
+        "playing": true,
+        "loop": true,
+        "useGpu": true,
+        "previewInEdit": true,
+        "useAnimGraph": false,
+        "footstepEventPath": "",
+        "routeClipEvents": true,
+        "animGraph": {
+          "entry": "",
+          "params": [],
+          "states": [],
+          "transitions": []
+        }
+      }
+    },
+    {
+      "name": "Eye",
+      "transform": {
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "mesh": {
         "primitive": null,
@@ -565,81 +419,15 @@
         "index": 0,
         "castShadows": true
       },
-      "material": {
-        "default": false,
-        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Eye1.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 1.0,
-        "emissiveFactor": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.0,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0,
-        "runtimeMaterialId": null,
-        "guid": "220899618a68394ec62d057903f78a3d"
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 7
+      "materialRef": 3,
+      "childOf": 8
     },
     {
       "name": "Body",
       "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "mesh": {
         "primitive": null,
@@ -647,92 +435,19 @@
         "index": 1,
         "castShadows": true
       },
-      "material": {
-        "default": false,
-        "albedo": "Textures/Gen1/004_Charmander_pm0004_00_Body1.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 1.0,
-        "emissiveFactor": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.0,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0,
-        "runtimeMaterialId": null,
-        "guid": "063826700c4e98535f8cc911b4ac0d0f"
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 7
+      "materialRef": 4,
+      "childOf": 8
     },
     {
       "name": "CharmanderTailFlame",
       "transform": {
-        "position": [
-          0.0,
-          0.13500000536441803,
-          -0.5
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [0.0, 0.13500000536441803, -0.5],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
-      "mesh": null,
-      "material": null,
-      "camera": null,
       "light": {
         "type": "Point",
-        "color": [
-          1.0,
-          0.23999999463558197,
-          0.03500000014901161
-        ],
+        "color": [1.0, 0.23999999463558197, 0.03500000014901161],
         "radius": 1.350000023841858,
         "intensity": 0.47999998927116394,
         "innerAngleDegrees": 25.0,
@@ -741,53 +456,19 @@
         "halfHeight": 1.0,
         "castShadows": false
       },
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 7
+      "childOf": 8
     },
     {
       "name": "Bulbasaur",
       "transform": {
-        "position": [
-          -0.9401688575744629,
-          -0.4699995219707489,
-          3.0634560585021973
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [-0.9401688575744629, -0.4699995219707489, 3.0634560585021973],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
-      "mesh": null,
-      "material": null,
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
       "animator": {
         "modelSource": "Models/Gen1/001_Bulbasaur.glb",
         "clipName": "Battle Idle",
-        "timeSec": 0.24974951148033142,
+        "timeSec": 0.34048619866371155,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -802,42 +483,14 @@
           "states": [],
           "transitions": []
         }
-      },
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": null
+      }
     },
     {
       "name": "Eyes",
       "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "mesh": {
         "primitive": null,
@@ -845,81 +498,15 @@
         "index": 4,
         "castShadows": true
       },
-      "material": {
-        "default": false,
-        "albedo": "Textures/Gen1/001_Bulbasaur_Image_2.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
-        "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0,
-        "runtimeMaterialId": null,
-        "guid": "ee536ff221d2290b2ed2de8f9bb17646"
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 11
+      "materialRef": 5,
+      "childOf": 12
     },
     {
       "name": "Bulb",
       "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "mesh": {
         "primitive": null,
@@ -927,81 +514,15 @@
         "index": 5,
         "castShadows": true
       },
-      "material": {
-        "default": false,
-        "albedo": "Textures/Gen1/001_Bulbasaur_Image_0.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
-        "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0,
-        "runtimeMaterialId": null,
-        "guid": "7b3137784a9a818a2452ac4eb909a2a4"
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 11
+      "materialRef": 6,
+      "childOf": 12
     },
     {
       "name": "Body",
       "transform": {
-        "position": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "scale": [
-          1.0,
-          1.0,
-          1.0
-        ],
-        "rotation": [
-          1.0,
-          0.0,
-          0.0,
-          0.0
-        ]
+        "position": [0.0, 0.0, 0.0],
+        "scale": [1.0, 1.0, 1.0],
+        "rotation": [1.0, 0.0, 0.0, 0.0]
       },
       "mesh": {
         "primitive": null,
@@ -1009,61 +530,8 @@
         "index": 6,
         "castShadows": true
       },
-      "material": {
-        "default": false,
-        "albedo": "Textures/Gen1/001_Bulbasaur_Image_1.png",
-        "normal": null,
-        "roughness": null,
-        "emissive": null,
-        "metalness": null,
-        "occlusion": null,
-        "albedoFactor": [
-          1.0,
-          1.0,
-          1.0,
-          1.0
-        ],
-        "roughnessFactor": 1.0,
-        "metalnessFactor": 0.0,
-        "emissiveFactor": [
-          0.0,
-          0.0,
-          0.0
-        ],
-        "aoFactor": 1.0,
-        "alphaCutoff": 0.5,
-        "alphaMode": "opaque",
-        "clearcoat": 0.0,
-        "clearcoatRoughness": 0.029999999329447746,
-        "transmission": 0.0,
-        "ior": 1.5,
-        "unlit": false,
-        "doubleSided": false,
-        "receiveShadows": true,
-        "packedMetallicRoughness": false,
-        "techniqueId": 0,
-        "runtimeMaterialId": null,
-        "guid": "a93495bd8b976c2e0d3f75ed7aae3f69"
-      },
-      "camera": null,
-      "light": null,
-      "rigidBody": null,
-      "animator": null,
-      "audioSource": null,
-      "audioListener": null,
-      "navMeshSurface": null,
-      "navAgent": null,
-      "navFollow": null,
-      "navPatrol": null,
-      "physicsJoint": null,
-      "billboard": null,
-      "particles": null,
-      "healthBar": null,
-      "billboardText": null,
-      "postProcess": null,
-      "userComponents": null,
-      "prefabSource": null,
-      "childOf": 11
+      "materialRef": 7,
+      "childOf": 12
     }
   ]
 }
