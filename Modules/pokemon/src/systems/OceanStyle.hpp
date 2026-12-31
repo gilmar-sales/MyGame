@@ -10,6 +10,7 @@ namespace ocean
     struct OceanStyle
     {
         bool enabled = true;
+        bool renderInEditor = true; // false: only during Play
         float waveHeight = .22f;
         float swellLength = 30.f;
         float speed = 1.f;

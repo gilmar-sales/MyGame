@@ -5,6 +5,8 @@
 #include <Frigga/ECS/Components/TransformComponent.hpp>
 #include <Frigga/ECS/TransformUtil.hpp>
 #include <Frigga/Scene/Scene.hpp>
+#include <Frigga/Scene/SceneSimulationState.hpp>
+#include <Frigga/Scene/SimulationEvents.hpp>
 #include <Freya/Core/Renderer.hpp>
 #include <Freyr/Freyr.hpp>
 #include <filesystem>
@@ -17,17 +19,24 @@ class OceanRenderSystem final : public fr::System
 
   public:
     OceanRenderSystem(const skr::Arc<fr::Registry> &registry, const skr::Arc<fg::Scene> &scene,
-                      const skr::Arc<fg::AssetRegistry> &assets)
-        : fr::System(registry), mScene(scene), mAssets(assets) {}
+                      const skr::Arc<fg::AssetRegistry> &assets,
+                      const skr::Arc<fg::SceneSimulationState> &simulation)
+        : fr::System(registry), mScene(scene), mAssets(assets), mSimulation(simulation)
+    {
+        // Drop what Play drew; PostUpdate creates it again if the edit scene asks for it.
+        mPlayStopped = registry->AddEventListener<fg::PlayStopped>(
+            [this](const fg::PlayStopped &) { release(); });
+    }
 
     ~OceanRenderSystem() override { release(); }
 
     void PostUpdate(float) override
     {
         std::optional<ocean::OceanParams> params;
+        const bool playing = mSimulation->IsPlaying();
         mRegistry->CreateMutation()->Each(
             [&](fr::Entity entity, ocean::OceanStyle &style, fg::TransformComponent &) {
-                if(!style.enabled || params) return;
+                if(!style.enabled || (!playing && !style.renderInEditor) || params) return;
                 auto &water = params.emplace();
                 ocean::ApplyStyle(style, water);
                 water.seaLevel = fg::TransformUtil::GetWorldPose(*mRegistry, entity).position.y;
@@ -37,7 +46,8 @@ class OceanRenderSystem final : public fr::System
             release();
         if(!params || !renderer || !mAssets)
             return;
-        if(!mRenderer)
+        // Retried until it works: pass creation can fail while the renderer is not ready.
+        if(!mSea)
         {
             mRenderer = renderer;
             create();
@@ -93,6 +103,8 @@ class OceanRenderSystem final : public fr::System
 
     skr::Arc<fg::Scene> mScene;
     skr::Arc<fg::AssetRegistry> mAssets;
+    skr::Arc<fg::SceneSimulationState> mSimulation;
+    skr::Arc<fr::ListenerHandle> mPlayStopped;
     skr::Arc<fra::Renderer> mRenderer;
     Pass mSea, mUnderwater;
 };

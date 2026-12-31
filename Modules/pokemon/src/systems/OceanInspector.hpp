@@ -8,6 +8,7 @@ namespace ocean
     inline void DrawOceanStyle(OceanStyle &s, fg::FriComponentInspector &ui)
     {
         ui.Checkbox("Ativo", s.enabled);
+        ui.Checkbox("Renderizar no modo de Edicao", s.renderInEditor);
         ui.TextDisabled("Nivel do mar: Transform Y");
         ui.BeginDisabled(!s.enabled);
         auto rgb = [&](const char *label, fra::Vec3 &v) {
