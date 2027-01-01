@@ -149,7 +149,11 @@ PokemonMovementSystem::CommandFor(fr::Entity entity, const fg::NameComponent &na
     }
     mFollow = {};
     mRoute  = {};
-    return input;
+    // The controlled Pokémon always runs; the sprint button is only its dash.
+    Command command    = input;
+    command.sprint     = true;
+    command.freeSprint = true;
+    return command;
 }
 
 void PokemonMovementSystem::ShapeStep(fr::Entity entity, const CharacterControllerComponent &,

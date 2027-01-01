@@ -148,7 +148,7 @@ TEST(LocomotionSpec, SlideOvercomesInwardInputOnMovingCharacter)
     EXPECT_FLOAT_EQ(SlideOffCharacter({7, 0}, support, normal, 0.0f).x, 7.0f);
 }
 
-TEST(LocomotionSpec, SprintDashLocksSecondDirectionAndChargesOnce)
+TEST(LocomotionSpec, SprintDashLocksPressDirectionAndChargesOnce)
 {
     for(float fps : {30.f, 60.f, 144.f})
     {
@@ -157,7 +157,6 @@ TEST(LocomotionSpec, SprintDashLocksSecondDirectionAndChargesOnce)
         float stamina = 100.f;
         budget.Settle(stamina, 100.f, 10.f, 0.f);
         const float dt = 1.f / fps;
-        EXPECT_EQ(dash.Step(true, Mode::Ground, {1, 0}, dt, budget), 0.f);
         EXPECT_EQ(dash.Step(false, Mode::Ground, {1, 0}, dt, budget), 0.f);
         fra::Vec2 distance {0.f};
         for(int i = 0; i < fps; ++i)
@@ -176,20 +175,18 @@ TEST(LocomotionSpec, SprintDashLocksSecondDirectionAndChargesOnce)
     }
 }
 
-TEST(LocomotionSpec, SprintDashRequiresTimelyPressGroundMovementAndStamina)
+TEST(LocomotionSpec, SprintDashRequiresPressGroundMovementAndStamina)
 {
     SprintDash dash;
     MovementStamina budget;
     budget.available = 14.f;
     const fra::Vec2 zero {0.f}, dir {1, 0};
-    dash.Step(true, Mode::Ground, dir, 0.01f, budget);
-    EXPECT_EQ(dash.Step(true, Mode::Ground, dir, 0.1f, budget), 0.f);
+    EXPECT_EQ(dash.Step(true, Mode::Ground, dir, 0.01f, budget), 0.f);
     EXPECT_EQ(budget.spent, 0.f);
     budget.available = 15.f;
-    EXPECT_EQ(dash.Step(true, Mode::Ground, dir, 0.31f, budget), 0.f);
+    EXPECT_EQ(dash.Step(false, Mode::Ground, dir, 0.01f, budget), 0.f);
     EXPECT_EQ(dash.Step(true, Mode::Ground, zero, 0.01f, budget), 0.f);
     EXPECT_EQ(dash.Step(true, Mode::Air, dir, 0.01f, budget), 0.f);
-    EXPECT_EQ(dash.Step(true, Mode::Ground, dir, 0.01f, budget), 0.f);
     EXPECT_GT(dash.Step(true, Mode::Ground, dir, 0.1f, budget), 0.f);
     EXPECT_EQ(dash.Step(false, Mode::Crouch, dir, 0.01f, budget), 0.f);
 }

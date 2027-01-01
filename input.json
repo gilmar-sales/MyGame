@@ -207,8 +207,30 @@
     "deadzone": 0.15,
     "scale": 180,
     "mouseScale": 0.15,
-    "invertGamepad": true,
-    "invertMouse": true
+    "invertGamepad": false,
+    "invertMouse": false
+    },
+    "WheelX": {
+    "negativeKeys": [],
+    "positiveKeys": [],
+    "gamepadAxis": "RightX",
+    "mouseAxis": "DeltaX",
+    "deadzone": 0.15,
+    "scale": 180,
+    "mouseScale": 0.15,
+    "invertGamepad": false,
+    "invertMouse": false
+    },
+    "WheelY": {
+    "negativeKeys": [],
+    "positiveKeys": [],
+    "gamepadAxis": "RightY",
+    "mouseAxis": "DeltaY",
+    "deadzone": 0.15,
+    "scale": 180,
+    "mouseScale": 0.15,
+    "invertGamepad": false,
+    "invertMouse": false
     },
     "Horizontal": {
     "negativeKeys": ["A", "Left"],

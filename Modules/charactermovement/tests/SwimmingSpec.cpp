@@ -61,7 +61,6 @@ TEST(SwimmingSpec, NoDashInTheWater)
     Locomotion::SprintDash      dash;
     Locomotion::MovementStamina budget;
     budget.available = 100.0f;
-    dash.Step(true, Locomotion::Mode::Swim, {0.0f, 1.0f}, 0.1f, budget);
     EXPECT_EQ(dash.Step(true, Locomotion::Mode::Swim, {0.0f, 1.0f}, 0.1f, budget), 0.0f);
     EXPECT_EQ(budget.spent, 0.0f);
 }

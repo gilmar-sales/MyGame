@@ -470,7 +470,7 @@ void ReleasePokemonSystem::Update(float dt)
         }
         const float scroll = mInput->GetAxis("Zoom");
         const int step = (scroll > 0.f) - (scroll < 0.f);
-        shot.wheelInput(dt, {mInput->GetAxis("LookX"), -mInput->GetAxis("LookY")}, step);
+        shot.wheelInput(dt, {mInput->GetAxis("WheelX"), mInput->GetAxis("WheelY")}, step);
         shot.ball = {};
         mRegistry->TryGetComponents<PokemonInventory>(trainer, [&](PokemonInventory &bag) {
             shot.ball = Bag::SelectBall(bag, step);

@@ -514,7 +514,7 @@ CharacterMotorSystem::Command CharacterMotorSystem::ReadInput()
     const bool sprintButton  = mInput->IsDown("SprintToggle");
     const bool sprintHeld    = mInput->IsDown("Sprint");
     const bool togglePressed = sprintButton && !mSprintButtonHeld;
-    command.sprintPressed    = (sprintHeld && !mSprintHeld) || togglePressed;
+    command.sprintPressed    = sprintHeld && !mSprintHeld;
     mSprintHeld              = sprintHeld;
     if(command.crouch || (command.horizontal == 0.f && command.vertical == 0.f))
         mSprintToggled = false;
@@ -759,7 +759,7 @@ void CharacterMotorSystem::Drive(fr::Entity entity, CharacterControllerComponent
     const bool running = command.sprint && !crouch && !budget.dashing &&
                          Locomotion::HasLength(intent) &&
                          // A follower keeping up does not spend stamina.
-                         (command.heading.has_value() || budget.Sprint(deltaTime));
+                         (command.heading.has_value() || command.freeSprint || budget.Sprint(deltaTime));
     intent *= mSwimming  ? (running ? speeds.swimSprint : speeds.swim)
               : crouch   ? speeds.crouch
               : running  ? speeds.run

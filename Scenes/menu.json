@@ -2,9 +2,9 @@
   "version": 23,
   "editorCamera": {
     "transform": {
-      "position": [0.05809265375137329, 3.9663469791412354, 6.497024059295654],
+      "position": [0.03161988779902458, 1.3239684104919434, 5.516829013824463],
       "scale": [1.0, 1.0, 1.0],
-      "rotation": [0.9507437944412231, -0.3056167960166931, -0.049326881766319275, -0.01585613563656807]
+      "rotation": [0.9971471428871155, -0.07060197740793228, -0.026633337140083313, -0.001885745907202363]
     },
     "fovDegrees": 97.2813491821289,
     "nearPlane": 0.10000000149011612,
@@ -330,7 +330,7 @@
       "animator": {
         "modelSource": "Models/Gen1/007_Squirtle.glb",
         "clipName": "Battle Idle",
-        "timeSec": 1.3069374561309814,
+        "timeSec": 0.6819366216659546,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -389,7 +389,7 @@
       "animator": {
         "modelSource": "Models/Gen1/004_Charmander.glb",
         "clipName": "Battle Idle",
-        "timeSec": 1.1318976879119873,
+        "timeSec": 0.5068965554237366,
         "speed": 1.0,
         "playing": true,
         "loop": true,
@@ -468,7 +468,7 @@
       "animator": {
         "modelSource": "Models/Gen1/001_Bulbasaur.glb",
         "clipName": "Battle Idle",
-        "timeSec": 1.1237189769744873,
+        "timeSec": 0.4987177848815918,
         "speed": 1.0,
         "playing": true,
         "loop": true,

@@ -214,7 +214,7 @@ void MainMenuSystem::applySettings()
 
     // Always scale the project bindings, never the previously scaled ones.
     fg::InputMap map = mBaseBindings;
-    for(const char *name : {"LookX", "LookY"})
+    for(const char *name : {"LookX", "LookY", "WheelX", "WheelY"})
     {
         if(const auto axis = map.axes.find(name); axis != map.axes.end())
         {
@@ -397,7 +397,7 @@ void MainMenuSystem::drawOptions(fra::UiContext &ui)
         }
         y += kRowStep + 12.f;
         for(const char *line :
-            {"WASD: andar    Shift: correr    Espaço: pular    Ctrl: agachar",
+            {"WASD: mover   Shift: correr/dash   Espaço: pular   Ctrl: agachar",
              "1 a 4: golpes (clique confirma, botão direito cancela)    Tab: equipe    B: mochila    E: curar",
              "Clique: lançar    Tab: trocar controle    R: recolher    Esc: pausar    V: cursor",
              "M: mapa    Z: alcance do minimapa"})

@@ -46,11 +46,12 @@ The trainer and the controlled Pokémon have separate systems in `Modules/charac
 
 | | Trainer (`TrainerMovementSystem`) | Pokémon (`PokemonMovementSystem`) |
 | --- | --- | --- |
-| Move, sprint, jump, swim | yes | yes |
+| Move, jump, swim | yes | yes |
+| Running | hold sprint (uses stamina) | always (free) |
 | Crouch, ball throwing | yes | no |
-| Dash (double-tap sprint) | no | yes |
+| Dash (press sprint) | no | yes |
 
-Swimming starts when the water of the scene's `OceanStyle` entity gets deep enough and ends when the body stands in the shallows. Sprint swims faster (uses stamina) and Jump hops out at the surface. Depths are in `components/Swimming.hpp`; `pokemon/src/systems/OceanWaves.hpp` mirrors the wave formula in `Resources/Shaders/Ocean/ocean.inc`.
+Swimming starts when the water of the scene's `OceanStyle` entity gets deep enough and ends when the body stands in the shallows. The trainer swims faster with Sprint (uses stamina), the Pokémon always swims fast, and Jump hops out at the surface. Depths are in `components/Swimming.hpp`; `pokemon/src/systems/OceanWaves.hpp` mirrors the wave formula in `Resources/Shaders/Ocean/ocean.inc`.
 
 ## Branding and publishing metadata
 
